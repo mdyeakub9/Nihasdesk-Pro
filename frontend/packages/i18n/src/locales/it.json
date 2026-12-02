@@ -16,10 +16,7 @@
     "closeSidebar": "Chiudi navigazione"
   },
   "sidebar": {
-    "tagline": "Area clienti",
     "navigation": "Navigazione principale",
-    "workspace": "Area di lavoro",
-    "growManage": "Crescita e gestione",
     "onDuty": "In servizio"
   },
   "roles": {
@@ -36,10 +33,6 @@
     "label": "Tema",
     "light": "Chiaro",
     "dark": "Scuro"
-  },
-  "topBar": {
-    "live": "Attivo",
-    "mode": "IA ↔ Persona"
   },
   "apiStatus": {
     "checking": "Verifica…",

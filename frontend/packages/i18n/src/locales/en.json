@@ -16,10 +16,7 @@
     "closeSidebar": "Close navigation"
   },
   "sidebar": {
-    "tagline": "Customer workspace",
     "navigation": "Main navigation",
-    "workspace": "Workspace",
-    "growManage": "Grow & manage",
     "onDuty": "On duty"
   },
   "roles": {
@@ -36,10 +33,6 @@
     "label": "Theme",
     "light": "Light",
     "dark": "Dark"
-  },
-  "topBar": {
-    "live": "Live",
-    "mode": "AI ↔ Human"
   },
   "apiStatus": {
     "checking": "Checking…",
