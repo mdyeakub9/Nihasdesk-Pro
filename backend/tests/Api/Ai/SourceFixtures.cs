@@ -129,9 +129,9 @@ internal static class SourceFixtures
         text.Append("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
         text.Append("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>\nendobj\n");
         text.Append("4 0 obj\n<< /Filter /Standard /V 1 /R 2 /O (");
-        text.Append(new string('a', 32));
+        text.Append('a', 32);
         text.Append(") /U (");
-        text.Append(new string('b', 32));
+        text.Append('b', 32);
         text.Append(") /P -44 >>\nendobj\n");
         var xref = text.Length;
         text.Append("trailer\n<< /Size 5 /Root 1 0 R /Encrypt 4 0 R /ID [<00> <00>] >>\nstartxref\n");
