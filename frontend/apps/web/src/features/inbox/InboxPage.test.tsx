@@ -42,25 +42,48 @@ describe('Inbox', () => {
     expect(screen.getByRole('heading', { name: 'No conversation selected' })).toBeInTheDocument();
   });
 
-  it('filters by status, channel, assignee and search', async () => {
+  it('filters by view, channel and search from the inbox menu', async () => {
+    fakeInboxApi();
+    await renderApp('/inbox');
+    const list = await conversationList();
+    await waitForRows(list);
+    const menu = screen.getByRole('navigation', { name: 'Inbox views' });
+
+    expect(within(menu).getByRole('button', { name: /^All open/ })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(menu).getByRole('button', { name: /^Waiting for team/ }));
+    expect(names(list)).toEqual(['Sofia Conti']);
+
+    await userEvent.click(within(menu).getByRole('button', { name: /^Assigned to me/ }));
+    expect(names(list)).toEqual(['Giulia Rossi']);
+
+    await userEvent.click(within(menu).getByRole('button', { name: /^Handled by AI\s*5/ }));
+    expect(names(list)).not.toContain('Sofia Conti');
+
+    await userEvent.click(within(menu).getByRole('button', { name: /^Done\s*\d/ }));
+    expect(names(list)).toEqual(['Anna Verdi']);
+
+    await userEvent.click(within(menu).getByRole('button', { name: /^All open/ }));
+    await userEvent.click(within(menu).getByRole('button', { name: /^WhatsApp\s*1/ }));
+    expect(names(list)).toEqual(['Elena Ricci']);
+
+    await userEvent.click(within(menu).getByRole('button', { name: /^All channels/ }));
+    await userEvent.type(screen.getByRole('searchbox'), 'milano');
+    expect(names(list)).toEqual(['Marco Romano']);
+  });
+
+  it('offers the same view and channel as selects on small screens', async () => {
     fakeInboxApi();
     await renderApp('/inbox');
     const list = await conversationList();
     await waitForRows(list);
 
-    await userEvent.click(screen.getByRole('button', { name: /Waiting/ }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'View' }), 'waiting');
     expect(names(list)).toEqual(['Sofia Conti']);
-
-    await userEvent.click(screen.getByRole('button', { name: /^Done\s*\d/ }));
-    expect(names(list)).toEqual(['Anna Verdi']);
-
-    await userEvent.click(screen.getByRole('button', { name: /^Open\s*\d/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'WhatsApp' }));
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'View' }), 'open');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Channel' }), 'whatsapp');
     expect(names(list)).toEqual(['Elena Ricci']);
-
-    await userEvent.click(screen.getByRole('button', { name: 'All' }));
-    await userEvent.type(screen.getByRole('searchbox'), 'milano');
-    expect(names(list)).toEqual(['Marco Romano']);
+    // The menu and the selects share one state.
+    expect(screen.getByRole('button', { name: /^WhatsApp/ })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('opens a conversation with its messages and marks it read', async () => {

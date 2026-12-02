@@ -66,22 +66,23 @@
   "inbox": {
     "title": "Conversazioni",
     "search": "Cerca nome o messaggio…",
-    "statusFilter": "Stato della conversazione",
+    "menu": "Viste della posta",
+    "view": "Vista",
+    "viewsHeading": "Viste",
     "channelFilter": "Canale",
-    "allChannels": "Tutti",
-    "assignee": "Assegnatario",
-    "everyone": "Tutti",
-    "mine": "Mie",
+    "allChannels": "Tutti i canali",
     "noMatches": "Nessuna conversazione corrisponde ai filtri.",
     "showing": "{{shown}} di {{total}} conversazioni",
-    "ai": "IA",
-    "unread": "Non letta",
-    "tabs": {
-      "waiting": "In attesa",
+    "views": {
+      "mine": "Assegnate a me",
+      "open": "Tutte aperte",
       "unread": "Non lette",
-      "open": "Aperte",
+      "waiting": "In attesa del team",
+      "ai": "Gestite dall'IA",
       "done": "Chiuse"
     },
+    "ai": "IA",
+    "unread": "Non letta",
     "empty": {
       "title": "Nessuna conversazione selezionata",
       "text": "Scegli una conversazione dall'elenco per leggerla, rispondere o subentrare all'IA."

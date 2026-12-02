@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countByTab, defaultFilters, filterConversations } from './filters';
+import { countByChannel, countByView, defaultFilters, filterConversations } from './filters';
 import type { ConversationSummary } from './types';
 
 const base: ConversationSummary = {
@@ -27,26 +27,33 @@ const list: ConversationSummary[] = [
     channel: 'instagram',
   },
   { ...base, id: 'd', contactName: 'Chiara Esposito', status: 'done', unread: true, channel: 'whatsapp' },
+  { ...base, id: 'h', contactName: 'Marco Romano', preview: 'Thanks!', responder: 'human' },
 ];
 
 const ids = (result: ConversationSummary[]) => result.map((c) => c.id);
 
 describe('filterConversations', () => {
   it('open includes waiting but not done', () => {
-    expect(ids(filterConversations(list, defaultFilters))).toEqual(['x', 'w']);
+    expect(ids(filterConversations(list, defaultFilters))).toEqual(['x', 'w', 'h']);
   });
 
   it('unread ignores done conversations', () => {
-    expect(ids(filterConversations(list, { ...defaultFilters, tab: 'unread' }))).toEqual(['w']);
+    expect(ids(filterConversations(list, { ...defaultFilters, view: 'unread' }))).toEqual(['w']);
   });
 
-  it('combines channel, assignee and search', () => {
+  it('mine and AI answering leave out done conversations', () => {
+    expect(ids(filterConversations(list, { ...defaultFilters, view: 'mine' }))).toEqual(['w']);
+    expect(ids(filterConversations(list, { ...defaultFilters, view: 'ai' }))).toEqual(['x', 'w']);
+  });
+
+  it('combines view, channel and search', () => {
     expect(ids(filterConversations(list, { ...defaultFilters, channel: 'instagram' }))).toEqual(['w']);
-    expect(ids(filterConversations(list, { ...defaultFilters, assignee: 'mine' }))).toEqual(['w']);
+    expect(ids(filterConversations(list, { view: 'done', channel: 'whatsapp', query: '' }))).toEqual(['d']);
     expect(ids(filterConversations(list, { ...defaultFilters, query: 'BLACK' }))).toEqual(['x']);
   });
 
-  it('counts every tab', () => {
-    expect(countByTab(list)).toEqual({ waiting: 1, unread: 1, open: 2, done: 1 });
+  it('counts every view, and channels inside a view', () => {
+    expect(countByView(list)).toEqual({ mine: 1, open: 3, unread: 1, waiting: 1, ai: 2, done: 1 });
+    expect(countByChannel(list, 'open')).toEqual({ messenger: 2, instagram: 1, whatsapp: 0 });
   });
 });
