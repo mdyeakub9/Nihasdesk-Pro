@@ -19,7 +19,7 @@ export function Avatar({ name, size = 'sm', badge, className }: AvatarProps) {
         aria-hidden="true"
         className={cn(
           'inline-flex items-center justify-center rounded-full bg-selected font-medium text-selected-foreground',
-          size === 'sm' ? 'size-7 text-xs' : 'size-9 text-[13px]',
+          size === 'sm' ? 'size-7 text-xs' : 'size-9 text-sm',
         )}
       >
         {initials(name)}

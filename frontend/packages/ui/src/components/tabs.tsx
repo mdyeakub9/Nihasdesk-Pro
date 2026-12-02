@@ -11,12 +11,12 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
   );
 }
 
-/** Figma Tab: selected tab gets the lime "selected" surface. */
+/** Figma Tab: selected tab gets the indigo "selected" surface. */
 export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-md px-3 text-[13px] font-medium text-secondary-foreground hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-selected data-[state=active]:text-selected-foreground',
+        'inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium text-secondary-foreground hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-selected data-[state=active]:text-selected-foreground',
         className,
       )}
       {...props}

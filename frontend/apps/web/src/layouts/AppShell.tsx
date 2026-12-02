@@ -9,7 +9,7 @@ import { MentionAlert } from '../features/inbox/MentionAlert';
 import { useInboxRealtime } from '../features/inbox/realtime';
 import { OrderRequestAlert } from '../features/orders/OrderRequestAlert';
 import { useUiStore } from '../stores/ui-store';
-import { Sidebar } from './Sidebar';
+import { NavRail } from './NavRail';
 import { TopBar } from './TopBar';
 
 export function AppShell() {
@@ -32,11 +32,11 @@ export function AppShell() {
       <aside
         id="app-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 w-60 shrink-0 md:static md:block',
+          'fixed inset-y-0 left-0 z-40 shrink-0 md:static md:block',
           sidebarOpen ? 'block' : 'hidden',
         )}
       >
-        <Sidebar />
+        <NavRail />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar />
