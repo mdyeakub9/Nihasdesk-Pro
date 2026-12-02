@@ -567,7 +567,7 @@ public sealed class TapAnswersTests(AuthFixture fixture)
     private JsonElement LastSendTo(string psid)
     {
         var send = Api.Meta.Sends.Last(s => s.Body.Contains(psid, StringComparison.Ordinal));
-        return JsonDocument.Parse(send.Body).RootElement.Clone();
+        return JsonElement.Parse(send.Body);
     }
 
     private static List<(string Title, string Payload)> QuickReplies(JsonElement send) =>
