@@ -28,13 +28,12 @@ export function NoteCount({ conversationId }: { conversationId: string }) {
 const mentionQuery = /(?:^|\s)@([^\s@]{0,30})$/u;
 
 /**
- * Team notes in the side panel's Notes section only (PRD 4.4, ADR 0021): add a note with
- * @mentions, resolve it when done, delete it. Notes are not shown in the chat. Notes are team-only: the API never sends them to the channel or the AI. Text is rendered as
- * plain text (SEC-02).
+ * Writes a team note (PRD 4.4, ADR 0021) from the composer's Note tab (ADR 0033): @mentions,
+ * Ctrl+Enter or "Add note" saves. Notes are team-only: the API never sends them to the channel or
+ * the AI.
  */
-export function TeamNotes({ conversationId }: { conversationId: string }) {
+export function NoteForm({ conversationId }: { conversationId: string }) {
   const { t } = useTranslation();
-  const { data: notes } = useNotes(conversationId);
   const add = useAddNote(conversationId);
   const { data: members = [] } = useMembers();
   const [text, setText] = useState('');
@@ -65,7 +64,10 @@ export function TeamNotes({ conversationId }: { conversationId: string }) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (!open) return;
+    if (!open) {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit(event);
+      return;
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const step = event.key === 'ArrowDown' ? 1 : -1;
@@ -80,7 +82,7 @@ export function TeamNotes({ conversationId }: { conversationId: string }) {
     }
   }
 
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent | KeyboardEvent) {
     event.preventDefault();
     const value = text.trim();
     if (!value || add.isPending) return;
@@ -97,6 +99,70 @@ export function TeamNotes({ conversationId }: { conversationId: string }) {
     );
   }
 
+  return (
+    <form onSubmit={submit} className="relative flex flex-col gap-2 p-2">
+      <Textarea
+        aria-label={t('notes.add')}
+        placeholder={t('notes.placeholder')}
+        value={text}
+        rows={2}
+        className="border-0 bg-transparent focus-visible:ring-0"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        onChange={(event) => onChange(event.target.value, event.target.selectionStart)}
+        onKeyDown={onKeyDown}
+      />
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={t('notes.mention')}
+          className="absolute bottom-full z-10 mb-1 w-full rounded-md border bg-surface py-1 shadow-md"
+        >
+          {matches.map((member, index) => (
+            <li
+              key={member.userId}
+              id={`${listId}-${index}`}
+              role="option"
+              aria-selected={index === active}
+              className={cn('cursor-pointer px-3 py-1.5 text-sm', index === active && 'bg-selected')}
+              // Keep focus in the text box.
+              onMouseDown={(event) => {
+                event.preventDefault();
+                pick(member);
+              }}
+            >
+              {member.name}
+            </li>
+          ))}
+        </ul>
+      )}
+      {add.error && <FieldError>{authErrorMessage(add.error, t)}</FieldError>}
+      <div className="flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Lock className="size-3.5" aria-hidden="true" />
+          {t('notes.teamOnly')}
+        </span>
+        <Button type="submit" size="sm" disabled={!text.trim() || add.isPending}>
+          {t('notes.save')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * Team notes in the side panel's Notes section (PRD 4.4, ADR 0021): resolve a note when done,
+ * delete it. Notes are written in the composer's Note tab and not shown in the chat. Text is
+ * rendered as plain text (SEC-02).
+ */
+export function TeamNotes({ conversationId }: { conversationId: string }) {
+  const { t } = useTranslation();
+  const { data: notes } = useNotes(conversationId);
+  const { data: members = [] } = useMembers();
+
   // Newest first; resolved notes are grouped under a collapsed "Resolved (n)".
   const openNotes = notes?.items.filter((n) => !n.resolvedAt) ?? [];
   const resolved = notes?.items.filter((n) => n.resolvedAt) ?? [];
@@ -104,55 +170,9 @@ export function TeamNotes({ conversationId }: { conversationId: string }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <form onSubmit={submit} className="relative flex flex-col gap-2">
-        <Textarea
-          aria-label={t('notes.add')}
-          placeholder={t('notes.placeholder')}
-          value={text}
-          rows={2}
-          aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={open ? listId : undefined}
-          aria-activedescendant={open ? `${listId}-${active}` : undefined}
-          onChange={(event) => onChange(event.target.value, event.target.selectionStart)}
-          onKeyDown={onKeyDown}
-        />
-        {open && (
-          <ul
-            id={listId}
-            role="listbox"
-            aria-label={t('notes.mention')}
-            className="absolute top-full z-10 mt-1 w-full rounded-md border bg-surface py-1 shadow-md"
-          >
-            {matches.map((member, index) => (
-              <li
-                key={member.userId}
-                id={`${listId}-${index}`}
-                role="option"
-                aria-selected={index === active}
-                className={cn('cursor-pointer px-3 py-1.5 text-[13px]', index === active && 'bg-selected')}
-                // Keep focus in the text box.
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  pick(member);
-                }}
-              >
-                {member.name}
-              </li>
-            ))}
-          </ul>
-        )}
-        {add.error && <FieldError>{authErrorMessage(add.error, t)}</FieldError>}
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Lock className="size-3.5" aria-hidden="true" />
-            {t('notes.teamOnly')}
-          </span>
-          <Button type="submit" size="sm" disabled={!text.trim() || add.isPending}>
-            {t('notes.save')}
-          </Button>
-        </div>
-      </form>
+      {openNotes.length === 0 && resolved.length === 0 && (
+        <p className="text-xs text-muted-foreground">{t('notes.howTo')}</p>
+      )}
 
       {openNotes.length > 0 && (
         <ul aria-label={t('notes.list')} className="flex flex-col gap-2">

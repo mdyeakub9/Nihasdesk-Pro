@@ -1,5 +1,5 @@
-import { Button, FieldError, Textarea } from '@nihasdesk/ui';
-import { Send } from 'lucide-react';
+import { Button, cn, FieldError, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@nihasdesk/ui';
+import { MessageSquare, Send, StickyNote } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage, isErrorCode } from '../auth/errors';
@@ -13,6 +13,7 @@ import { useDraftStore } from './drafts';
 import { ProductPicker } from './ProductPicker';
 import { SaveAsKnowledge } from './SaveAsKnowledge';
 import { SavedReplyPicker } from './SavedReplyPicker';
+import { NoteForm } from './TeamNotes';
 import { useSuggestionStore } from './suggestions';
 import { useSendTyping, useTypingMembers } from './typing';
 import type { Conversation } from './types';
@@ -37,12 +38,90 @@ function useWindowClosed(conversation: Conversation): boolean {
 /** "/ship" right before the caret, at the start or after a space: a saved-reply command. */
 const slashCommand = /(?:^|\s)\/([a-z0-9-]{0,30})$/i;
 
+type Mode = 'reply' | 'note';
+
+/**
+ * The composer card (ADR 0033, Intercom pattern): a Reply tab to the customer and a Note tab for
+ * the team. Both stay mounted, so switching keeps each draft; the Note tab takes the note colour.
+ */
+export function Composer({ conversation }: { conversation: Conversation }) {
+  const { t } = useTranslation();
+  const [mode, setMode] = useState<Mode>('reply');
+  const panels = useRef<Record<Mode, HTMLDivElement | null>>({ reply: null, note: null });
+  const pendingFocus = useRef<Mode | null>(null);
+
+  // A tab picked with a click, Enter or the "write a note" button hands focus to its text box once
+  // its panel is visible; arrow keys only move between the tabs (manual activation).
+  useEffect(() => {
+    if (pendingFocus.current !== mode) return;
+    pendingFocus.current = null;
+    panels.current[mode]?.querySelector('textarea')?.focus();
+  });
+
+  function choose(next: Mode) {
+    pendingFocus.current = next;
+    setMode(next);
+  }
+
+  /** The click that follows the mousedown (or Enter) on a tab: focus moves on to the box. */
+  function focusBox(next: Mode) {
+    panels.current[next]?.querySelector('textarea')?.focus();
+  }
+
+  return (
+    <Tabs
+      value={mode}
+      onValueChange={(value) => setMode(value as Mode)}
+      activationMode="manual"
+      className="border-t p-3"
+    >
+      <div
+        className={cn(
+          'flex flex-col rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-ring',
+          mode === 'note' && 'border-dashed bg-warning',
+        )}
+      >
+        <TabsList aria-label={t('composer.modes')} className="px-2 pt-2">
+          <TabsTrigger value="reply" className="h-7 px-2.5" onClick={() => focusBox('reply')}>
+            <MessageSquare className="size-4" aria-hidden="true" />
+            {t('composer.modeReply')}
+          </TabsTrigger>
+          <TabsTrigger value="note" className="h-7 px-2.5" onClick={() => focusBox('note')}>
+            <StickyNote className="size-4" aria-hidden="true" />
+            {t('composer.modeNote')}
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent
+          value="reply"
+          forceMount
+          hidden={mode !== 'reply'}
+          ref={(element) => {
+            panels.current.reply = element;
+          }}
+        >
+          <ReplyForm conversation={conversation} onWriteNote={() => choose('note')} />
+        </TabsContent>
+        <TabsContent
+          value="note"
+          forceMount
+          hidden={mode !== 'note'}
+          ref={(element) => {
+            panels.current.note = element;
+          }}
+        >
+          <NoteForm conversationId={conversation.id} />
+        </TabsContent>
+      </div>
+    </Tabs>
+  );
+}
+
 /**
  * Replies to the customer (PRD 4.4): one Send for everything ("Send & take over" while the AI
  * answers), a draft kept per conversation, `/` for saved replies (inserted, never sent), and
- * "X is typing…". Ctrl+Enter sends; Enter is a new line. Team notes are in the side panel.
+ * "X is typing…". Ctrl+Enter sends; Enter is a new line.
  */
-export function Composer({ conversation }: { conversation: Conversation }) {
+function ReplyForm({ conversation, onWriteNote }: { conversation: Conversation; onWriteNote: () => void }) {
   const { t } = useTranslation();
   const send = useSendMessage(conversation.id);
   const sendImage = useSendImage(conversation.id);
@@ -178,7 +257,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 border-t p-4">
+    <form onSubmit={submit} className="flex flex-col gap-2 p-2">
       <SaveAsKnowledge key={offerKey} conversationId={conversation.id} />
       {panel === 'products' && (
         <ProductPicker conversationId={conversation.id} onClose={() => setPanel(null)} />
@@ -198,17 +277,22 @@ export function Composer({ conversation }: { conversation: Conversation }) {
           onChange={(event) => change(event.target.value, event.target.selectionStart)}
           onKeyDown={onKeyDown}
           rows={2}
+          className="border-0 bg-transparent focus-visible:ring-0"
         />
       </div>
-      {send.error && (
-        <FieldError>
-          {isErrorCode(send.error, 'conversation.outside_window')
-            ? t('composer.outsideWindow')
-            : authErrorMessage(send.error, t)}
-        </FieldError>
-      )}
+      {send.error &&
+        (isErrorCode(send.error, 'conversation.outside_window') ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <FieldError>{t('composer.outsideWindow')}</FieldError>
+            <Button type="button" size="sm" variant="outline" onClick={onWriteNote}>
+              {t('composer.writeNote')}
+            </Button>
+          </div>
+        ) : (
+          <FieldError>{authErrorMessage(send.error, t)}</FieldError>
+        ))}
       {sendImage.isPending && (
-        <p role="status" className="text-[13px] text-secondary-foreground">
+        <p role="status" className="text-sm text-secondary-foreground">
           {t('composer.photo.sending')}
         </p>
       )}

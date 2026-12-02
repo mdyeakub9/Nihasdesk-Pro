@@ -28,6 +28,39 @@ describe('Composer', () => {
     await waitFor(() => expect(box).toHaveValue(''));
   });
 
+  it('switches between Reply and Note, keeps both drafts, and saves a note with Ctrl+Enter', async () => {
+    const { fetchMock } = fakeInboxApi();
+    await renderApp('/inbox/c-giulia');
+
+    const reply = await replyBox();
+    expect(screen.getByRole('tab', { name: 'Reply' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.type(reply, 'Answer for the customer');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Note' }));
+    expect(screen.queryByRole('textbox', { name: 'Reply' })).not.toBeInTheDocument();
+    const note = screen.getByRole('textbox', { name: 'Add a team note' });
+    expect(screen.getByText('Only your team sees notes')).toBeInTheDocument();
+    await userEvent.type(note, 'Check the stock first');
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Reply' }));
+    expect(await replyBox()).toHaveValue('Answer for the customer');
+    await userEvent.click(screen.getByRole('tab', { name: 'Note' }));
+    expect(note).toHaveValue('Check the stock first');
+    expect(note).toHaveFocus();
+
+    await userEvent.keyboard('{Control>}{Enter}{/Control}');
+    await waitFor(() =>
+      expect(
+        callsTo(fetchMock, '/api/v1/conversations/c-giulia/notes')
+          .filter((c) => c.body)
+          .at(-1)?.body,
+      ).toEqual({ text: 'Check the stock first', mentionedUserIds: [] }),
+    );
+    await waitFor(() => expect(note).toHaveValue(''));
+    // A note never goes to the customer.
+    expect(sentBodies(fetchMock)).toEqual([]);
+  });
+
   it('keeps the draft per conversation when switching chats', async () => {
     fakeInboxApi();
     await renderApp('/inbox/c-giulia');

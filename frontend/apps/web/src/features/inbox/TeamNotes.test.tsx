@@ -8,6 +8,11 @@ import { hub } from '../../test/signalr-mock';
 
 const panel = () => screen.findByRole('complementary', { name: 'Customer details' });
 const messages = () => screen.findByRole('list', { name: 'Messages' });
+/** Notes are written in the composer's Note tab (ADR 0033). */
+async function noteBox() {
+  await userEvent.click(await screen.findByRole('tab', { name: 'Note' }));
+  return screen.getByRole('textbox', { name: 'Add a team note' });
+}
 const noteTexts = (list: HTMLElement) =>
   within(list)
     .getAllByRole('listitem', { hidden: true })
@@ -46,12 +51,15 @@ function withNotes() {
 }
 
 describe('Team notes', () => {
-  it('adds a note with an @mention in the Notes section only, not in the chat', async () => {
+  it('adds a note with an @mention from the Note tab; it shows in the Notes section only, not in the chat', async () => {
     const { fetchMock } = fakeInboxApi();
     await renderApp('/inbox/c-giulia');
 
     const details = await panel();
-    const box = within(details).getByRole('textbox', { name: 'Add a team note' });
+    expect(
+      within(details).getByText('No notes yet. Write one in the Note tab of the composer.'),
+    ).toBeInTheDocument();
+    const box = await noteBox();
     await userEvent.type(box, 'Please call her @Lu');
     const options = await screen.findByRole('listbox', { name: 'Mention a team member' });
     expect(within(options).getByRole('option', { name: 'Luca Neri' })).toHaveAttribute(
@@ -61,7 +69,7 @@ describe('Team notes', () => {
     await userEvent.keyboard('{Enter}');
     expect(box).toHaveValue('Please call her @Luca Neri ');
     await userEvent.type(box, 'after 6 pm');
-    await userEvent.click(within(details).getByRole('button', { name: 'Add note' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }));
 
     expect(
       callsTo(fetchMock, '/api/v1/conversations/c-giulia/notes')
@@ -81,7 +89,7 @@ describe('Team notes', () => {
     const { fetchMock } = fakeInboxApi();
     await renderApp('/inbox/c-giulia');
 
-    const box = within(await panel()).getByRole('textbox', { name: 'Add a team note' });
+    const box = await noteBox();
     await userEvent.type(box, '@Lu');
     await userEvent.keyboard('{Enter}');
     await userEvent.clear(box);
@@ -89,7 +97,7 @@ describe('Team notes', () => {
     expect(await screen.findByRole('listbox')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    await userEvent.click(within(await panel()).getByRole('button', { name: 'Add note' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add note' }));
 
     await waitFor(() =>
       expect(

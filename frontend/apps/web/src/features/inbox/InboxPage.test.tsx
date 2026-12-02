@@ -200,6 +200,10 @@ describe('Inbox', () => {
       'Too late{Control>}{Enter}{/Control}',
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('more than 24 hours old');
+    // The way out: a team note, one click away in the same box.
+    await userEvent.click(screen.getByRole('button', { name: 'Write a team note' }));
+    expect(screen.getByRole('tab', { name: 'Note' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('textbox', { name: 'Add a team note' })).toHaveFocus();
   });
 
   it('loads older messages', async () => {
