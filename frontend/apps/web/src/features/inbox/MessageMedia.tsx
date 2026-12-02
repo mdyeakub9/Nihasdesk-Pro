@@ -1,4 +1,4 @@
-import { Button, cn } from '@nihasdesk/ui';
+import { Button, cn, Dialog, DialogContent, DialogTitle } from '@nihasdesk/ui';
 import { AlertCircle, Download, FileText, Film, Loader2, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -27,25 +27,16 @@ function failureOf(attachment: Attachment): AttachmentFailure | undefined {
 function ImageViewer({ attachment, onClose }: { attachment: Attachment; onClose: () => void }) {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
+  // A click on the dimmed area around the photo closes it, like before.
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/70 p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('media.viewer')}
-        className="flex max-h-full max-w-full flex-col items-end gap-2"
-        onClick={(event) => event.stopPropagation()}
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent
+        aria-describedby={undefined}
+        overlayClassName="bg-foreground/70"
+        className="w-auto max-w-full items-end gap-2 border-0 bg-transparent p-0 shadow-none"
       >
-        <Button size="sm" variant="outline" autoFocus onClick={onClose}>
+        <DialogTitle className="sr-only">{t('media.viewer')}</DialogTitle>
+        <Button size="sm" variant="outline" onClick={onClose}>
           <X aria-hidden="true" />
           {t('media.close')}
         </Button>
@@ -54,8 +45,8 @@ function ImageViewer({ attachment, onClose }: { attachment: Attachment; onClose:
           alt={t('media.kind.image')}
           className="max-h-[85vh] max-w-full rounded-lg bg-surface object-contain"
         />
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -63,10 +54,14 @@ function ImageAttachment({ attachment }: { attachment: Attachment }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setOpen(false);
-    opener.current?.focus();
-  };
+  const wasOpen = useRef(false);
+  const close = () => setOpen(false);
+
+  useEffect(() => {
+    // Back to the thumbnail once the viewer and its focus trap are gone.
+    if (wasOpen.current && !open) opener.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   const src = attachment.thumbnailUrl ?? attachment.url;
 
   if (attachment.kind === 'sticker') {

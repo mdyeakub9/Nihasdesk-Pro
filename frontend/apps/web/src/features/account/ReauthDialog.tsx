@@ -1,4 +1,4 @@
-import { Button, Card, FieldError } from '@nihasdesk/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, FieldError } from '@nihasdesk/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -28,28 +28,13 @@ export function ReauthDialog() {
     }
   }, [open, resetForm, resetCheck]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, close]);
-
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 p-4">
-      <Card
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="reauth-title"
-        className="flex w-full max-w-sm flex-col gap-4"
-      >
+    <Dialog open={open} onOpenChange={(next) => !next && close(false)}>
+      {/* Outside clicks don't cancel: only Cancel or Escape do, so a stray click keeps the typed password. */}
+      <DialogContent onPointerDownOutside={(event) => event.preventDefault()}>
         <div className="flex flex-col gap-1">
-          <h2 id="reauth-title" className="text-base font-semibold">
-            {t('account.reauth.title')}
-          </h2>
-          <p className="text-[13px] text-secondary-foreground">{t('account.reauth.intro')}</p>
+          <DialogTitle className="text-base font-semibold">{t('account.reauth.title')}</DialogTitle>
+          <DialogDescription>{t('account.reauth.intro')}</DialogDescription>
         </div>
         <form
           noValidate
@@ -73,7 +58,7 @@ export function ReauthDialog() {
             </Button>
           </div>
         </form>
-      </Card>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

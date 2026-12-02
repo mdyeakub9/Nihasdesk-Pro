@@ -1,6 +1,5 @@
-import { Button, Card } from '@nihasdesk/ui';
-import { useEffect, useId, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Button, Dialog, DialogContent, DialogTitle } from '@nihasdesk/ui';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useCreateOrder, type Order } from './api';
@@ -31,27 +30,17 @@ export function CreateOrderDialog({
   const { t } = useTranslation();
   const create = useCreateOrder();
   const [created, setCreated] = useState<Order | null>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  // Rendered on <body>: it can be opened from the composer, and a <form> inside the composer's
-  // <form> would make the browser submit (reload the page) instead of saving the order.
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-foreground/40 p-4">
-      <Card
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="my-8 flex w-full max-w-xl flex-col gap-4"
+  // The Dialog renders on <body>: it can be opened from the composer, and a <form> inside the
+  // composer's <form> would make the browser submit (reload the page) instead of saving the order.
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      {/* Outside clicks don't close it, so a stray click never throws away a half-filled order. */}
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-w-xl"
+        onPointerDownOutside={(event) => event.preventDefault()}
       >
-        <h2 id={titleId} className="text-base font-semibold">
-          {t('actions.order.title')}
-        </h2>
+        <DialogTitle className="text-base font-semibold">{t('actions.order.title')}</DialogTitle>
         {created ? (
           <div role="status" className="flex flex-col gap-3 text-[13px]">
             <p>
@@ -87,8 +76,7 @@ export function CreateOrderDialog({
             onCancel={onClose}
           />
         )}
-      </Card>
-    </div>,
-    document.body,
+      </DialogContent>
+    </Dialog>
   );
 }
