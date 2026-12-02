@@ -20,7 +20,7 @@ export function MfaReminder() {
   return (
     <div
       role="note"
-      className="flex min-h-12 flex-wrap items-center gap-3 border-b bg-info px-6 py-2 text-[13px] text-info-foreground"
+      className="flex flex-wrap items-center gap-3 rounded-xl border bg-info px-4 py-2 text-sm text-info-foreground"
     >
       <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
       <p className="flex-1">{t('account.reminder.text')}</p>

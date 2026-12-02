@@ -16,5 +16,12 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   | `text-xs` | 12 / 16 | secondary text, badges |
   | `text-sm` | 13 / 18 | body copy, controls (default) |
   | `text-base` and up | Tailwind default | headings |
-- **Density: compact.** Controls are 32px (`h-8`), small 28px; list rows 32–36px. Cards have a border and no shadow, with `p-5`. The radius is 8px (`rounded-lg`), and 6px for controls.
-- **Layout:** a 72px icon rail (icon + visible label) on the left, a slim 48px top bar, and a page menu column only where a screen needs one (Inbox, Settings). On phones the rail is a drawer.
+- **Density: compact.** Controls are 32px (`h-8`), small 28px; list rows 32–36px. Cards inside a panel have a border and no shadow, with `p-5`. The radius is 8px (`rounded-lg`), 6px for controls, and 12px (`rounded-xl`) for page panels.
+- **Layout: floating panels, no top bar.**
+  - The canvas (`bg-background`, light grey) holds the 72px icon rail (icon + visible label) and page menus.
+  - The current item on the canvas is a white card.
+  - Pages sit in white panels: `rounded-xl border bg-surface shadow-sm`, with 8px gaps.
+  - The rail's foot has Settings, the API status dot and the account menu.
+  - Language and theme are in Settings → Preferences.
+  - On phones the rail is a drawer and a slim bar opens it.
+  - On the canvas, use `text-secondary-foreground` (muted fails AA there).

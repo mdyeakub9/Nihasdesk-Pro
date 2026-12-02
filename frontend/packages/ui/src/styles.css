@@ -9,7 +9,7 @@
   --radius: 0.5rem; /* nd-radius-8 */
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --background: #f8fafc; /* nd-bg-canvas */
+  --background: #eff1f5; /* canvas behind the panels (ADR 0033); muted text on it fails AA, use secondary */
   --surface: #ffffff; /* nd-bg-surface */
   --subtle: #f1f5f9; /* nd-bg-subtle */
   --foreground: #0f172a; /* nd-text-primary */

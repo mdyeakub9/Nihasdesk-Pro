@@ -10,6 +10,7 @@ import { InboxPage } from './features/inbox/InboxPage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { SecurityPage } from './features/account/SecurityPage';
 import { RedirectIfSignedIn, RequireSession } from './features/session/guards';
+import { PreferencesPage } from './features/settings/PreferencesPage';
 import { SettingsLayout } from './features/settings/SettingsLayout';
 import { ImportPage } from './features/catalog/ImportPage';
 import { ProductEditorPage } from './features/catalog/ProductEditorPage';
@@ -68,8 +69,9 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'inbox', element: <InboxPage /> },
-      { path: 'inbox/:conversationId', element: <InboxPage /> },
+      // The inbox lays out its own panels on the canvas (ADR 0033).
+      { path: 'inbox', element: <InboxPage />, handle: { panels: true } },
+      { path: 'inbox/:conversationId', element: <InboxPage />, handle: { panels: true } },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'orders', element: <OrdersPage /> },
       { path: 'orders/:orderId', element: <OrderDetailPage /> },
@@ -89,6 +91,7 @@ export const routes: RouteObject[] = [
           { path: 'knowledge/sources/:sourceId', element: <SourceReviewPage /> },
           { path: 'saved-replies', element: <SavedRepliesPage /> },
           { path: 'security', element: <SecurityPage /> },
+          { path: 'preferences', element: <PreferencesPage /> },
         ],
       },
       ...comingSoon.map((section) => ({ path: section, element: <ComingSoonPage section={section} /> })),

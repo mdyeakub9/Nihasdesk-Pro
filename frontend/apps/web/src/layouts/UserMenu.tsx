@@ -1,0 +1,76 @@
+import {
+  Avatar,
+  Badge,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@nihasdesk/ui';
+import { LogOut, Moon, SlidersHorizontal, Sun } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router';
+import { useLogout, useSession } from '../features/session/useSession';
+import { useUiStore } from '../stores/ui-store';
+
+/**
+ * The signed-in person's menu at the foot of the rail (ADR 0033, Intercom pattern): who you are,
+ * on duty, Preferences, a quick light/dark switch and sign out. Language lives in Preferences.
+ */
+export function UserMenu() {
+  const { t } = useTranslation();
+  const { data: session } = useSession();
+  const logout = useLogout();
+  const navigate = useNavigate();
+  const theme = useUiStore((state) => state.theme);
+  const setTheme = useUiStore((state) => state.setTheme);
+  const closeSidebar = useUiStore((state) => state.closeSidebar);
+
+  if (!session) return null;
+  const dark = theme === 'dark';
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={t('userMenu.open')}
+        className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Avatar name={session.user.name} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="right" align="end" className="w-64">
+        <DropdownMenuLabel className="flex items-center gap-2">
+          <Avatar name={session.user.name} size="md" />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-medium">{session.user.name}</span>
+            <span className="text-xs text-secondary-foreground">{t(`roles.${session.role}`)}</span>
+          </span>
+        </DropdownMenuLabel>
+        <div className="px-2 pb-1.5">
+          <Badge tone="success">{t('sidebar.onDuty')}</Badge>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link to="/settings/preferences" onClick={closeSidebar}>
+            <SlidersHorizontal aria-hidden="true" />
+            {t('settings.preferences')}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setTheme(dark ? 'light' : 'dark')}>
+          {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          {t(dark ? 'userMenu.lightMode' : 'userMenu.darkMode')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={logout.isPending}
+          onSelect={() =>
+            logout.mutate(undefined, { onSettled: () => void navigate('/login', { replace: true }) })
+          }
+        >
+          <LogOut aria-hidden="true" />
+          {t('auth.logout')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

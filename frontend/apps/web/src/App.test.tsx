@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeApi } from './test/fake-api';
 import { renderApp } from './test/render-app';
 import { fakeInboxApi } from './test/inbox-api';
+import { useUiStore } from './stores/ui-store';
 
 describe('App', () => {
   it('shows the system online and sends cookies with the health request', async () => {
@@ -29,22 +30,44 @@ describe('App', () => {
       fakeApi();
     });
 
-    it('switches the UI to Italian', async () => {
-      await renderApp();
+    // Language and theme moved from the old top bar to Settings → Preferences (ADR 0033).
+    it('switches the UI to Italian in Preferences', async () => {
+      await renderApp('/settings/preferences');
 
       await userEvent.selectOptions(await screen.findByLabelText('Language'), 'it');
 
-      expect(await screen.findByRole('heading', { name: 'Benvenuto in Nihasdesk' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Preferenze' })).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('it');
     });
 
-    it('switches to the dark theme', async () => {
-      await renderApp();
+    it('switches to the dark theme in Preferences', async () => {
+      await renderApp('/settings/preferences');
 
       await userEvent.click(await screen.findByRole('button', { name: 'Dark' }));
 
       expect(document.documentElement).toHaveClass('dark');
       expect(screen.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('has no top bar: the account menu in the rail shows who you are, switches theme and opens Preferences', async () => {
+      // The theme store outlives a test; start light so the menu offers Dark mode.
+      useUiStore.setState({ theme: 'light' });
+      await renderApp();
+
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+      // The workspace name: in the rail, and in the slim bar that only phones see.
+      expect(await screen.findAllByText('Almanaam')).toHaveLength(2);
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      const menu = await screen.findByRole('menu');
+      expect(within(menu).getByText('Md Yeakub')).toBeInTheDocument();
+      expect(within(menu).getByText('On duty')).toBeInTheDocument();
+
+      await userEvent.click(within(menu).getByRole('menuitem', { name: 'Dark mode' }));
+      expect(document.documentElement).toHaveClass('dark');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(await screen.findByRole('menuitem', { name: 'Preferences' }));
+      expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument();
     });
 
     it('shows open counts in the navigation', async () => {

@@ -1,4 +1,4 @@
-import { cn } from '@nihasdesk/ui';
+import { cn, initials } from '@nihasdesk/ui';
 import {
   Bell,
   ChartColumn,
@@ -15,8 +15,11 @@ import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
+import { ApiStatus } from '../features/health/ApiStatus';
 import { isOpen, useNotifications } from '../features/notifications/api';
+import { useSession } from '../features/session/useSession';
 import { useUiStore } from '../stores/ui-store';
+import { UserMenu } from './UserMenu';
 
 type NavItem = { to: string; label: string; icon: LucideIcon; count?: number };
 
@@ -31,8 +34,10 @@ function RailLink({ to, label, icon: Icon, count }: NavItem) {
       onClick={closeSidebar}
       className={({ isActive }) =>
         cn(
-          'relative flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-2xs font-medium text-secondary-foreground hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          isActive && 'bg-selected text-selected-foreground hover:bg-selected hover:text-selected-foreground',
+          'relative flex w-full flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-2xs font-medium text-secondary-foreground hover:bg-surface/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          // On the grey canvas the current page is a small white card (Intercom pattern).
+          isActive &&
+            'bg-surface text-selected-foreground shadow-sm hover:bg-surface hover:text-selected-foreground',
         )
       }
     >
@@ -47,9 +52,13 @@ function RailLink({ to, label, icon: Icon, count }: NavItem) {
   );
 }
 
-/** Narrow icon rail (Intercom / ClickUp / Plane pattern); each page brings its own menu next to it. */
+/**
+ * Narrow icon rail on the canvas (Intercom / ClickUp / Plane pattern): the workspace on top, pages
+ * in the middle, Settings, API status and the account menu at the foot. There is no top bar.
+ */
 export function NavRail() {
   const { t } = useTranslation();
+  const { data: session } = useSession();
   const { data: conversations = [] } = useConversations();
   const { data: notifications = [] } = useNotifications();
 
@@ -70,14 +79,17 @@ export function NavRail() {
   ];
 
   return (
-    <div className="flex h-full w-18 flex-col items-center overflow-y-auto border-r bg-surface py-3">
-      <span
-        aria-hidden="true"
-        title={t('app.name')}
-        className="mb-3 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
-      >
-        N
-      </span>
+    <div className="flex h-full w-18 flex-col items-center overflow-y-auto py-3">
+      {session && (
+        // Workspace switcher returns with multiple workspaces.
+        <span
+          title={session.workspace.name}
+          className="mb-3 flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-primary-foreground"
+        >
+          <span aria-hidden="true">{initials(session.workspace.name)}</span>
+          <span className="sr-only">{session.workspace.name}</span>
+        </span>
+      )}
       <nav aria-label={t('sidebar.navigation')} className="flex w-full flex-1 flex-col gap-1 px-2">
         {main.map((item) => (
           <RailLink key={item.to} {...item} />
@@ -85,6 +97,10 @@ export function NavRail() {
         <div className="flex-1" />
         <RailLink to="/settings" label="nav.settings" icon={Settings} />
       </nav>
+      <div className="mt-2 flex flex-col items-center gap-1">
+        <ApiStatus />
+        <UserMenu />
+      </div>
     </div>
   );
 }

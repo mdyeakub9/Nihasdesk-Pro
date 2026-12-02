@@ -35,9 +35,9 @@ function MenuItem({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-secondary-foreground hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-secondary-foreground hover:bg-surface/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         pressed &&
-          'bg-selected font-medium text-selected-foreground hover:bg-selected hover:text-selected-foreground',
+          'bg-surface font-medium text-selected-foreground shadow-sm hover:bg-surface hover:text-selected-foreground',
       )}
     >
       {icon}
@@ -49,7 +49,7 @@ function MenuItem({
 
 function SectionHeading({ id, children }: { id: string; children: string }) {
   return (
-    <h3 id={id} className="px-2 pt-3 pb-1 text-2xs font-semibold text-muted-foreground uppercase">
+    <h3 id={id} className="px-2 pt-3 pb-1 text-2xs font-semibold text-secondary-foreground uppercase">
       {children}
     </h3>
   );
@@ -69,7 +69,7 @@ export function InboxMenu({
   const perChannel = countByChannel(conversations, filters.view);
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto bg-surface px-2 py-3">
+    <div className="flex h-full flex-col overflow-y-auto px-1 py-1">
       <h2 className="px-2 text-base font-semibold">{t('nav.inbox')}</h2>
       <SectionHeading id="inbox-views-heading">{t('inbox.viewsHeading')}</SectionHeading>
       <div role="group" aria-labelledby="inbox-views-heading" className="flex flex-col gap-0.5">

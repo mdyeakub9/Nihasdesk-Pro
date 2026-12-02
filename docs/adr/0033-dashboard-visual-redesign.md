@@ -11,7 +11,13 @@ The old look used a lime primary from the first Figma "ND" variables, 14px body 
 1. **Brand colour: indigo.** `--primary` is indigo-600 `#4f46e5` with white text (6.3:1). In dark mode it is indigo-400 `#818cf8` with indigo-950 text (5:1). `--selected` and `--ring` follow, and so does the `ai` badge tone. Lime goes away. Success, info, warning, destructive and channel colours stay as they are.
 2. **Font and density: Inter, compact.** Body copy is `text-sm` = 13px / 18px. `text-xs` is 12/16, and a new `text-2xs` (11/16) is for rail labels, counts and meta text. Buttons and inputs are 32px high (`h-8`), small buttons 28px. Cards have a border and no shadow, with 20px padding. The radius stays at 8px. Feature code uses the scale classes, not arbitrary sizes like `text-[13px]`. Those are removed screen by screen.
 3. **Navigation: icon rail + page menu.** A 72px rail holds Overview, Inbox, Notifications, Orders, Leads, Customers, Products and Analytics, with Settings at the bottom. Each entry shows an icon with a visible label under it, so the link name is always on screen, and open counts for Inbox and Notifications. Screens that need more navigation add their own menu column next to the rail, starting with the Inbox (Mine / Unassigned / AI / channels, as in Intercom) and Settings. On phones the rail is a drawer behind the menu button.
-4. **Top bar:** 48px. Workspace on the left. On the right: on duty, language, theme, API status, and the signed-in person with sign out. The placeholder "Live" and "AI ↔ Human" labels are removed.
+4. **No top bar; floating panels** (amended 2026-12-02, Issue #119). The owner found the first shell flat, all white, with an unattractive top bar. Intercom's layout is the model:
+   - **Canvas:** `--background` is a light grey canvas (`#eff1f5`; dark mode unchanged). The rail and page menus sit on it, and the current item is a small white card. Muted text fails AA on the canvas, so canvas text uses `secondary-foreground`.
+   - **Panels:** every page sits in a white rounded panel (`rounded-xl border bg-surface shadow-sm`) with an 8px gap. The inbox route (`handle: { panels: true }`) lays out its own panels: the menu on the canvas, then the list, the conversation, and the details.
+   - **Rail foot:** the workspace mark at the top of the rail. At the foot: Settings, an API status dot (its state as screen-reader text and tooltip), and an avatar that opens the **account menu** (Radix DropdownMenu): name and role, on duty, Preferences, light/dark, sign out.
+   - **Preferences:** language and theme move to **Settings → Preferences**. While the API is down, a banner with Retry shows above the page.
+   - **Phones:** a slim bar with the menu button and the workspace name.
+   - The placeholder "Live" and "AI ↔ Human" labels are gone.
 5. **Order of work:** one Issue → one PR each:
    1. tokens + shell (this ADR, Issue #109)
    2. UI primitives (Dialog, Menu, Tooltip, Select)

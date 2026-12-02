@@ -16,19 +16,25 @@ export function InboxPage() {
   const change = (patch: Partial<InboxFilters>) => setFilters((current) => ({ ...current, ...patch }));
 
   return (
-    <div className="flex min-h-0 flex-1">
-      <nav aria-label={t('inbox.menu')} className="hidden w-52 shrink-0 border-r lg:block">
+    // Panels on the canvas (ADR 0033): the menu sits on the canvas, list and conversation are cards.
+    <div className="flex min-h-0 flex-1 gap-2">
+      <nav aria-label={t('inbox.menu')} className="hidden w-52 shrink-0 lg:block">
         <InboxMenu filters={filters} onChange={change} />
       </nav>
       {/* On narrow screens the list and the open conversation take turns. */}
-      <div className={cn('w-full shrink-0 border-r lg:block lg:w-80', conversationId ? 'hidden' : 'block')}>
+      <div
+        className={cn(
+          'w-full shrink-0 overflow-hidden lg:block lg:w-80 rounded-xl border bg-surface shadow-sm',
+          conversationId ? 'hidden' : 'block',
+        )}
+      >
         <ConversationList selectedId={conversationId} filters={filters} onChange={change} />
       </div>
       <div className={cn('min-w-0 flex-1', conversationId ? 'flex' : 'hidden lg:flex')}>
         {conversationId ? (
           <ConversationView key={conversationId} id={conversationId} />
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 bg-surface p-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center rounded-xl border bg-surface shadow-sm">
             <Inbox className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
             <h2 className="text-base font-semibold">{t('inbox.empty.title')}</h2>
             <p className="max-w-sm text-sm text-secondary-foreground">{t('inbox.empty.text')}</p>

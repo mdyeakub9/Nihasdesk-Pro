@@ -12,6 +12,7 @@ const sections: { to: string; label: string; roles?: Role[] }[] = [
   { to: 'knowledge', label: 'settings.knowledge' },
   { to: 'saved-replies', label: 'settings.savedReplies' },
   { to: 'security', label: 'settings.security' },
+  { to: 'preferences', label: 'settings.preferences' },
 ];
 
 export function SettingsLayout() {
@@ -30,7 +31,7 @@ export function SettingsLayout() {
               to={to}
               className={({ isActive }) =>
                 cn(
-                  '-mb-px border-b-2 px-3 py-2 text-[13px] font-medium',
+                  '-mb-px border-b-2 px-3 py-2 text-sm font-medium',
                   isActive
                     ? 'border-primary text-foreground'
                     : 'border-transparent text-secondary-foreground hover:text-foreground',
