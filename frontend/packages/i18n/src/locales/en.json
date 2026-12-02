@@ -66,22 +66,23 @@
   "inbox": {
     "title": "Conversations",
     "search": "Search name or message…",
-    "statusFilter": "Conversation status",
+    "menu": "Inbox views",
+    "view": "View",
+    "viewsHeading": "Views",
     "channelFilter": "Channel",
-    "allChannels": "All",
-    "assignee": "Assignee",
-    "everyone": "Everyone",
-    "mine": "Mine",
+    "allChannels": "All channels",
     "noMatches": "No conversations match these filters.",
     "showing": "Showing {{shown}} of {{total}} conversations",
-    "ai": "AI",
-    "unread": "Unread",
-    "tabs": {
-      "waiting": "Waiting",
+    "views": {
+      "mine": "Assigned to me",
+      "open": "All open",
       "unread": "Unread",
-      "open": "Open",
+      "waiting": "Waiting for team",
+      "ai": "Handled by AI",
       "done": "Done"
     },
+    "ai": "AI",
+    "unread": "Unread",
     "empty": {
       "title": "No conversation selected",
       "text": "Pick a conversation from the list to read it, reply or take over from the AI."

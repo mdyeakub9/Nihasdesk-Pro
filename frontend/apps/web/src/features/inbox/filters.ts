@@ -1,27 +1,32 @@
-import type { Channel, ConversationSummary } from './types';
+import { channels, type Channel, type ConversationSummary } from './types';
 
-export const inboxTabs = ['waiting', 'unread', 'open', 'done'] as const;
-export type InboxTab = (typeof inboxTabs)[number];
+/** Inbox menu views (ADR 0033, Intercom-style): one is picked at a time, then a channel narrows it. */
+export const inboxViews = ['mine', 'open', 'unread', 'waiting', 'ai', 'done'] as const;
+export type InboxView = (typeof inboxViews)[number];
 
 export type InboxFilters = {
-  tab: InboxTab;
+  view: InboxView;
   channel: Channel | 'all';
-  assignee: 'everyone' | 'mine';
   query: string;
 };
 
-export const defaultFilters: InboxFilters = { tab: 'open', channel: 'all', assignee: 'everyone', query: '' };
+export const defaultFilters: InboxFilters = { view: 'open', channel: 'all', query: '' };
 
-function inTab(conversation: ConversationSummary, tab: InboxTab) {
-  switch (tab) {
+export function inView(conversation: ConversationSummary, view: InboxView) {
+  const open = conversation.status !== 'done';
+  switch (view) {
+    case 'mine':
+      return open && conversation.assignedToMe;
+    case 'open':
+      return open;
+    case 'unread':
+      return open && conversation.unread;
     case 'waiting':
       return conversation.status === 'waiting';
-    case 'unread':
-      return conversation.unread && conversation.status !== 'done';
-    case 'open':
-      return conversation.status !== 'done';
+    case 'ai':
+      return open && conversation.responder === 'ai';
     case 'done':
-      return conversation.status === 'done';
+      return !open;
   }
 }
 
@@ -29,20 +34,24 @@ export function filterConversations(list: ConversationSummary[], filters: InboxF
   const query = filters.query.trim().toLocaleLowerCase();
   return list.filter(
     (c) =>
-      inTab(c, filters.tab) &&
+      inView(c, filters.view) &&
       (filters.channel === 'all' || c.channel === filters.channel) &&
-      (filters.assignee === 'everyone' || c.assignedToMe) &&
       (!query ||
         c.contactName.toLocaleLowerCase().includes(query) ||
         c.preview.toLocaleLowerCase().includes(query)),
   );
 }
 
-export function countByTab(list: ConversationSummary[]): Record<InboxTab, number> {
-  return {
-    waiting: list.filter((c) => inTab(c, 'waiting')).length,
-    unread: list.filter((c) => inTab(c, 'unread')).length,
-    open: list.filter((c) => inTab(c, 'open')).length,
-    done: list.filter((c) => inTab(c, 'done')).length,
-  };
+export function countByView(list: ConversationSummary[]): Record<InboxView, number> {
+  return Object.fromEntries(
+    inboxViews.map((view) => [view, list.filter((c) => inView(c, view)).length]),
+  ) as Record<InboxView, number>;
+}
+
+/** Conversations per channel inside the picked view, for the menu's channel counts. */
+export function countByChannel(list: ConversationSummary[], view: InboxView): Record<Channel, number> {
+  const shown = list.filter((c) => inView(c, view));
+  return Object.fromEntries(
+    channels.map((channel) => [channel, shown.filter((c) => c.channel === channel).length]),
+  ) as Record<Channel, number>;
 }

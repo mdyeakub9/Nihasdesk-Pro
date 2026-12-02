@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
-import { countByTab } from '../features/inbox/filters';
+import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
 import { isOpen, useNotifications } from '../features/notifications/api';
 import { useUiStore } from '../stores/ui-store';
@@ -55,7 +55,7 @@ export function NavRail() {
 
   const main: NavItem[] = [
     { to: '/', label: 'nav.overview', icon: LayoutGrid },
-    { to: '/inbox', label: 'nav.inbox', icon: Inbox, count: countByTab(conversations).open },
+    { to: '/inbox', label: 'nav.inbox', icon: Inbox, count: countByView(conversations).open },
     {
       to: '/notifications',
       label: 'nav.notifications',
