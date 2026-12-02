@@ -97,7 +97,7 @@ public sealed class FakeMetaGraphHandler : HttpMessageHandler
             else
             {
                 var text = await part.ReadAsStringAsync(ct);
-                fields[name] = text.StartsWith('{') ? JsonDocument.Parse(text).RootElement.Clone() : text;
+                fields[name] = text.StartsWith('{') ? JsonElement.Parse(text) : text;
             }
         }
 
