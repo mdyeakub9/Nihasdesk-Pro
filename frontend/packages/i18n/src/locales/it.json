@@ -13,7 +13,9 @@
     "analytics": "Statistiche",
     "settings": "Impostazioni",
     "toggleSidebar": "Apri navigazione",
-    "closeSidebar": "Chiudi navigazione"
+    "closeSidebar": "Chiudi navigazione",
+    "collapse": "Comprimi la barra laterale",
+    "expand": "Espandi la barra laterale"
   },
   "sidebar": {
     "navigation": "Navigazione principale",

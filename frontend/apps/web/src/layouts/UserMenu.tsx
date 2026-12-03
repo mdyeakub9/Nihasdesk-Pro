@@ -1,6 +1,7 @@
 import {
   Avatar,
   Badge,
+  cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -18,7 +19,7 @@ import { useUiStore } from '../stores/ui-store';
  * The signed-in person's menu at the foot of the rail (ADR 0033, Intercom pattern): who you are,
  * on duty, Preferences, a quick light/dark switch and sign out. Language lives in Preferences.
  */
-export function UserMenu() {
+export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useTranslation();
   const { data: session } = useSession();
   const logout = useLogout();
@@ -32,11 +33,19 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
+      {/* The visible name is part of the button's name (WCAG 2.5.3); collapsed, it stays as screen-reader text. */}
       <DropdownMenuTrigger
-        aria-label={t('userMenu.open')}
-        className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          'flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          collapsed && 'md:flex-none md:justify-center',
+        )}
       >
         <Avatar name={session.user.name} />
+        <span className="sr-only">{t('userMenu.open')}</span>
+        <span className={cn('flex min-w-0 flex-col', collapsed && 'md:sr-only')}>
+          <span className="truncate text-xs font-medium">{session.user.name}</span>
+          <span className="truncate text-2xs text-secondary-foreground">{t(`roles.${session.role}`)}</span>
+        </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="end" className="w-64">
         <DropdownMenuLabel className="flex items-center gap-2">

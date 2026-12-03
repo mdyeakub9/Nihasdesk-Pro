@@ -216,7 +216,7 @@ describe('Session', () => {
     await renderApp('/inbox');
 
     // Who you are and sign out live in the account menu at the foot of the rail (ADR 0033).
-    await userEvent.click(await screen.findByRole('button', { name: 'Account menu' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Account menu/ }));
     const menu = await screen.findByRole('menu');
     expect(within(menu).getByText('Md Yeakub')).toBeInTheDocument();
     expect(within(menu).getByText('Workspace owner')).toBeInTheDocument();

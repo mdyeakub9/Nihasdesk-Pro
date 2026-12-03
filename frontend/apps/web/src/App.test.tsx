@@ -57,7 +57,7 @@ describe('App', () => {
       expect(screen.queryByRole('banner')).not.toBeInTheDocument();
       // The workspace name: in the rail, and in the slim bar that only phones see.
       expect(await screen.findAllByText('Almanaam')).toHaveLength(2);
-      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(screen.getByRole('button', { name: /Account menu/ }));
       const menu = await screen.findByRole('menu');
       expect(within(menu).getByText('Md Yeakub')).toBeInTheDocument();
       expect(within(menu).getByText('On duty')).toBeInTheDocument();
@@ -65,7 +65,7 @@ describe('App', () => {
       await userEvent.click(within(menu).getByRole('menuitem', { name: 'Dark mode' }));
       expect(document.documentElement).toHaveClass('dark');
 
-      await userEvent.click(screen.getByRole('button', { name: 'Account menu' }));
+      await userEvent.click(screen.getByRole('button', { name: /Account menu/ }));
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Preferences' }));
       expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument();
     });
@@ -79,6 +79,29 @@ describe('App', () => {
       expect(await within(nav).findByText('6')).toBeInTheDocument();
       expect(within(nav).getByRole('link', { name: /Inbox/ })).toHaveTextContent('Inbox6');
       expect(within(nav).getByRole('link', { name: /Notifications/ })).toHaveTextContent('Notifications4');
+    });
+
+    it('collapses the sidebar to icons and keeps every link named, with a tooltip on focus', async () => {
+      useUiStore.setState({ sidebarCollapsed: false });
+      fakeInboxApi();
+      await renderApp();
+      const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
+
+      await userEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+      const expand = screen.getByRole('button', { name: 'Expand sidebar' });
+      expect(expand).toHaveAttribute('aria-expanded', 'false');
+      // The label is screen-reader text now, so the link name and its open count are unchanged.
+      const orders = within(nav).getByRole('link', { name: 'Orders' });
+      expect(within(nav).getByRole('link', { name: /Inbox/ })).toHaveTextContent('Inbox6');
+
+      orders.focus();
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('Orders');
+
+      await userEvent.click(expand);
+      expect(screen.getByRole('button', { name: 'Collapse sidebar' })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
     });
 
     it('shows a placeholder for sections that are not built yet', async () => {

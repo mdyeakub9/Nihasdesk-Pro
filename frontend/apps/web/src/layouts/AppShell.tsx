@@ -41,7 +41,7 @@ export function AppShell() {
       <aside
         id="app-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 shrink-0 bg-background md:static md:block',
+          'fixed inset-y-0 left-0 z-40 shrink-0 bg-background p-2 md:static md:block md:pr-0',
           sidebarOpen ? 'block' : 'hidden',
         )}
       >
@@ -49,12 +49,12 @@ export function AppShell() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileBar />
-        <div className="flex flex-col gap-2 px-2 pt-2 empty:hidden md:pl-0">
+        <div className="flex flex-col gap-2 px-2 pt-2 empty:hidden">
           <OfflineBanner />
           <MfaReminder />
           <NotificationPermissionBanner />
         </div>
-        <main className="flex min-h-0 flex-1 flex-col p-2 md:pl-0">
+        <main className="flex min-h-0 flex-1 flex-col p-2">
           {panels ? (
             <Outlet />
           ) : (

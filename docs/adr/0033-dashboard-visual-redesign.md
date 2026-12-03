@@ -14,7 +14,12 @@ The old look used a lime primary from the first Figma "ND" variables, 14px body 
 4. **No top bar; floating panels** (amended 2026-12-02, Issue #119). The owner found the first shell flat, all white, with an unattractive top bar. Intercom's layout is the model:
    - **Canvas:** `--background` is a light grey canvas (`#eff1f5`; dark mode unchanged). The rail and page menus sit on it, and the current item is a small white card. Muted text fails AA on the canvas, so canvas text uses `secondary-foreground`.
    - **Panels:** every page sits in a white rounded panel (`rounded-xl border bg-surface shadow-sm`) with an 8px gap. The inbox route (`handle: { panels: true }`) lays out its own panels: the menu on the canvas, then the list, the conversation, and the details.
-   - **Rail foot:** the workspace mark at the top of the rail. At the foot: Settings, an API status dot (its state as screen-reader text and tooltip), and an avatar that opens the **account menu** (Radix DropdownMenu): name and role, on duty, Preferences, light/dark, sign out.
+   - **Floating sidebar** (owner's request, same PR): the navigation is itself a white panel on the canvas.
+     - Expanded (240px), each entry is an icon and label in a row, with open counts.
+     - A button collapses it to icons only (56px). The labels stay as screen-reader text, so link names don't change, and a Radix Tooltip shows them on hover and focus.
+     - On phones it is a drawer and always expanded.
+     - The collapsed state is kept for the session only.
+   - **Sidebar top and foot:** the workspace on top. At the foot: Settings, an API status dot (its state as screen-reader text and tooltip), and the **account menu** (Radix DropdownMenu): name and role, on duty, Preferences, light/dark, sign out.
    - **Preferences:** language and theme move to **Settings → Preferences**. While the API is down, a banner with Retry shows above the page.
    - **Phones:** a slim bar with the menu button and the workspace name.
    - The placeholder "Live" and "AI ↔ Human" labels are gone.

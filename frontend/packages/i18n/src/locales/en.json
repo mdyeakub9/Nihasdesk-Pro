@@ -13,7 +13,9 @@
     "analytics": "Analytics",
     "settings": "Settings",
     "toggleSidebar": "Open navigation",
-    "closeSidebar": "Close navigation"
+    "closeSidebar": "Close navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   },
   "sidebar": {
     "navigation": "Main navigation",

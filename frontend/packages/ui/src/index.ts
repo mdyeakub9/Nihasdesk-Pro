@@ -17,5 +17,6 @@ export {
 export { Input, NativeSelect, Textarea } from './components/input';
 export { Switch } from './components/switch';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs';
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip';
 export { cn } from './lib/cn';
 export { initials } from './lib/initials';
