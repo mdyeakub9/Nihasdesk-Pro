@@ -12,6 +12,7 @@ import {
 import { LogOut, Moon, SlidersHorizontal, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
+import { ApiStatusDot } from '../features/health/ApiStatus';
 import { useLogout, useSession } from '../features/session/useSession';
 import { useUiStore } from '../stores/ui-store';
 
@@ -36,15 +37,17 @@ export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
       {/* The visible name is part of the button's name (WCAG 2.5.3); collapsed, it stays as screen-reader text. */}
       <DropdownMenuTrigger
         className={cn(
-          'flex min-w-0 flex-1 items-center gap-2 rounded-md p-1 text-left hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed && 'md:flex-none md:justify-center',
         )}
       >
-        <Avatar name={session.user.name} />
+        <Avatar name={session.user.name} badge={<ApiStatusDot />} />
         <span className="sr-only">{t('userMenu.open')}</span>
         <span className={cn('flex min-w-0 flex-col', collapsed && 'md:sr-only')}>
-          <span className="truncate text-xs font-medium">{session.user.name}</span>
-          <span className="truncate text-2xs text-secondary-foreground">{t(`roles.${session.role}`)}</span>
+          <span className="truncate text-xs font-semibold">{session.user.name}</span>
+          <span className="truncate text-2xs text-secondary-foreground">
+            {t(`roles.${session.role}`)} · {t('sidebar.onDuty')}
+          </span>
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="right" align="end" className="w-64">

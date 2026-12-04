@@ -3,33 +3,39 @@ import { WifiOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useApiHealth } from './useApiHealth';
 
-/**
- * API liveness in the rail's foot (ADR 0033): a small dot, with its state as text for screen readers
- * and as a tooltip. When the API is down, `OfflineBanner` also says so over the page.
- */
+type ApiState = 'checking' | 'online' | 'offline';
+
+function useApiState(): ApiState {
+  const { isPending, isError } = useApiHealth();
+  return isPending ? 'checking' : isError ? 'offline' : 'online';
+}
+
+/** API liveness for screen readers (ADR 0033); sighted people see `ApiStatusDot` on the avatar. */
 export function ApiStatus() {
   const { t } = useTranslation();
-  const { isPending, isError } = useApiHealth();
-  const state = isPending ? 'checking' : isError ? 'offline' : 'online';
+  const state = useApiState();
+  return (
+    <span role="status" aria-live="polite" className="sr-only">
+      {t(`apiStatus.${state}`)}
+    </span>
+  );
+}
 
+/** The small dot on the account avatar: green online, red offline, grey while checking. */
+export function ApiStatusDot() {
+  const { t } = useTranslation();
+  const state = useApiState();
   return (
     <span
-      role="status"
-      aria-live="polite"
+      aria-hidden="true"
       title={t(`apiStatus.${state}`)}
-      className="flex size-8 items-center justify-center"
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          'size-2 rounded-full',
-          state === 'online' && 'bg-success-foreground',
-          state === 'offline' && 'bg-destructive',
-          state === 'checking' && 'bg-disabled-foreground',
-        )}
-      />
-      <span className="sr-only">{t(`apiStatus.${state}`)}</span>
-    </span>
+      className={cn(
+        'size-2.5 rounded-full ring-2 ring-background',
+        state === 'online' && 'bg-success-foreground',
+        state === 'offline' && 'bg-destructive',
+        state === 'checking' && 'bg-disabled-foreground',
+      )}
+    />
   );
 }
 

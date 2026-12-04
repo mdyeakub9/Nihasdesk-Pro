@@ -19,7 +19,8 @@
   },
   "sidebar": {
     "navigation": "Main navigation",
-    "onDuty": "On duty"
+    "onDuty": "On duty",
+    "workspaceSettings": "Workspace settings"
   },
   "roles": {
     "owner": "Workspace owner",

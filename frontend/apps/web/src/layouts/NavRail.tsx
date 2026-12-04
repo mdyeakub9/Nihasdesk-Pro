@@ -1,6 +1,7 @@
 import { cn, initials, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@nihasdesk/ui';
 import {
   Bell,
+  ChevronsUpDown,
   ChartColumn,
   Inbox,
   LayoutGrid,
@@ -14,7 +15,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
+import { Logo } from '../components/Logo';
 import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
 import { ApiStatus } from '../features/health/ApiStatus';
@@ -39,9 +41,10 @@ function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { co
       onClick={closeSidebar}
       className={({ isActive }) =>
         cn(
-          'relative flex h-8 items-center gap-2.5 rounded-md px-2 text-sm font-medium text-secondary-foreground hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'relative flex h-8.5 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-secondary-foreground hover:bg-surface/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           collapsed && 'md:justify-center md:px-0',
-          isActive && 'bg-selected text-selected-foreground hover:bg-selected hover:text-selected-foreground',
+          isActive &&
+            'bg-surface font-semibold text-foreground shadow-sm ring-1 ring-foreground/5 hover:bg-surface hover:text-foreground',
         )
       }
     >
@@ -69,9 +72,9 @@ function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { co
 }
 
 /**
- * The floating sidebar (ADR 0033): a white panel on the canvas with the workspace on top, pages in
- * the middle, and Settings, API status and the account menu at the foot. On wide screens it
- * collapses to icons only; on phones it is a drawer and always shows labels.
+ * The sidebar on the canvas (ADR 0033, design canvas): the NihasDesk logo and the workspace on top,
+ * pages in the middle, Settings and the account menu at the foot. On wide screens it collapses to
+ * icons only; on phones it is a drawer and always shows labels.
  */
 export function NavRail() {
   const { t } = useTranslation();
@@ -80,6 +83,7 @@ export function NavRail() {
   const { data: notifications = [] } = useNotifications();
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleCollapsed = useUiStore((state) => state.toggleSidebarCollapsed);
+  const closeSidebar = useUiStore((state) => state.closeSidebar);
 
   const main: NavItem[] = [
     { to: '/', label: 'nav.overview', icon: LayoutGrid },
@@ -101,25 +105,23 @@ export function NavRail() {
     <TooltipProvider delayDuration={150}>
       <div
         className={cn(
-          'flex h-full w-60 flex-col rounded-xl border bg-surface shadow-sm transition-[width] duration-200',
+          'flex h-full w-58 flex-col border-r transition-[width] duration-200',
           collapsed && 'md:w-14',
         )}
       >
-        <div className={cn('flex items-center gap-2 p-2', collapsed && 'md:flex-col')}>
-          {session && (
-            // Workspace switcher returns with multiple workspaces.
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground"
-              >
-                {initials(session.workspace.name)}
-              </span>
-              <span className={cn('truncate text-sm font-semibold', collapsed && 'md:sr-only')}>
-                {session.workspace.name}
-              </span>
-            </div>
+        <div
+          className={cn(
+            'flex items-center justify-between gap-2 py-3.5 pr-2.5 pl-3',
+            collapsed && 'md:flex-col md:px-0',
           )}
+        >
+          <Link
+            to="/"
+            onClick={closeSidebar}
+            className="min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Logo hideWordmark={collapsed} />
+          </Link>
           <button
             type="button"
             onClick={toggleCollapsed}
@@ -127,7 +129,7 @@ export function NavRail() {
             title={t(collapsed ? 'nav.expand' : 'nav.collapse')}
             aria-controls="app-sidebar"
             aria-expanded={!collapsed}
-            className="hidden size-8 shrink-0 items-center justify-center rounded-md text-secondary-foreground hover:bg-subtle hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
+            className="hidden size-7 shrink-0 items-center justify-center rounded-md text-secondary-foreground hover:bg-surface/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex"
           >
             {collapsed ? (
               <PanelLeftOpen className="size-4" aria-hidden="true" />
@@ -136,6 +138,37 @@ export function NavRail() {
             )}
           </button>
         </div>
+        {session && (
+          <div className="px-2 pb-2">
+            {/* Workspace switcher returns with multiple workspaces; for now it opens workspace settings. */}
+            <Link
+              to="/settings"
+              onClick={closeSidebar}
+              title={t('sidebar.workspaceSettings')}
+              className={cn(
+                'flex w-full items-center gap-2.5 rounded-lg border bg-surface/55 p-1.5 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                collapsed && 'md:justify-center md:border-transparent md:bg-transparent md:px-0',
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-6.5 shrink-0 items-center justify-center rounded-md bg-selected text-2xs font-bold text-selected-foreground"
+              >
+                {initials(session.workspace.name)}
+              </span>
+              <span
+                className={cn('min-w-0 flex-1 truncate text-sm font-semibold', collapsed && 'md:sr-only')}
+              >
+                <span className="sr-only">{t('sidebar.workspaceSettings')}: </span>
+                {session.workspace.name}
+              </span>
+              <ChevronsUpDown
+                className={cn('size-3.5 shrink-0 text-secondary-foreground', collapsed && 'md:hidden')}
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        )}
         <nav
           aria-label={t('sidebar.navigation')}
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1"
@@ -146,7 +179,7 @@ export function NavRail() {
           <div className="flex-1" />
           <SidebarLink to="/settings" label="nav.settings" icon={Settings} collapsed={collapsed} />
         </nav>
-        <div className={cn('flex items-center gap-1 border-t p-2', collapsed && 'md:flex-col')}>
+        <div className={cn('mx-2 flex border-t py-2', collapsed && 'md:justify-center')}>
           <UserMenu collapsed={collapsed} />
           <ApiStatus />
         </div>

@@ -19,7 +19,8 @@
   },
   "sidebar": {
     "navigation": "Navigazione principale",
-    "onDuty": "In servizio"
+    "onDuty": "In servizio",
+    "workspaceSettings": "Impostazioni del workspace"
   },
   "roles": {
     "owner": "Titolare",

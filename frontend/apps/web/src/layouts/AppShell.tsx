@@ -17,8 +17,8 @@ import { NavRail } from './NavRail';
 type ShellHandle = { panels?: boolean };
 
 /**
- * The dashboard frame (ADR 0033): a grey canvas with the rail on it and the page in white rounded
- * panels next to it. No top bar; banners sit above the page as their own rounded strips.
+ * The dashboard frame (ADR 0033): a warm grey canvas with a soft brand glow, the sidebar straight on
+ * it, and the page in white rounded panels. No top bar; banners sit above the page as rounded strips.
  */
 export function AppShell() {
   useInboxRealtime();
@@ -29,7 +29,7 @@ export function AppShell() {
   useDocumentSettings();
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="canvas-glow flex h-dvh overflow-hidden">
       {sidebarOpen && (
         <button
           type="button"
@@ -41,7 +41,7 @@ export function AppShell() {
       <aside
         id="app-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 shrink-0 bg-background p-2 md:static md:block md:pr-0',
+          'fixed inset-y-0 left-0 z-40 shrink-0 bg-background md:static md:block md:bg-transparent',
           sidebarOpen ? 'block' : 'hidden',
         )}
       >
