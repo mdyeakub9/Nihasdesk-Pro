@@ -14,6 +14,9 @@ The API checks every permission on the server, reading the member's **current** 
 | `team.remove_admin` — remove an Admin | ✅ | ❌ | ❌ |
 | Inbox work (read, reply, take over / return to AI, notes, status, assign, edit contacts) | ✅ | ✅ | ✅ |
 | Orders — see, create (confirmed), edit, approve and reject order requests (ADR 0025; audited) | ✅ | ✅ | ✅ |
+| Leads work — list and filter leads, set status, owner and follow-up, create tags and put them on leads, bulk changes (ADR 0034) | ✅ | ✅ | ✅ |
+| Rename and delete tags (deleting removes the tag from every lead) | ✅ | ✅ | ❌ |
+| `leads.export` — download leads as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
 | `channels.manage` — connect and disconnect channels (Facebook Pages) | ✅ | ✅ | ❌ |
 | `catalog.view` — see products, variants, prices, stock and photos | ✅ | ✅ | ✅ |
 | `catalog.manage` — create and edit products and their photos, CSV import (ADR 0018, 0031) | ✅ | ✅ | ❌ |

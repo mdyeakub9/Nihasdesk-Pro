@@ -30,7 +30,7 @@ internal sealed partial class InboxIngest(
 
         // timestamptz needs UTC; channels may send any offset.
         var sentAt = message.SentAt.ToUniversalTime();
-        var contactId = await contacts.FindOrCreateAsync(message.Channel, message.ExternalContactId, message.ContactName, cancellationToken);
+        var contactId = await contacts.FindOrCreateAsync(message.Channel, message.ExternalContactId, message.ContactName, sentAt, cancellationToken);
         var conversation = await FindOrStartAsync(contactId, message.Channel, message.ConnectionId, sentAt, cancellationToken);
 
         if (message.ExternalMessageId is { } externalId

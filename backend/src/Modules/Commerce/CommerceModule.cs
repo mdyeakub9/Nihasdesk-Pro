@@ -30,6 +30,7 @@ public sealed class CommerceModule : IModule
         services.AddScoped<IOrderRequests, OrderRequestsService>();
         services.AddScoped<IOrderDetailsCheck, OrderRequestsService>();
         services.AddScoped<IContactOrders, ContactOrdersService>();
+        services.AddScoped<Contacts.Contracts.ILeadProductTitles, LeadProductTitles>();
         services.AddScoped<IValidator<OrderRequest>, OrderValidator>();
         services.AddScoped<IValidator<RejectRequest>, RejectValidator>();
         services.AddScoped<IValidator<QuoteRequest>, QuoteValidator>();

@@ -24,6 +24,10 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
 
     public DbSet<LeadEvent> LeadEvents => Set<LeadEvent>();
 
+    public DbSet<Tag> Tags => Set<Tag>();
+
+    public DbSet<ContactTag> ContactTags => Set<ContactTag>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -41,7 +45,32 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
             contact.Property(c => c.LeadReason).HasMaxLength(LeadReasons.MaxLength);
             contact.Property(c => c.LostReason).HasMaxLength(LostReasons.MaxLength);
             contact.Property(c => c.SourceChannel).HasMaxLength(ContactIdentity.ChannelMaxLength);
+            contact.Property(c => c.FollowUpNote).HasMaxLength(Contact.FollowUpNoteMaxLength);
             contact.HasIndex(c => c.TenantId);
+            // The lead list (Issue #157 PR 2): recent first per status, my leads, follow-ups due.
+            contact.HasIndex(c => new { c.TenantId, c.LastActivityAt, c.Id });
+            contact.HasIndex(c => new { c.TenantId, c.LeadStatus });
+            contact.HasIndex(c => new { c.TenantId, c.OwnerId });
+            contact.HasIndex(c => new { c.TenantId, c.FollowUpAt }).HasFilter("follow_up_at IS NOT NULL");
+        });
+
+        modelBuilder.Entity<Tag>(tag =>
+        {
+            tag.ToTable("tags");
+            tag.Property(t => t.Name).HasMaxLength(Tag.NameMaxLength);
+            tag.Property(t => t.NameKey).HasMaxLength(Tag.NameMaxLength);
+            // One tag per name per workspace, ignoring case; also guards two creates at once.
+            tag.HasIndex(t => new { t.TenantId, t.NameKey }).IsUnique();
+        });
+
+        modelBuilder.Entity<ContactTag>(contactTag =>
+        {
+            contactTag.ToTable("contact_tags");
+            contactTag.HasOne<Contact>().WithMany().HasForeignKey(t => t.ContactId).OnDelete(DeleteBehavior.Cascade);
+            contactTag.HasOne<Tag>().WithMany().HasForeignKey(t => t.TagId).OnDelete(DeleteBehavior.Cascade);
+            contactTag.HasIndex(t => new { t.TenantId, t.ContactId, t.TagId }).IsUnique();
+            // The tag filter and the usage count.
+            contactTag.HasIndex(t => t.TagId);
         });
 
         modelBuilder.Entity<ContactIdentity>(identity =>
