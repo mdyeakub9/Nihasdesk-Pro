@@ -63,6 +63,10 @@
   --avatar-5-bg: #fff0bf;
   --avatar-5-shape: #f3c74a;
   --avatar-5-ink: #4a3405;
+
+  /* Scrollbars: only the bar, no arrows (Issue 134). */
+  --scrollbar: #d6d3cd;
+  --scrollbar-hover: #a8a29e;
 }
 
 .dark {
@@ -95,6 +99,8 @@
   --warning-foreground: #fcd34d;
   --destructive: #f87171;
   --destructive-foreground: #1c1b19;
+  --scrollbar: #3b3743;
+  --scrollbar-hover: #5c5766;
 }
 
 @theme inline {
@@ -175,5 +181,43 @@
     font-family: var(--font-sans);
     font-size: 13px;
     line-height: 18px;
+  }
+
+  /*
+   * Modern scrollbars (Issue 134): a thin rounded bar on a clear track, darker on hover, and no
+   * arrow buttons. Chrome, Edge and Safari use the ::-webkit-scrollbar parts; Firefox uses the
+   * standard properties.
+   */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--scrollbar);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: var(--scrollbar-hover);
   }
 }
