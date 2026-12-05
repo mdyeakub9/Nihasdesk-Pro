@@ -26,7 +26,7 @@ import { AcceptInvitationPage } from './features/team/AcceptInvitationPage';
 import { TeamPage } from './features/team/TeamPage';
 import { AppShell } from './layouts/AppShell';
 import { ComingSoonPage } from './pages/ComingSoonPage';
-import { HomePage } from './pages/HomePage';
+import { HomePage } from './features/home/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 /** Phase 1 sections that only have a placeholder so far. */

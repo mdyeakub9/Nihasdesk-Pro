@@ -80,6 +80,7 @@ export const orderKeys = {
   all: ['orders'] as const,
   list: (status: OrderStatus) => [...orderKeys.all, 'list', status] as const,
   counts: () => [...orderKeys.all, 'counts'] as const,
+  recent: (limit: number) => [...orderKeys.all, 'recent', limit] as const,
   detail: (id: string) => [...orderKeys.all, 'detail', id] as const,
   forConversation: (id: string) => [...orderKeys.all, 'conversation', id] as const,
 };
@@ -94,6 +95,14 @@ export function useOrders(status: OrderStatus) {
       return apiGet<Page>(`/api/v1/orders?${params}`);
     },
     getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+/** The newest orders in any status, for Home. */
+export function useRecentOrders(limit: number) {
+  return useQuery({
+    queryKey: orderKeys.recent(limit),
+    queryFn: async () => (await apiGet<Page>(`/api/v1/orders?limit=${limit}`)).items,
   });
 }
 

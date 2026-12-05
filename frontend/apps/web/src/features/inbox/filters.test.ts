@@ -10,6 +10,7 @@ const base: ConversationSummary = {
   responder: 'ai',
   unread: false,
   assignedToMe: false,
+  leadStatus: 'new',
   preview: 'Is this available in black?',
   lastMessageAt: '2026-10-26T14:28:00Z',
 };
