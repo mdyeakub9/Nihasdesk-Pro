@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeApi } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
+import { chooseOption } from '../../test/select';
 
 /** The cards; the toolbar (search, type, Select all) sits above the list. */
 function notificationList() {
@@ -67,7 +68,7 @@ describe('Notifications', () => {
     const list = await notificationList();
     await within(list).findByText('Sofia wants to speak with your team');
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Notification type' }), 'Hot leads');
+    await chooseOption(screen.getByRole('combobox', { name: 'Notification type' }), 'Hot leads');
 
     expect(within(list).getByText('Elena is a hot lead')).toBeInTheDocument();
     expect(within(list).queryByText('Sofia wants to speak with your team')).not.toBeInTheDocument();

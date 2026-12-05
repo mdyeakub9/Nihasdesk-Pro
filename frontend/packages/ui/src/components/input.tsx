@@ -1,4 +1,4 @@
-import type { ComponentProps, InputHTMLAttributes, SelectHTMLAttributes } from 'react';
+import type { ComponentProps, InputHTMLAttributes } from 'react';
 import { cn } from '../lib/cn';
 
 const fieldClasses =
@@ -11,9 +11,4 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 /** `ref` is a normal prop in React 19, e.g. to put the caret back after inserting text. */
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea className={cn(fieldClasses, 'min-h-16 resize-none py-2', className)} {...props} />;
-}
-
-/** Native select: keyboard and screen-reader support for free; styled like the Figma Select. */
-export function NativeSelect({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(fieldClasses, 'h-8 font-medium', className)} {...props} />;
 }

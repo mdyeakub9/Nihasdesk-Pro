@@ -1,4 +1,4 @@
-import { Button, Checkbox, cn, Input, NativeSelect, Tabs, TabsList, TabsTrigger } from '@nihasdesk/ui';
+import { Button, Checkbox, cn, Input, Select, Tabs, TabsList, TabsTrigger } from '@nihasdesk/ui';
 import { Bell, Inbox, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -235,19 +235,19 @@ export function NotificationsPage() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </div>
-        <NativeSelect
+        <Select
           aria-label={t('notifications.typeFilter')}
           className="w-auto"
           value={type}
-          onChange={(event) => setType(event.target.value as NotificationType | 'all')}
-        >
-          <option value="all">{t('notifications.allTypes')}</option>
-          {notificationTypes.map((value) => (
-            <option key={value} value={value}>
-              {t(`notifications.types.${value}.filter`)}
-            </option>
-          ))}
-        </NativeSelect>
+          onValueChange={(value) => setType(value as NotificationType | 'all')}
+          options={[
+            { value: 'all', label: t('notifications.allTypes') },
+            ...notificationTypes.map((value) => ({
+              value,
+              label: t(`notifications.types.${value}.filter`),
+            })),
+          ]}
+        />
         <span className="flex-1" />
         {selectable.length > 0 && (
           <>

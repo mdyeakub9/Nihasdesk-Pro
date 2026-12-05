@@ -11,6 +11,7 @@ import {
 import { renderApp } from '../../test/render-app';
 import { hub } from '../../test/signalr-mock';
 import { useUiStore } from '../../stores/ui-store';
+import { chooseOption } from '../../test/select';
 
 const conversationList = () => screen.findByRole('list', { name: 'Conversations' });
 const names = (list: HTMLElement) =>
@@ -78,10 +79,10 @@ describe('Inbox', () => {
     const list = await conversationList();
     await waitForRows(list);
 
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'View' }), 'waiting');
+    await chooseOption(screen.getByRole('combobox', { name: 'View' }), 'Waiting for team');
     expect(names(list)).toEqual(['Sofia Conti']);
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'View' }), 'open');
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Channel' }), 'whatsapp');
+    await chooseOption(screen.getByRole('combobox', { name: 'View' }), 'All open');
+    await chooseOption(screen.getByRole('combobox', { name: 'Channel' }), 'WhatsApp');
     expect(names(list)).toEqual(['Elena Ricci']);
     // The menu and the selects share one state.
     expect(screen.getByRole('button', { name: /^WhatsApp/ })).toHaveAttribute('aria-pressed', 'true');

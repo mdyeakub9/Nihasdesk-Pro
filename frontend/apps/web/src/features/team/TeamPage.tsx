@@ -1,4 +1,4 @@
-import { Avatar, Button, FieldError, NativeSelect } from '@nihasdesk/ui';
+import { Avatar, Button, FieldError, Select } from '@nihasdesk/ui';
 import { Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -48,18 +48,19 @@ function MemberRow({ member, isMe }: { member: Member; isMe: boolean }) {
         </span>
       </div>
       {editableRole ? (
-        <NativeSelect
+        <Select
           aria-label={t('team.roleOf', { name: member.name })}
           className="w-36"
           value={member.role}
           disabled={changeRole.isPending}
-          onChange={(event) =>
-            changeRole.mutate({ userId: member.userId, role: event.target.value as 'admin' | 'member' })
+          onValueChange={(role) =>
+            changeRole.mutate({ userId: member.userId, role: role as 'admin' | 'member' })
           }
-        >
-          <option value="admin">{t('roles.admin')}</option>
-          <option value="member">{t('roles.member')}</option>
-        </NativeSelect>
+          options={[
+            { value: 'admin', label: t('roles.admin') },
+            { value: 'member', label: t('roles.member') },
+          ]}
+        />
       ) : (
         <span className="rounded-full bg-subtle px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-secondary-foreground">
           {t(`roles.${member.role}`)}

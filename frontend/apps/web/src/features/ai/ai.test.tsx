@@ -5,6 +5,7 @@ import type { Role } from '../session/types';
 import { callsTo, fakeApi, json, testSession } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
 import type { AiSettings, TestReply, Trace } from './api';
+import { chooseOption } from '../../test/select';
 
 const settings = (over: Partial<AiSettings> = {}): AiSettings => ({
   enabled: true,
@@ -73,7 +74,7 @@ describe('Settings → AI', () => {
     });
     await renderApp('/settings/ai');
 
-    await userEvent.selectOptions(await screen.findByLabelText('Tone'), 'formal');
+    await chooseOption(await screen.findByLabelText('Tone'), 'Polite and formal');
     await userEvent.type(
       screen.getByLabelText('Your guidance for the AI'),
       'Spedizione gratuita sopra 50 €.',

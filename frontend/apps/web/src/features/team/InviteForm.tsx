@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, FieldError, Input, Label, NativeSelect } from '@nihasdesk/ui';
+import { Button, FieldError, Input, Label, Select } from '@nihasdesk/ui';
 import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { authErrorMessage } from '../auth/errors';
@@ -52,10 +52,22 @@ export function InviteForm({ canInviteAdmin }: { canInviteAdmin: boolean }) {
         <Label htmlFor={ids.role} className="sr-only">
           {t('team.role')}
         </Label>
-        <NativeSelect id={ids.role} className="w-auto" {...form.register('role')}>
-          <option value="member">{t('roles.member')}</option>
-          {canInviteAdmin && <option value="admin">{t('roles.admin')}</option>}
-        </NativeSelect>
+        <Controller
+          control={form.control}
+          name="role"
+          render={({ field }) => (
+            <Select
+              id={ids.role}
+              className="w-auto"
+              value={field.value}
+              onValueChange={field.onChange}
+              options={[
+                { value: 'member', label: t('roles.member') },
+                ...(canInviteAdmin ? [{ value: 'admin', label: t('roles.admin') }] : []),
+              ]}
+            />
+          )}
+        />
         <Button type="submit" disabled={invite.isPending}>
           {t('team.invite.submit')}
         </Button>

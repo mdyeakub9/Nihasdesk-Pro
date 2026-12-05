@@ -1,4 +1,4 @@
-import { cn, Input, NativeSelect } from '@nihasdesk/ui';
+import { cn, Input, Select } from '@nihasdesk/ui';
 import { Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -122,29 +122,21 @@ export function ConversationList({
         </div>
         {/* The menu column is hidden on small screens; the same choices as selects. */}
         <div className="flex gap-2 lg:hidden">
-          <NativeSelect
+          <Select
             aria-label={t('inbox.view')}
             value={filters.view}
-            onChange={(event) => onChange({ view: event.target.value as InboxView })}
-          >
-            {inboxViews.map((view) => (
-              <option key={view} value={view}>
-                {t(`inbox.views.${view}`)}
-              </option>
-            ))}
-          </NativeSelect>
-          <NativeSelect
+            onValueChange={(view) => onChange({ view: view as InboxView })}
+            options={inboxViews.map((view) => ({ value: view, label: t(`inbox.views.${view}`) }))}
+          />
+          <Select
             aria-label={t('inbox.channelFilter')}
             value={filters.channel}
-            onChange={(event) => onChange({ channel: event.target.value as InboxFilters['channel'] })}
-          >
-            <option value="all">{t('inbox.allChannels')}</option>
-            {channels.map((channel) => (
-              <option key={channel} value={channel}>
-                {t(`channels.${channel}`)}
-              </option>
-            ))}
-          </NativeSelect>
+            onValueChange={(channel) => onChange({ channel: channel as InboxFilters['channel'] })}
+            options={[
+              { value: 'all', label: t('inbox.allChannels') },
+              ...channels.map((channel) => ({ value: channel, label: t(`channels.${channel}`) })),
+            ]}
+          />
         </div>
         <div className="relative">
           <Search

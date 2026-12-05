@@ -24,7 +24,8 @@ export {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from './components/dropdown-menu';
-export { Input, NativeSelect, Textarea } from './components/input';
+export { Input, Textarea } from './components/input';
+export { Select, type SelectOption } from './components/select';
 export { Switch } from './components/switch';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip';

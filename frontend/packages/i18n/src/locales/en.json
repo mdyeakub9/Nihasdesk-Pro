@@ -663,6 +663,11 @@
       "draft": "Draft",
       "archived": "Archived"
     },
+    "statusLines": {
+      "active": "Customers and the AI see it",
+      "draft": "Only your team sees it",
+      "archived": "Hidden, kept for old orders"
+    },
     "columns": {
       "product": "Product",
       "status": "Status",

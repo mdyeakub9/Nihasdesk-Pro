@@ -6,6 +6,7 @@ import { callsTo, fakeApi, json, problem, testSession } from '../../test/fake-ap
 import { renderApp } from '../../test/render-app';
 import type { Product, ProductImage, ProductSummary } from './api';
 import { formatMoney, moneyInput, parseMoney } from './money';
+import { chooseOption } from '../../test/select';
 
 const summary = (over: Partial<ProductSummary> = {}): ProductSummary => ({
   id: 'p-1',
@@ -247,7 +248,7 @@ describe('Products', () => {
     expect(within(details).getByText('Team only, never sent to the AI.')).toBeInTheDocument();
     expect(within(details).getByLabelText('Margin')).toHaveValue('€44.00 · 49%');
 
-    await userEvent.selectOptions(within(details).getByLabelText('When out of stock'), 'Keep selling');
+    await chooseOption(within(details).getByLabelText('When out of stock'), 'Keep selling');
     expect(row).toHaveTextContent('Keeps selling');
   });
 
@@ -303,7 +304,7 @@ describe('Products', () => {
     expect(keep).toHaveAttribute('aria-pressed', 'true');
 
     // One variant goes back to Stop selling under More: the section shows that they differ.
-    await userEvent.selectOptions(within(second).getByLabelText('When out of stock'), 'Stop selling');
+    await chooseOption(within(second).getByLabelText('When out of stock'), 'Stop selling');
     expect(within(section).getByText('Differs per variant')).toBeInTheDocument();
     expect(keep).toHaveAttribute('aria-pressed', 'false');
     expect(stop).toHaveAttribute('aria-pressed', 'false');
@@ -505,7 +506,7 @@ describe('Product photos', () => {
     await renderApp('/products/p-1');
 
     await userEvent.click(await screen.findByRole('button', { name: 'More about Black' }));
-    await userEvent.selectOptions(screen.getByLabelText('Photo'), 'Photo 2');
+    await chooseOption(screen.getByLabelText('Photo'), 'Photo 2');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(callsTo(fetchMock, '/api/v1/products/p-1').some((c) => c.body)).toBe(true));
