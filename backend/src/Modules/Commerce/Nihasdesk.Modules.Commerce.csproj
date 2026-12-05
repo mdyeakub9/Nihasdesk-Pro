@@ -15,6 +15,8 @@
     <ProjectReference Include="..\Identity\Nihasdesk.Modules.Identity.csproj" />
     <!-- Delivery zones and costs for order totals (ADR 0025); only its Contracts are public. -->
     <ProjectReference Include="..\Shipping\Nihasdesk.Modules.Shipping.csproj" />
+    <!-- Orders move the contact's lead (ADR 0034); only its Contracts are public. -->
+    <ProjectReference Include="..\Contacts\Nihasdesk.Modules.Contacts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -20,6 +20,7 @@ public sealed class ContactsModule : IModule
         services.AddScoped<IContactDirectory, ContactDirectory>();
         services.AddScoped<IContactProfile, ContactProfiles>();
         services.AddScoped<IContactInterest, ContactInterests>();
+        services.AddScoped<IContactLead, ContactLeads>();
         services.AddScoped<IValidator<UpdateContactRequest>, UpdateContactValidator>();
     }
 

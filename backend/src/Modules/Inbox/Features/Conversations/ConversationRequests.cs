@@ -24,8 +24,11 @@ internal sealed record ListMessagesQuery([FromQuery] string? Before, [FromQuery]
 
 internal sealed record SendMessageRequest(string Text);
 
-/// <summary>Only the fields given are changed. Assignee has its own endpoint.</summary>
-internal sealed record UpdateConversationRequest(string? Status, string? Responder, bool? AiEnabled, string? LeadStatus);
+/// <summary>
+/// Only the fields given are changed. Assignee has its own endpoint. <see cref="LeadStatus"/> changes the
+/// contact's lead (ADR 0034); <see cref="LostReason"/> is kept only with <c>lost</c>.
+/// </summary>
+internal sealed record UpdateConversationRequest(string? Status, string? Responder, bool? AiEnabled, string? LeadStatus, string? LostReason = null);
 
 internal sealed record AssignRequest(Guid? UserId);
 
@@ -37,6 +40,7 @@ internal sealed record ConversationSummaryResponse(
     string Status,
     string Responder,
     bool AiEnabled,
+    // The contact's lead status (ADR 0034): the same on every channel of the person.
     string LeadStatus,
     Guid? AssigneeId,
     bool Unread,
@@ -48,16 +52,20 @@ internal sealed record ConversationPageResponse(IReadOnlyList<ConversationSummar
 internal sealed record ConversationResponse(ConversationSummaryResponse Conversation, ContactSummary? Contact, LeadResponse Lead);
 
 /// <summary>
-/// Why the lead status is what it is, and the contact's products of interest (PRD 4.5). Product names come
-/// from the catalog now; products no longer active are left out.
+/// Why the contact's lead status is what it is, and their products of interest (PRD 4.5, ADR 0034). Product
+/// names come from the catalog now; products no longer active are left out.
 /// </summary>
-/// <param name="Reason">e.g. <c>tapped_buy</c>; null when the team set the status.</param>
+/// <param name="Reason"><c>tapped_buy</c>, <c>order_requested</c> or <c>order_confirmed</c>; null when the team set the status.</param>
+/// <param name="LostReason">price | no_stock | no_reply | bought_elsewhere | other, only while the status is lost.</param>
 internal sealed record LeadResponse(
     string? Reason,
     Guid? ReasonProductId,
     string? ReasonProductTitle,
     DateTimeOffset? ReasonAt,
-    IReadOnlyList<InterestResponse> Interests);
+    IReadOnlyList<InterestResponse> Interests,
+    Guid? ReasonOrderId = null,
+    string? LostReason = null,
+    DateTimeOffset? StatusChangedAt = null);
 
 /// <param name="LastAction">buy | options | similar.</param>
 /// <param name="Wanted">Tapped "Lo voglio" on it at least once.</param>
@@ -232,8 +240,12 @@ internal sealed class UpdateConversationValidator : AbstractValidator<UpdateConv
             .WithMessage("Status must be waiting, open or done.");
         RuleFor(r => r.Responder).Must(InboxValues.IsKnown<Responder>).When(r => r.Responder is not null)
             .WithMessage("Responder must be ai or human.");
-        RuleFor(r => r.LeadStatus).Must(InboxValues.IsKnown<LeadStatus>).When(r => r.LeadStatus is not null)
-            .WithMessage("Lead status must be new, hot, customer, support or spam.");
+        RuleFor(r => r.LeadStatus).Must(s => LeadStatuses.All.Contains(s!)).When(r => r.LeadStatus is not null)
+            .WithMessage("Lead status must be new, warm, hot, customer, lost, support or spam.");
+        RuleFor(r => r.LostReason).Must(s => LostReasons.All.Contains(s!)).When(r => r.LostReason is not null)
+            .WithMessage("Lost reason must be price, no_stock, no_reply, bought_elsewhere or other.");
+        RuleFor(r => r.LostReason).Null().When(r => r.LeadStatus != LeadStatuses.Lost)
+            .WithMessage("A lost reason goes only with lead status lost.");
     }
 }
 

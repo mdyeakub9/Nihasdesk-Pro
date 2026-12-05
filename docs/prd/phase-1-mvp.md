@@ -101,10 +101,10 @@ A shop owner connects their channels, adds products and shop info, and within ~1
 ### 4.5 Contacts & leads
 - One contact per person; auto-created on first message.
 - Merge contacts (manual; suggested merge when phone/email match).
-- AI classification per conversation: new lead, hot lead, customer, support, spam (editable by team members).
+- Lead status **per contact** (the person, the same on every channel; ADR 0034): new, warm, hot, customer, lost (with a reason), support, spam. Team members can set any status; code moves a lead forward (Lo voglio or an order request → hot, a confirmed order → customer); the AI only suggests and never overrides the team. Every change is on the lead's timeline.
 - Contact fields: name, phone, email, language, channels, tags, notes, products of interest.
 - Simple lead list with filters (no pipeline board yet).
-- **Interest from taps:** tapping **Lo voglio** on a product marks the conversation as **hot lead** (unless it's already a customer) and adds the product to the contact's **products of interest**; tapping **Taglie e colori** or **Simili** adds the product to products of interest. The team sees why ("Tapped 'Lo voglio' on Borsa Milano, 9 Nov 20:14").
+- **Interest from taps:** tapping **Lo voglio** on a product marks the contact as **hot lead** (only from new or warm) and adds the product to the contact's **products of interest**; tapping **Taglie e colori** or **Simili** adds the product to products of interest. The team sees why ("Tapped 'Lo voglio' on Borsa Milano, 9 Nov 20:14").
 
 ### 4.6 Product catalog (native)
 - Add/edit products manually: name, code/SKU, description, category, price, currency, images, variants (e.g. size, colour) with optional stock quantity, active/inactive.

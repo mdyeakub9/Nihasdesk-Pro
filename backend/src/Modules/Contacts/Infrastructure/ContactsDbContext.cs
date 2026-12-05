@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Nihasdesk.Infrastructure.Persistence;
 using Nihasdesk.Infrastructure.Tenancy;
+using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Contacts.Domain;
 using Nihasdesk.SharedKernel;
 
@@ -21,6 +22,8 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
 
     public DbSet<ProductInterest> ProductInterests => Set<ProductInterest>();
 
+    public DbSet<LeadEvent> LeadEvents => Set<LeadEvent>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -33,6 +36,11 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
             contact.Property(c => c.Email).HasMaxLength(Contact.EmailMaxLength);
             contact.Property(c => c.Language).HasMaxLength(Contact.LanguageMaxLength);
             contact.Property(c => c.Notes).HasMaxLength(Contact.NotesMaxLength);
+            // Existing rows become "new" when the column is added (ADR 0034 §5).
+            contact.Property(c => c.LeadStatus).HasMaxLength(LeadStatuses.MaxLength).HasDefaultValue(LeadStatuses.New);
+            contact.Property(c => c.LeadReason).HasMaxLength(LeadReasons.MaxLength);
+            contact.Property(c => c.LostReason).HasMaxLength(LostReasons.MaxLength);
+            contact.Property(c => c.SourceChannel).HasMaxLength(ContactIdentity.ChannelMaxLength);
             contact.HasIndex(c => c.TenantId);
         });
 
@@ -56,6 +64,18 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
             interest.HasIndex(i => new { i.TenantId, i.ContactId, i.ProductId }).IsUnique();
             // The contact panel: newest first.
             interest.HasIndex(i => new { i.ContactId, i.LastAt });
+        });
+
+        modelBuilder.Entity<LeadEvent>(leadEvent =>
+        {
+            leadEvent.ToTable("lead_events");
+            leadEvent.Property(e => e.Kind).HasMaxLength(LeadEventKind.MaxLength);
+            leadEvent.Property(e => e.FromValue).HasMaxLength(LeadEvent.ValueMaxLength);
+            leadEvent.Property(e => e.ToValue).HasMaxLength(LeadEvent.ValueMaxLength);
+            leadEvent.Property(e => e.Reason).HasMaxLength(LeadReasons.MaxLength);
+            leadEvent.HasOne<Contact>().WithMany().HasForeignKey(e => e.ContactId).OnDelete(DeleteBehavior.Cascade);
+            // The lead's timeline: newest first.
+            leadEvent.HasIndex(e => new { e.ContactId, e.At });
         });
 
         modelBuilder.ApplyTenantQueryFilters(this);

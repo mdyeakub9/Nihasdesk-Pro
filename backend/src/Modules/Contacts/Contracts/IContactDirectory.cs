@@ -17,14 +17,15 @@ public static class ChannelKind
     };
 }
 
-/// <summary>What other modules may read about a contact.</summary>
+/// <summary>What other modules may read about a contact. <paramref name="LeadStatus"/> is one of <see cref="LeadStatuses"/> (ADR 0034).</summary>
 public sealed record ContactSummary(
     Guid Id,
     string? Name,
     string? Phone,
     string? Email,
     string? Language,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string LeadStatus);
 
 /// <summary>Contacts of the current workspace (tenant from the request or job, CLAUDE.md rule 1).</summary>
 public interface IContactDirectory

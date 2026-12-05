@@ -19,6 +19,7 @@ internal sealed class ConversationsHandler(
     InboxDbContext db,
     IContactDirectory contacts,
     IContactInterest interests,
+    IContactLead leads,
     ICatalog catalog,
     ITeamDirectory team,
     ITenantContext tenant,
@@ -79,7 +80,7 @@ internal sealed class ConversationsHandler(
         var next = page.Count > limit ? PageCursor.Encode(items[^1].Conversation.LastMessageAt, items[^1].Conversation.Id) : null;
 
         return new ConversationPageResponse(
-            items.Select(r => ToSummary(r, names.GetValueOrDefault(r.Conversation.ContactId)?.Name)).ToList(),
+            items.Select(r => ToSummary(r, names.GetValueOrDefault(r.Conversation.ContactId))).ToList(),
             next);
     }
 
@@ -93,27 +94,32 @@ internal sealed class ConversationsHandler(
         }
 
         var contact = (await contacts.GetAsync([row.Conversation.ContactId], ct)).GetValueOrDefault(row.Conversation.ContactId);
-        return new ConversationResponse(ToSummary(row, contact?.Name), contact, await LeadAsync(row.Conversation, ct));
+        return new ConversationResponse(ToSummary(row, contact), contact, await LeadAsync(row.Conversation.ContactId, ct));
     }
 
-    private async Task<LeadResponse> LeadAsync(Conversation conversation, CancellationToken ct)
+    /// <summary>The contact's lead (ADR 0034) with the reason's product and the products of interest.</summary>
+    private async Task<LeadResponse> LeadAsync(Guid contactId, CancellationToken ct)
     {
-        var interested = await interests.ListAsync(conversation.ContactId, ct);
+        var lead = (await leads.GetAsync([contactId], ct)).GetValueOrDefault(contactId);
+        var interested = await interests.ListAsync(contactId, ct);
         var ids = interested.Select(i => i.ProductId).ToHashSet();
-        if (conversation.LeadReasonProductId is { } reasonId)
+        if (lead?.ReasonProductId is { } reasonId)
         {
             ids.Add(reasonId);
         }
 
         var titles = await catalog.TitlesAsync(ids, ct);
         return new LeadResponse(
-            conversation.LeadReason,
-            conversation.LeadReasonProductId,
-            conversation.LeadReasonProductId is { } id ? titles.GetValueOrDefault(id) : null,
-            conversation.LeadReasonAt,
+            lead?.Reason,
+            lead?.ReasonProductId,
+            lead?.ReasonProductId is { } id ? titles.GetValueOrDefault(id) : null,
+            lead?.ReasonAt,
             [.. interested
                 .Where(i => titles.ContainsKey(i.ProductId))
-                .Select(i => new InterestResponse(i.ProductId, titles[i.ProductId], i.LastAction, i.Wanted, i.Taps, i.LastAt))]);
+                .Select(i => new InterestResponse(i.ProductId, titles[i.ProductId], i.LastAction, i.Wanted, i.Taps, i.LastAt))],
+            lead?.ReasonOrderId,
+            lead?.LostReason,
+            lead?.StatusChangedAt);
     }
 
     public async Task<MessagePageResponse?> MessagesAsync(Guid conversationId, ListMessagesQuery query, CancellationToken ct)
@@ -209,9 +215,11 @@ internal sealed class ConversationsHandler(
             conversation.SetAiEnabled(aiEnabled);
         }
 
-        if (InboxValues.TryParse<LeadStatus>(request.LeadStatus, out var leadStatus))
+        // The lead is the contact's (ADR 0034): the team's choice wins and goes on the lead's timeline.
+        if (request.LeadStatus is { } leadStatus)
         {
-            conversation.SetLeadStatus(leadStatus);
+            var me = await MeAsync(ct);
+            await leads.SetByTeamAsync(conversation.ContactId, leadStatus, request.LostReason, me.UserId, ct);
         }
 
         return await SaveAndLoadAsync(conversation, ct);
@@ -299,19 +307,19 @@ internal sealed class ConversationsHandler(
                 .FirstOrDefault(),
         });
 
-    private static ConversationSummaryResponse ToSummary(ConversationRow row, string? contactName)
+    private static ConversationSummaryResponse ToSummary(ConversationRow row, ContactSummary? contact)
     {
         var c = row.Conversation;
         var unread = c.LastInboundAt is { } inbound && (row.ReadAt is null || row.ReadAt < inbound);
         return new ConversationSummaryResponse(
             c.Id,
             c.ContactId,
-            contactName,
+            contact?.Name,
             c.Channel,
             InboxValues.Text(c.Status),
             InboxValues.Text(c.Responder),
             c.AiEnabled,
-            InboxValues.Text(c.LeadStatus),
+            contact?.LeadStatus ?? LeadStatuses.New,
             c.AssigneeId,
             unread,
             c.Preview,

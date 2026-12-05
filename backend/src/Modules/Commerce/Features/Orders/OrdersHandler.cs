@@ -2,9 +2,11 @@ using System.Buffers.Text;
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Nihasdesk.Modules.Commerce.Contracts;
 using Nihasdesk.Modules.Commerce.Domain;
 using Nihasdesk.Modules.Commerce.Infrastructure;
+using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Identity.Contracts;
 using Nihasdesk.SharedKernel;
 using Npgsql;
@@ -15,16 +17,19 @@ namespace Nihasdesk.Modules.Commerce.Features.Orders;
 /// Orders and order requests (PRD 4.9, ADR 0025). Everything goes through the tenant-scoped context
 /// (SEC-06). Confirming an order — a team order, or approving a request — takes the stock in the
 /// same transaction, with a conditional update per line so two approvals can't oversell (SEC-41).
+/// The contact's lead follows the order (ADR 0034): a request makes it hot, a confirmed order a customer.
 /// </summary>
-internal sealed class OrdersHandler(
+internal sealed partial class OrdersHandler(
     CommerceDbContext db,
     OrderPricer pricer,
     IOrderConversations conversations,
     IOrderNotifications notifications,
+    IContactLead leads,
     ITeamDirectory team,
     IAuditTrail audit,
     ITenantContext tenant,
-    TimeProvider time)
+    TimeProvider time,
+    ILogger<OrdersHandler> logger)
 {
     /// <summary><paramref name="conversationId"/>: one chat's orders, for the inbox's customer panel.</summary>
     public async Task<OrderPageResponse> ListAsync(OrderStatus? status, Guid? conversationId, string? cursor, int? limit, CancellationToken ct)
@@ -130,6 +135,11 @@ internal sealed class OrdersHandler(
         }
 
         await audit.RecordAsync("order.created", ct);
+        if (contactId is { } buyer)
+        {
+            await RecordLeadAsync(created.Value.Id, () => leads.OrderConfirmedAsync(buyer, created.Value.Id, me.UserId, now, ct));
+        }
+
         var order = ToResponse(created.Value);
         // Created from a chat: the customer gets the summary there (PRD 4.9).
         if (order.ConversationId is { } chat)
@@ -167,6 +177,7 @@ internal sealed class OrdersHandler(
             ct);
         if (created.IsSuccess)
         {
+            await RecordLeadAsync(created.Value.Id, () => leads.OrderRequestedAsync(contactId.Value, created.Value.Id, time.GetUtcNow(), ct));
             await notifications.RequestCreatedAsync(conversationId, created.Value.Id, ct);
         }
 
@@ -204,10 +215,25 @@ internal sealed class OrdersHandler(
     public async Task<Result<OrderResponse>> ApproveAsync(Guid id, CancellationToken ct)
     {
         var me = await MeAsync(ct);
-        var result = await DecideAsync(id, order => order.Approve(me.UserId, time.GetUtcNow()), takeStock: true, ct);
+        var now = time.GetUtcNow();
+        Guid? contactId = null;
+        var result = await DecideAsync(
+            id,
+            order =>
+            {
+                order.Approve(me.UserId, now);
+                contactId = order.ContactId;
+            },
+            takeStock: true,
+            ct);
         if (result.IsSuccess)
         {
             await audit.RecordAsync("order.approved", ct);
+            if (contactId is { } buyer)
+            {
+                await RecordLeadAsync(id, () => leads.OrderConfirmedAsync(buyer, id, me.UserId, now, ct));
+            }
+
             if (FromAiChat(result.Value) is { } chat)
             {
                 await notifications.ConfirmedAsync(chat, Summary(result.Value), ct);
@@ -232,6 +258,25 @@ internal sealed class OrdersHandler(
 
         return result;
     }
+
+    /// <summary>
+    /// After the order is saved (ADR 0034 §4): if recording the lead fails, the order stands and only the
+    /// lead change is missing.
+    /// </summary>
+    private async Task RecordLeadAsync(Guid orderId, Func<Task> record)
+    {
+        try
+        {
+            await record();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogLeadFailed(logger, orderId, ex.GetType().Name);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Recording the lead for order {OrderId} failed ({Error})")]
+    private static partial void LogLeadFailed(ILogger logger, Guid orderId, string error);
 
     /// <summary>The customer hears back only about requests the AI took in their chat; the team handles its own orders.</summary>
     private static Guid? FromAiChat(OrderResponse order) => order.Source == "ai" ? order.ConversationId : null;
