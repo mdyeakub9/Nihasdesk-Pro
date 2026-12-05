@@ -286,13 +286,13 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "Know when your team needs to step in. Let AI handle the routine conversations.",
+    "subtitle": "Know when your team needs to step in. The AI handles the routine conversations.",
     "openInbox": "Open inbox",
     "summary": {
+      "title": "Summary",
       "actionNeeded": "Action needed",
       "assignedToYou": "Assigned to you",
-      "aiReview": "AI needs review",
-      "hint": "These items stay open until your team resolves them."
+      "aiReview": "AI needs review"
     },
     "view": "Notification status",
     "views": {
@@ -302,13 +302,10 @@
     },
     "search": "Search customers…",
     "typeFilter": "Notification type",
-    "type": "Type",
     "allTypes": "All types",
     "list": "Notifications",
     "selectAll": "Select all",
     "select": "Select: {{title}}",
-    "updates_one": "{{count}} update",
-    "updates_other": "{{count}} updates",
     "resolveSelected": "Resolve selected",
     "resolve": "Resolve",
     "resolved": "Resolved",
@@ -316,36 +313,30 @@
     "showing": "Showing {{shown}} of {{total}}",
     "openingHint": "Opening a conversation does not resolve its notification.",
     "assignedToYou": "Assigned to you",
-    "unassigned": "Unassigned",
-    "ago": "{{age}} ago",
     "types": {
       "handoff": {
         "title": "{{name}} wants to speak with your team",
         "description": "The AI paused its replies after the customer asked for a person.",
         "label": "Human handoff",
-        "filter": "Human handoffs",
-        "action": "Take over"
+        "filter": "Human handoffs"
       },
       "aiReview": {
         "title": "AI needs an answer about your {{detail}}",
         "description": "The knowledge base does not cover this question. Review before replying.",
         "label": "AI review",
-        "filter": "AI review",
-        "action": "Review reply"
+        "filter": "AI review"
       },
       "orderRequest": {
         "title": "New order request from {{name}}",
         "description": "{{detail}} · cash on delivery. Approve it before it becomes an order.",
         "label": "Order request",
-        "filter": "Order requests",
-        "action": "Review order"
+        "filter": "Order requests"
       },
       "hotLead": {
         "title": "{{name}} is a hot lead",
         "description": "The AI marked this conversation as a likely buyer.",
         "label": "Hot lead",
-        "filter": "Hot leads",
-        "action": "Open chat"
+        "filter": "Hot leads"
       }
     }
   },
