@@ -34,7 +34,7 @@ export function AppShell() {
         <button
           type="button"
           aria-label={t('nav.closeSidebar')}
-          className="fixed inset-0 z-30 bg-foreground/30 md:hidden"
+          className="fixed inset-0 z-30 bg-overlay md:hidden"
           onClick={closeSidebar}
         />
       )}

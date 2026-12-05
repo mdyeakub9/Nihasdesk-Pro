@@ -73,15 +73,17 @@ describe('+ menu', () => {
     fakeInboxApi();
     await renderApp('/inbox/c-giulia');
 
-    const menu = await openMenu();
+    // Opened from the keyboard, the first action takes focus (with the mouse, the menu does).
+    (await screen.findByRole('button', { name: 'More actions' })).focus();
+    await userEvent.keyboard('{Enter}');
+    const menu = await screen.findByRole('menu', { name: 'More actions' });
     const items = within(menu).getAllByRole('menuitem');
-    expect(items.map((i) => i.textContent)).toEqual([
-      'Send products',
-      'Create order',
-      'Saved reply',
-      'Send photo',
-    ]);
-    expect(within(menu).getByRole('menuitem', { name: 'Send photo' })).toBeEnabled();
+    ['Send products', 'Create order', 'Saved reply', 'Send photo'].forEach((name, index) =>
+      expect(items[index]).toHaveAccessibleName(name),
+    );
+    // "/" is a visible hint only; typing it in the reply box opens saved replies too.
+    expect(items[2]).toHaveTextContent('Saved reply/');
+    expect(within(menu).getByRole('menuitem', { name: 'Send photo' })).not.toHaveAttribute('aria-disabled');
     expect(items[0]).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     expect(items[1]).toHaveFocus();

@@ -1,4 +1,13 @@
-import { Button, FieldError, Input, Label, NativeSelect, Textarea } from '@nihasdesk/ui';
+import {
+  Button,
+  DialogBody,
+  DialogFooter,
+  FieldError,
+  Input,
+  Label,
+  NativeSelect,
+  Textarea,
+} from '@nihasdesk/ui';
 import { Plus, Search, Trash2 } from 'lucide-react';
 import { useDeferredValue, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -130,6 +139,7 @@ export function OrderForm({
   error,
   onSubmit,
   onCancel,
+  inDialog = false,
 }: {
   initial: Omit<OrderInput, 'items'>;
   initialLines: DraftLine[];
@@ -138,6 +148,8 @@ export function OrderForm({
   error: unknown;
   onSubmit: (input: OrderInput) => void;
   onCancel: () => void;
+  /** Inside a dialog the fields go in its body and the buttons in its footer. */
+  inDialog?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'en';
@@ -182,8 +194,8 @@ export function OrderForm({
       (details[k as keyof typeof details] as string | null)?.trim(),
     );
 
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
+  const fields = (
+    <>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">{t('orders.form.products')}</legend>
         {lines.length > 0 && (
@@ -300,14 +312,28 @@ export function OrderForm({
       </section>
 
       {error ? <FieldError>{orderErrorMessage(error, t)}</FieldError> : null}
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          {t('orders.cancel')}
-        </Button>
-        <Button type="submit" disabled={!ready || pending}>
-          {submitLabel}
-        </Button>
-      </div>
+    </>
+  );
+
+  const actions = (
+    <>
+      <Button type="button" variant={inDialog ? 'outline' : 'ghost'} onClick={onCancel}>
+        {t('orders.cancel')}
+      </Button>
+      <Button type="submit" disabled={!ready || pending}>
+        {submitLabel}
+      </Button>
+    </>
+  );
+
+  return (
+    <form onSubmit={submit} className={inDialog ? 'contents' : 'flex flex-col gap-4'}>
+      {inDialog ? <DialogBody className="gap-4">{fields}</DialogBody> : fields}
+      {inDialog ? (
+        <DialogFooter>{actions}</DialogFooter>
+      ) : (
+        <div className="flex justify-end gap-2">{actions}</div>
+      )}
     </form>
   );
 }

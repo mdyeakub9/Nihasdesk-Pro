@@ -30,6 +30,9 @@
   /* The only gradient: a soft glow in the canvas background. */
   --glow: rgba(167, 139, 250, 0.22);
   --glow-2: rgba(232, 121, 249, 0.14);
+  /* Dimmed page behind dialogs and the phone drawer; strong for the photo viewer. */
+  --overlay: rgba(17, 14, 26, 0.38);
+  --overlay-strong: rgba(17, 14, 26, 0.82);
 
   --success: #ecfdf5;
   --success-foreground: #047857;
@@ -64,6 +67,8 @@
   --brand-softer: #1e1830;
   --glow: rgba(124, 58, 237, 0.22);
   --glow-2: rgba(192, 38, 211, 0.12);
+  --overlay: rgba(0, 0, 0, 0.6);
+  --overlay-strong: rgba(0, 0, 0, 0.85);
 
   --success: #022c22;
   --success-foreground: #6ee7b7;
@@ -87,6 +92,9 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
+  /* Menus and dialogs (design canvas "Dropdowns" and "Modals"). */
+  --shadow-popover: 0 14px 34px rgb(28 27 25 / 0.12), 0 2px 6px rgb(28 27 25 / 0.06);
+  --shadow-dialog: 0 30px 70px rgb(17 14 26 / 0.35), 0 0 0 1px rgb(17 14 26 / 0.06);
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
@@ -102,6 +110,8 @@
   --color-selected-foreground: var(--selected-foreground);
   --color-brand-soft-border: var(--brand-soft-border);
   --color-brand-softer: var(--brand-softer);
+  --color-overlay: var(--overlay);
+  --color-overlay-strong: var(--overlay-strong);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);

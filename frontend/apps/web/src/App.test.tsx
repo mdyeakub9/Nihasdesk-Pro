@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeApi } from './test/fake-api';
+import { fakeApi, testSession } from './test/fake-api';
 import { renderApp } from './test/render-app';
 import { fakeInboxApi } from './test/inbox-api';
 import { useUiStore } from './stores/ui-store';
@@ -23,6 +23,16 @@ describe('App', () => {
 
     expect(await screen.findByText('System offline')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+  });
+
+  it('hides Invite people from members in the workspace menu', async () => {
+    fakeApi({ session: { ...testSession, role: 'member' } });
+    await renderApp();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Workspace menu: Almanaam' }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByRole('menuitem', { name: 'Workspace settings' })).toBeInTheDocument();
+    expect(within(menu).queryByRole('menuitem', { name: 'Invite people' })).not.toBeInTheDocument();
   });
 
   describe('with a healthy API', () => {
@@ -68,6 +78,20 @@ describe('App', () => {
       await userEvent.click(screen.getByRole('button', { name: /Account menu/ }));
       await userEvent.click(await screen.findByRole('menuitem', { name: 'Preferences' }));
       expect(await screen.findByRole('heading', { name: 'Preferences' })).toBeInTheDocument();
+    });
+
+    it('opens the workspace menu from the sidebar box: workspace settings and invite people', async () => {
+      await renderApp();
+
+      await userEvent.click(await screen.findByRole('button', { name: 'Workspace menu: Almanaam' }));
+      const menu = await screen.findByRole('menu', { name: 'Workspace menu: Almanaam' });
+      expect(within(menu).getByRole('menuitem', { name: 'Invite people' })).toHaveAttribute(
+        'href',
+        '/settings/team',
+      );
+      await userEvent.click(within(menu).getByRole('menuitem', { name: 'Workspace settings' }));
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument();
     });
 
     it('shows open counts in the navigation', async () => {

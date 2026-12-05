@@ -73,9 +73,9 @@ describe('Sending a photo (ADR 0031 §6)', () => {
 
     const menu = await openMenu();
     const item = within(menu).getByRole('menuitem', { name: 'Send photo' });
-    expect(item).toBeDisabled();
-    expect(item).toHaveAttribute(
-      'title',
+    expect(item).toHaveAttribute('aria-disabled', 'true');
+    // The reason is shown under the item and read with it.
+    expect(item).toHaveAccessibleDescription(
       "Photos can only be sent within 24 hours of the customer's last message.",
     );
   });

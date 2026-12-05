@@ -1,7 +1,6 @@
-import { cn, initials, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@nihasdesk/ui';
+import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@nihasdesk/ui';
 import {
   Bell,
-  ChevronsUpDown,
   ChartColumn,
   Inbox,
   LayoutGrid,
@@ -21,9 +20,9 @@ import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
 import { ApiStatus } from '../features/health/ApiStatus';
 import { isOpen, useNotifications } from '../features/notifications/api';
-import { useSession } from '../features/session/useSession';
 import { useUiStore } from '../stores/ui-store';
 import { UserMenu } from './UserMenu';
+import { WorkspaceMenu } from './WorkspaceMenu';
 
 type NavItem = { to: string; label: string; icon: LucideIcon; count?: number };
 
@@ -80,7 +79,6 @@ function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { co
  */
 export function NavRail() {
   const { t } = useTranslation();
-  const { data: session } = useSession();
   const { data: conversations = [] } = useConversations();
   const { data: notifications = [] } = useNotifications();
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
@@ -140,37 +138,9 @@ export function NavRail() {
             )}
           </button>
         </div>
-        {session && (
-          <div className="px-2 pb-2">
-            {/* Workspace switcher returns with multiple workspaces; for now it opens workspace settings. */}
-            <Link
-              to="/settings"
-              onClick={closeSidebar}
-              title={t('sidebar.workspaceSettings')}
-              className={cn(
-                'flex w-full items-center gap-2.5 rounded-lg border bg-surface/55 p-1.5 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                collapsed && 'md:justify-center md:border-transparent md:bg-transparent md:px-0',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className="flex size-6.5 shrink-0 items-center justify-center rounded-md bg-selected text-2xs font-bold text-selected-foreground"
-              >
-                {initials(session.workspace.name)}
-              </span>
-              <span
-                className={cn('min-w-0 flex-1 truncate text-sm font-semibold', collapsed && 'md:sr-only')}
-              >
-                <span className="sr-only">{t('sidebar.workspaceSettings')}: </span>
-                {session.workspace.name}
-              </span>
-              <ChevronsUpDown
-                className={cn('size-3.5 shrink-0 text-secondary-foreground', collapsed && 'md:hidden')}
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-        )}
+        <div className="px-2 pb-2">
+          <WorkspaceMenu collapsed={collapsed} />
+        </div>
         <nav
           aria-label={t('sidebar.navigation')}
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1"

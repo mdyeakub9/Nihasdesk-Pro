@@ -1,4 +1,15 @@
-import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, FieldError } from '@nihasdesk/ui';
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  FieldError,
+} from '@nihasdesk/ui';
+import { LockKeyhole } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -31,32 +42,35 @@ export function ReauthDialog() {
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close(false)}>
       {/* Outside clicks don't cancel: only Cancel or Escape do, so a stray click keeps the typed password. */}
-      <DialogContent onPointerDownOutside={(event) => event.preventDefault()}>
-        <div className="flex flex-col gap-1">
-          <DialogTitle className="text-base font-semibold">{t('account.reauth.title')}</DialogTitle>
+      <DialogContent size="sm" onPointerDownOutside={(event) => event.preventDefault()}>
+        <DialogHeader icon={<LockKeyhole />} closeLabel={t('actions.close')}>
+          <DialogTitle>{t('account.reauth.title')}</DialogTitle>
           <DialogDescription>{t('account.reauth.intro')}</DialogDescription>
-        </div>
+        </DialogHeader>
         <form
           noValidate
-          className="flex flex-col gap-4"
+          className="contents"
           onSubmit={form.handleSubmit(({ password }) => password && check.mutate(password))}
         >
-          <Field
-            label={t('auth.password')}
-            type="password"
-            autoComplete="current-password"
-            autoFocus
-            registration={form.register('password')}
-          />
-          {check.error && <FieldError>{authErrorMessage(check.error, t)}</FieldError>}
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => close(false)}>
+          <DialogBody>
+            <Field
+              label={t('auth.password')}
+              type="password"
+              autoComplete="current-password"
+              autoFocus
+              hint={t('account.reauth.window')}
+              registration={form.register('password')}
+            />
+            {check.error && <FieldError>{authErrorMessage(check.error, t)}</FieldError>}
+          </DialogBody>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => close(false)}>
               {t('team.cancel')}
             </Button>
             <Button type="submit" disabled={check.isPending}>
               {t('account.reauth.submit')}
             </Button>
-          </div>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

@@ -4,14 +4,24 @@ export { Button, type ButtonProps } from './components/button';
 export { buttonVariants } from './components/button-variants';
 export { Card, FieldError, Label } from './components/card';
 export { Checkbox } from './components/checkbox';
-export { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
+export {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from './components/dialog';
 export {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuHint,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from './components/dropdown-menu';
 export { Input, NativeSelect, Textarea } from './components/input';
