@@ -1,4 +1,5 @@
-import { Avatar, Badge, Button, FieldError, NativeSelect } from '@nihasdesk/ui';
+import { Avatar, Button, FieldError, NativeSelect } from '@nihasdesk/ui';
+import { Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage } from '../auth/errors';
@@ -21,6 +22,8 @@ function formatDate(iso: string, language: string) {
   );
 }
 
+const rowClass = 'flex flex-wrap items-center gap-x-2.5 gap-y-2 border-b px-3.5 py-3 last:border-b-0';
+
 function MemberRow({ member, isMe }: { member: Member; isMe: boolean }) {
   const { t, i18n } = useTranslation();
   const { data: session } = useSession();
@@ -32,12 +35,12 @@ function MemberRow({ member, isMe }: { member: Member; isMe: boolean }) {
   const error = changeRole.error ?? remove.error;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b px-4 py-3 last:border-b-0">
+    <li className={rowClass}>
       <Avatar name={member.name} size="md" />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">
+      <div className="flex min-w-40 flex-1 flex-col">
+        <span className="truncate text-sm font-semibold">
           {member.name}
-          {isMe && <span className="text-muted-foreground"> · {t('team.you')}</span>}
+          {isMe && <span className="font-normal text-muted-foreground"> · {t('team.you')}</span>}
         </span>
         <span className="truncate text-xs text-muted-foreground">
           {member.email} ·{' '}
@@ -58,7 +61,9 @@ function MemberRow({ member, isMe }: { member: Member; isMe: boolean }) {
           <option value="member">{t('roles.member')}</option>
         </NativeSelect>
       ) : (
-        <Badge tone={member.role === 'owner' ? 'ai' : 'neutral'}>{t(`roles.${member.role}`)}</Badge>
+        <span className="rounded-full bg-subtle px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-secondary-foreground">
+          {t(`roles.${member.role}`)}
+        </span>
       )}
       {!isMe && canRemove(myRole, member.role) && (
         <div className="flex items-center gap-2">
@@ -99,38 +104,44 @@ function PendingInvitations() {
 
   return (
     <section aria-labelledby="pending-heading" className="flex flex-col gap-2">
-      <h2 id="pending-heading" className="text-sm font-semibold">
+      <h3 id="pending-heading" className="text-sm font-semibold">
         {t('team.pending.title', { count: invitations.length })}
-      </h2>
-      <ul className="rounded-lg border bg-surface">
+      </h3>
+      <ul aria-labelledby="pending-heading" className="rounded-lg border bg-surface">
         {invitations.map((invitation) => (
-          <li
-            key={invitation.id}
-            className="flex flex-wrap items-center gap-3 border-b px-4 py-3 last:border-b-0"
-          >
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-medium">{invitation.email}</span>
+          <li key={invitation.id} className={rowClass}>
+            {/* An invitation has no person yet: a dashed circle with a letter icon in place of initials. */}
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-dashed text-muted-foreground"
+            >
+              <Mail className="size-4" strokeWidth={1.75} />
+            </span>
+            <div className="flex min-w-40 flex-1 flex-col">
+              <span className="truncate text-sm font-semibold">{invitation.email}</span>
               <span className="text-xs text-muted-foreground">
                 {t(`roles.${invitation.role}`)} ·{' '}
                 {t('team.pending.expires', { date: formatDate(invitation.expiresAt, language) })}
               </span>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={resend.isPending}
-              onClick={() => resend.mutate(invitation.id)}
-            >
-              {t('team.pending.resend')}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={revoke.isPending}
-              onClick={() => revoke.mutate(invitation.id)}
-            >
-              {t('team.pending.revoke')}
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={resend.isPending}
+                onClick={() => resend.mutate(invitation.id)}
+              >
+                {t('team.pending.resend')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={revoke.isPending}
+                onClick={() => revoke.mutate(invitation.id)}
+              >
+                {t('team.pending.revoke')}
+              </Button>
+            </div>
           </li>
         ))}
       </ul>
@@ -138,7 +149,10 @@ function PendingInvitations() {
   );
 }
 
-/** Settings → Team (docs/standards/permissions.md). Hidden actions are hidden for clarity, not security. */
+/**
+ * Settings → Team (design canvas "Settings", docs/standards/permissions.md): invite on one line,
+ * then pending invitations and the members. Hidden actions are hidden for clarity, not security.
+ */
 export function TeamPage() {
   const { t } = useTranslation();
   const { data: session } = useSession();
@@ -146,14 +160,14 @@ export function TeamPage() {
   const role = session?.role ?? 'member';
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       {can(role, 'invite') && <InviteForm canInviteAdmin={can(role, 'inviteAdmin')} />}
       {can(role, 'invite') && <PendingInvitations />}
       <section aria-labelledby="members-heading" className="flex flex-col gap-2">
-        <h2 id="members-heading" className="text-sm font-semibold">
+        <h3 id="members-heading" className="text-sm font-semibold">
           {t('team.members', { count: members.length })}
-        </h2>
-        <ul aria-busy={isPending} className="rounded-lg border bg-surface">
+        </h3>
+        <ul aria-labelledby="members-heading" aria-busy={isPending} className="rounded-lg border bg-surface">
           {members.map((member) => (
             <MemberRow key={member.userId} member={member} isMe={member.userId === session?.user.id} />
           ))}

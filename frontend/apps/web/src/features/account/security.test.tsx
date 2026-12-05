@@ -191,12 +191,18 @@ describe('Settings → Security', () => {
     });
     await renderApp('/settings/security');
 
-    await userEvent.type(await screen.findByLabelText('Current password'), 'old password long enough');
+    // The form opens under the Password row, with focus in its first field.
+    await userEvent.click(await screen.findByRole('button', { name: 'Change password' }));
+    expect(screen.getByLabelText('Current password')).toHaveFocus();
+    await userEvent.type(screen.getByLabelText('Current password'), 'old password long enough');
     await userEvent.type(screen.getByLabelText('New password'), password);
     await userEvent.type(screen.getByLabelText('Repeat new password'), password);
     await userEvent.click(screen.getByRole('button', { name: 'Change password' }));
 
     expect(await screen.findByText('Password changed. Other devices were signed out.')).toBeInTheDocument();
+    // The form closes and focus goes back to the button that opened it.
+    expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change password' })).toHaveFocus();
     expect(callsTo(fetchMock, '/api/v1/account/password')[0]?.body).toEqual({
       currentPassword: 'old password long enough',
       newPassword: password,

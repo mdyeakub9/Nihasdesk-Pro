@@ -98,6 +98,20 @@ describe('Settings → Channels', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('set up on this server');
   });
 
+  it('shows each channel as its own card with its state', async () => {
+    channelsApi('owner', { routes: { 'GET /api/v1/channels': () => json([page]) } });
+    await renderApp('/settings/channels');
+
+    const messenger = await screen.findByRole('region', { name: 'Facebook Messenger' });
+    expect(await within(messenger).findByText('Connected')).toBeInTheDocument();
+    expect(within(messenger).getByRole('list', { name: 'Connected Pages' })).toBeInTheDocument();
+    for (const name of ['Instagram', 'WhatsApp']) {
+      const card = screen.getByRole('region', { name });
+      expect(within(card).getByText('Coming soon')).toBeInTheDocument();
+      expect(within(card).queryByRole('button')).not.toBeInTheDocument();
+    }
+  });
+
   it('is hidden from Members, who only see a note', async () => {
     const fetchMock = channelsApi('member');
     await renderApp('/settings/channels');

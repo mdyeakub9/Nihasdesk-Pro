@@ -1,5 +1,5 @@
-import { Badge, Button, Card, cn, FieldError } from '@nihasdesk/ui';
-import { useState } from 'react';
+import { Button, cn, FieldError } from '@nihasdesk/ui';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { ChannelIcon } from '../../components/ChannelIcon';
@@ -69,16 +69,49 @@ function ConnectResult() {
   );
 }
 
+/**
+ * One channel (design canvas "Settings"): a bordered card with the logo, the name and one line,
+ * and its state or action on the right. `children` goes under the row.
+ */
+function ChannelCard({
+  channel,
+  detail,
+  aside,
+  children,
+}: {
+  channel: 'messenger' | 'instagram' | 'whatsapp';
+  detail: string;
+  aside: ReactNode;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const headingId = `channel-${channel}`;
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-3.5 rounded-lg border bg-surface p-4">
+      <div className="flex flex-wrap items-center gap-3.5">
+        <ChannelIcon channel={channel} size={32} />
+        <div className="flex min-w-48 flex-1 flex-col">
+          <h3 id={headingId} className="text-sm font-bold">
+            {t(`channelSettings.names.${channel}`)}
+          </h3>
+          <p className="text-xs text-secondary-foreground">{detail}</p>
+        </div>
+        <div className="flex items-center gap-2">{aside}</div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function ConnectionRow({ connection }: { connection: ChannelConnection }) {
   const { t, i18n } = useTranslation();
   const disconnect = useDisconnectChannel();
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <li className="flex flex-wrap items-center gap-3 border-b px-4 py-3 last:border-b-0">
-      <ChannelIcon channel="messenger" size={20} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm font-medium">{connection.name}</span>
+    <li className="flex flex-wrap items-center gap-3 border-b px-3.5 py-2.5 last:border-b-0">
+      <div className="flex min-w-40 flex-1 flex-col">
+        <span className="truncate text-sm font-semibold">{connection.name}</span>
         <span className="text-xs text-muted-foreground">
           {t('channelSettings.connectedOn', {
             date: formatDate(connection.connectedAt, i18n.resolvedLanguage ?? 'en'),
@@ -124,6 +157,7 @@ function MessengerCard() {
   const { data: connections = [], isPending } = useChannelConnections(true);
   const start = useStartMetaConnect();
   const [badUrl, setBadUrl] = useState(false);
+  const connected = connections.length > 0;
 
   const connect = () => {
     setBadUrl(false);
@@ -133,15 +167,22 @@ function MessengerCard() {
   };
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <ChannelIcon channel="messenger" size={24} />
-        <div className="flex flex-1 flex-col gap-1">
-          <h2 className="text-base font-semibold">{t('channelSettings.messenger.title')}</h2>
-          <p className="text-sm text-secondary-foreground">{t('channelSettings.messenger.intro')}</p>
-        </div>
-      </div>
-      {connections.length > 0 && (
+    <ChannelCard
+      channel="messenger"
+      detail={t('channelSettings.messenger.intro')}
+      aside={
+        connected ? (
+          <span className="rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-success-foreground">
+            {t('channelSettings.connected')}
+          </span>
+        ) : (
+          <Button disabled={isPending || start.isPending} onClick={connect}>
+            {t('channelSettings.messenger.connect')}
+          </Button>
+        )
+      }
+    >
+      {connected && (
         <ul aria-label={t('channelSettings.connectedPages')} className="rounded-lg border">
           {connections.map((connection) => (
             <ConnectionRow key={connection.id} connection={connection} />
@@ -149,27 +190,31 @@ function MessengerCard() {
         </ul>
       )}
       <div className="flex flex-col items-start gap-2">
-        <Button disabled={isPending || start.isPending} onClick={connect}>
-          {connections.length > 0
-            ? t('channelSettings.messenger.connectAnother')
-            : t('channelSettings.messenger.connect')}
-        </Button>
+        {connected && (
+          <Button size="sm" variant="outline" disabled={start.isPending} onClick={connect}>
+            {t('channelSettings.messenger.connectAnother')}
+          </Button>
+        )}
         <p className="text-xs text-muted-foreground">{t('channelSettings.messenger.hint')}</p>
         {start.error && <FieldError>{authErrorMessage(start.error, t)}</FieldError>}
         {badUrl && <FieldError>{t('authErrors.generic')}</FieldError>}
       </div>
-    </Card>
+    </ChannelCard>
   );
 }
 
 function ComingSoonCard({ channel }: { channel: 'instagram' | 'whatsapp' }) {
   const { t } = useTranslation();
   return (
-    <Card className="flex items-center gap-3 py-4">
-      <ChannelIcon channel={channel} size={24} />
-      <span className="flex-1 text-sm font-medium">{t(`channels.${channel}`)}</span>
-      <Badge tone="neutral">{t('channelSettings.comingSoon')}</Badge>
-    </Card>
+    <ChannelCard
+      channel={channel}
+      detail={t(`channelSettings.soon.${channel}`)}
+      aside={
+        <span className="rounded-full bg-subtle px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
+          {t('channelSettings.comingSoon')}
+        </span>
+      }
+    />
   );
 }
 
@@ -180,14 +225,14 @@ export function ChannelsPage() {
 
   if (!canManage(session?.role)) {
     return (
-      <p role="note" className="max-w-3xl text-sm text-secondary-foreground">
+      <p role="note" className="text-sm text-secondary-foreground">
         {t('channelSettings.ownersOnly')}
       </p>
     );
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <ConnectResult />
       <MessengerCard />
       <ComingSoonCard channel="instagram" />
