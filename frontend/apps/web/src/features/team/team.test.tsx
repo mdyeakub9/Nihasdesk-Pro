@@ -88,7 +88,7 @@ describe('Settings → Team', () => {
     expect(await screen.findByRole('heading', { name: 'Invite a team member' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Email'), 'luca@example.com');
     await userEvent.selectOptions(screen.getByLabelText('Role'), 'admin');
-    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Invite' }));
     expect(await screen.findByText(/Invitation sent/)).toBeInTheDocument();
     expect(callsTo(fetchMock, '/api/v1/team/invitations').find((c) => c.body)?.body).toEqual({
       email: 'luca@example.com',
@@ -154,7 +154,7 @@ describe('Settings → Team', () => {
     await renderApp('/settings/team');
 
     await userEvent.type(await screen.findByLabelText('Email'), 'anna@example.com');
-    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Invite' }));
 
     expect(await screen.findByText('This person is already in the team.')).toBeInTheDocument();
   });

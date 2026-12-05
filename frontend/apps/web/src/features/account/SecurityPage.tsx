@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Button, FieldError } from '@nihasdesk/ui';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
@@ -22,15 +22,50 @@ import {
 import { deviceLabel } from './device';
 import { QrCode } from './QrCode';
 
-function Section({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+/**
+ * One row of the security card (design canvas "Settings"): the name and a line on the left, its
+ * state and actions on the right, and anything it opens (a form, the QR code, the devices) below.
+ */
+function Row({
+  id,
+  title,
+  intro,
+  aside,
+  children,
+}: {
+  id: string;
+  title: string;
+  intro?: string;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border bg-surface p-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {intro && <p className="text-[13px] text-secondary-foreground">{intro}</p>}
+    <section aria-labelledby={id} className="flex flex-col gap-3 border-b p-4 last:border-b-0">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex min-w-60 flex-1 flex-col gap-0.5">
+          <h3 id={id} className="text-sm font-semibold">
+            {title}
+          </h3>
+          {intro && <p className="text-xs text-secondary-foreground">{intro}</p>}
+        </div>
+        {aside && <div className="flex flex-wrap items-center gap-2">{aside}</div>}
       </div>
       {children}
     </section>
+  );
+}
+
+function Pill({ on, children }: { on: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={
+        on
+          ? 'rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-success-foreground'
+          : 'rounded-full bg-subtle px-2 py-0.5 text-xs font-semibold text-secondary-foreground'
+      }
+    >
+      {children}
+    </span>
   );
 }
 
@@ -52,12 +87,12 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="rounded-md bg-warning px-3 py-2 text-[13px] text-warning-foreground">
+      <p className="rounded-md bg-warning px-3 py-2 text-sm text-warning-foreground">
         {t('account.mfa.codesWarning')}
       </p>
       <ul
         aria-label={t('account.mfa.codesLabel')}
-        className="grid grid-cols-2 gap-1 rounded-md bg-subtle p-3 font-mono text-[13px]"
+        className="grid max-w-md grid-cols-2 gap-1 rounded-md bg-subtle p-3 font-mono text-sm"
       >
         {codes.map((code) => (
           <li key={code}>{code}</li>
@@ -78,7 +113,118 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
   );
 }
 
-function TwoStepSection() {
+function PasswordRow() {
+  const { t } = useTranslation();
+  const change = useChangePassword();
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  const schema = z
+    .object({
+      currentPassword: z.string().min(1, t('validation.required')),
+      newPassword: newPasswordField(t),
+      confirmPassword: z.string(),
+    })
+    .refine((v) => v.newPassword === v.confirmPassword, {
+      path: ['confirmPassword'],
+      message: t('validation.passwordMismatch'),
+    });
+  type Values = z.infer<typeof schema>;
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
+  });
+  const { errors } = form.formState;
+
+  // Opening moves focus into the form; closing puts it back on the button that opened it.
+  useEffect(() => {
+    if (open) form.setFocus('currentPassword');
+    else if (returnFocus.current) {
+      returnFocus.current = false;
+      opener.current?.focus();
+    }
+  }, [open, form]);
+
+  function close() {
+    returnFocus.current = true;
+    form.reset();
+    setOpen(false);
+  }
+
+  return (
+    <Row
+      id="security-password"
+      title={t('account.password.title')}
+      intro={t('account.password.intro')}
+      aside={
+        !open && (
+          <Button
+            ref={opener}
+            variant="outline"
+            onClick={() => {
+              change.reset();
+              setOpen(true);
+            }}
+          >
+            {t('account.password.submit')}
+          </Button>
+        )
+      }
+    >
+      {open && (
+        <form
+          noValidate
+          className="flex max-w-sm flex-col gap-3"
+          // Built inside the handler: `close` touches a ref, which must not happen during render.
+          onSubmit={(event) =>
+            void form.handleSubmit(({ currentPassword, newPassword }) =>
+              change.mutate({ currentPassword, newPassword }, { onSuccess: close }),
+            )(event)
+          }
+        >
+          <Field
+            label={t('account.password.current')}
+            type="password"
+            autoComplete="current-password"
+            registration={form.register('currentPassword')}
+            error={errors.currentPassword?.message}
+          />
+          <Field
+            label={t('auth.reset.newPassword')}
+            type="password"
+            autoComplete="new-password"
+            hint={t('auth.passwordHint')}
+            registration={form.register('newPassword')}
+            error={errors.newPassword?.message}
+          />
+          <Field
+            label={t('auth.reset.confirmPassword')}
+            type="password"
+            autoComplete="new-password"
+            registration={form.register('confirmPassword')}
+            error={errors.confirmPassword?.message}
+          />
+          {change.error && <FieldError>{authErrorMessage(change.error, t)}</FieldError>}
+          <div className="flex gap-2">
+            <Button type="submit" disabled={change.isPending}>
+              {t('account.password.submit')}
+            </Button>
+            <Button type="button" variant="ghost" onClick={close}>
+              {t('team.cancel')}
+            </Button>
+          </div>
+        </form>
+      )}
+      {!open && change.isSuccess && (
+        <p role="status" className="text-sm text-success-foreground">
+          {t('account.password.changed')}
+        </p>
+      )}
+    </Row>
+  );
+}
+
+function TwoStepRow() {
   const { t } = useTranslation();
   const { data: status } = useMfaStatus();
   const start = useStartMfaSetup();
@@ -90,18 +236,20 @@ function TwoStepSection() {
   const [confirmOff, setConfirmOff] = useState(false);
   const form = useForm<{ code: string }>({ defaultValues: { code: '' } });
   const error = start.error ?? enable.error ?? disable.error ?? newCodes.error;
+  const enabled = status?.enabled === true;
+  const pill = <Pill on={enabled}>{enabled ? t('account.mfa.on') : t('account.mfa.off')}</Pill>;
 
   if (codes) {
     return (
-      <Section title={t('account.mfa.title')}>
+      <Row id="security-mfa" title={t('account.mfa.title')} aside={pill}>
         <RecoveryCodes codes={codes} onDone={() => setCodes(null)} />
-      </Section>
+      </Row>
     );
   }
 
   if (setup) {
     return (
-      <Section title={t('account.mfa.title')} intro={t('account.mfa.scan')}>
+      <Row id="security-mfa" title={t('account.mfa.title')} intro={t('account.mfa.scan')} aside={pill}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
           <QrCode value={setup.otpauthUri} label={t('account.mfa.qrLabel')} />
           <div className="flex flex-1 flex-col gap-3">
@@ -113,7 +261,7 @@ function TwoStepSection() {
             </p>
             <form
               noValidate
-              className="flex flex-col gap-3"
+              className="flex max-w-xs flex-col gap-3"
               onSubmit={form.handleSubmit(({ code }) =>
                 enable.mutate(code.trim(), {
                   onSuccess: (result) => {
@@ -142,68 +290,73 @@ function TwoStepSection() {
             </form>
           </div>
         </div>
-      </Section>
+      </Row>
     );
   }
 
   return (
-    <Section title={t('account.mfa.title')} intro={t('account.mfa.intro')}>
-      {status?.enabled ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge tone="success">{t('account.mfa.on')}</Badge>
-          <span className="text-xs text-muted-foreground">
-            {t('account.mfa.codesLeft', { count: status.recoveryCodesLeft })}
-          </span>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={newCodes.isPending}
-            onClick={() =>
-              newCodes.mutate(undefined, { onSuccess: (result) => setCodes(result.recoveryCodes) })
-            }
-          >
-            {t('account.mfa.newCodes')}
-          </Button>
-          {confirmOff ? (
-            <>
-              <Button
-                size="sm"
-                variant="destructive"
-                disabled={disable.isPending}
-                onClick={() => disable.mutate(undefined, { onSettled: () => setConfirmOff(false) })}
-              >
-                {t('account.mfa.confirmOff')}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmOff(false)}>
-                {t('team.cancel')}
-              </Button>
-            </>
-          ) : (
-            <Button size="sm" variant="ghost" onClick={() => setConfirmOff(true)}>
-              {t('account.mfa.turnOff')}
+    <Row
+      id="security-mfa"
+      title={t('account.mfa.title')}
+      intro={t('account.mfa.intro')}
+      aside={
+        enabled ? (
+          <>
+            {pill}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={newCodes.isPending}
+              onClick={() =>
+                newCodes.mutate(undefined, { onSuccess: (result) => setCodes(result.recoveryCodes) })
+              }
+            >
+              {t('account.mfa.newCodes')}
             </Button>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <Badge>{t('account.mfa.off')}</Badge>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            disabled={start.isPending}
-            onClick={() => start.mutate(undefined, { onSuccess: setSetup })}
-          >
-            {t('account.mfa.setUp')}
-          </Button>
-        </div>
+            {confirmOff ? (
+              <>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={disable.isPending}
+                  onClick={() => disable.mutate(undefined, { onSettled: () => setConfirmOff(false) })}
+                >
+                  {t('account.mfa.confirmOff')}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setConfirmOff(false)}>
+                  {t('team.cancel')}
+                </Button>
+              </>
+            ) : (
+              <Button size="sm" variant="ghost" onClick={() => setConfirmOff(true)}>
+                {t('account.mfa.turnOff')}
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            {pill}
+            <Button
+              disabled={start.isPending}
+              onClick={() => start.mutate(undefined, { onSuccess: setSetup })}
+            >
+              {t('account.mfa.setUp')}
+            </Button>
+          </>
+        )
+      }
+    >
+      {enabled && (
+        <p className="text-xs text-muted-foreground">
+          {t('account.mfa.codesLeft', { count: status?.recoveryCodesLeft ?? 0 })}
+        </p>
       )}
       {error && <FieldError>{authErrorMessage(error, t)}</FieldError>}
-    </Section>
+    </Row>
   );
 }
 
-function SessionsSection() {
+function DevicesRow() {
   const { t, i18n } = useTranslation();
   const { data: sessions = [] } = useSessions();
   const revoke = useRevokeSession();
@@ -215,8 +368,24 @@ function SessionsSection() {
     }).format(new Date(iso));
 
   return (
-    <Section title={t('account.sessions.title')} intro={t('account.sessions.intro')}>
-      <ul className="flex flex-col divide-y rounded-md border">
+    <Row
+      id="security-devices"
+      title={t('account.sessions.title')}
+      intro={t('account.sessions.intro')}
+      aside={
+        sessions.length > 1 && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={revokeOthers.isPending}
+            onClick={() => revokeOthers.mutate(undefined)}
+          >
+            {t('account.sessions.signOutOthers')}
+          </Button>
+        )
+      }
+    >
+      <ul aria-labelledby="security-devices" className="flex flex-col divide-y rounded-md border">
         {sessions.map((session) => {
           const { browser, os } = deviceLabel(session.userAgent);
           const name =
@@ -248,96 +417,20 @@ function SessionsSection() {
           );
         })}
       </ul>
-      {sessions.length > 1 && (
-        <div>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={revokeOthers.isPending}
-            onClick={() => revokeOthers.mutate(undefined)}
-          >
-            {t('account.sessions.signOutOthers')}
-          </Button>
-        </div>
-      )}
-    </Section>
+    </Row>
   );
 }
 
-function PasswordSection() {
-  const { t } = useTranslation();
-  const change = useChangePassword();
-  const schema = z
-    .object({
-      currentPassword: z.string().min(1, t('validation.required')),
-      newPassword: newPasswordField(t),
-      confirmPassword: z.string(),
-    })
-    .refine((v) => v.newPassword === v.confirmPassword, {
-      path: ['confirmPassword'],
-      message: t('validation.passwordMismatch'),
-    });
-  type Values = z.infer<typeof schema>;
-  const form = useForm<Values>({
-    resolver: zodResolver(schema),
-    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
-  });
-  const { errors } = form.formState;
-
-  return (
-    <Section title={t('account.password.title')} intro={t('account.password.intro')}>
-      <form
-        noValidate
-        className="flex max-w-sm flex-col gap-3"
-        onSubmit={form.handleSubmit(({ currentPassword, newPassword }) =>
-          change.mutate({ currentPassword, newPassword }, { onSuccess: () => form.reset() }),
-        )}
-      >
-        <Field
-          label={t('account.password.current')}
-          type="password"
-          autoComplete="current-password"
-          registration={form.register('currentPassword')}
-          error={errors.currentPassword?.message}
-        />
-        <Field
-          label={t('auth.reset.newPassword')}
-          type="password"
-          autoComplete="new-password"
-          hint={t('auth.passwordHint')}
-          registration={form.register('newPassword')}
-          error={errors.newPassword?.message}
-        />
-        <Field
-          label={t('auth.reset.confirmPassword')}
-          type="password"
-          autoComplete="new-password"
-          registration={form.register('confirmPassword')}
-          error={errors.confirmPassword?.message}
-        />
-        {change.error && <FieldError>{authErrorMessage(change.error, t)}</FieldError>}
-        {change.isSuccess && (
-          <p role="status" className="text-[13px] text-success-foreground">
-            {t('account.password.changed')}
-          </p>
-        )}
-        <div>
-          <Button type="submit" disabled={change.isPending}>
-            {t('account.password.submit')}
-          </Button>
-        </div>
-      </form>
-    </Section>
-  );
-}
-
-/** Settings → Security (ADR 0015): two-step sign-in, signed-in devices, password. */
+/**
+ * Settings → Security (ADR 0015, design canvas "Settings"): one card with password, two-step
+ * sign-in and signed-in devices.
+ */
 export function SecurityPage() {
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
-      <TwoStepSection />
-      <SessionsSection />
-      <PasswordSection />
+    <div className="rounded-lg border bg-surface">
+      <PasswordRow />
+      <TwoStepRow />
+      <DevicesRow />
     </div>
   );
 }

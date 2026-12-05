@@ -10,7 +10,7 @@ const icons: Record<Channel, string> = { messenger, instagram, whatsapp, website
 
 type ChannelIconProps = {
   channel: Channel;
-  size?: 12 | 14 | 16 | 20 | 24;
+  size?: 12 | 14 | 16 | 20 | 24 | 32;
   /** Decorative icons sit next to the channel name; labelled ones stand alone. */
   labelled?: boolean;
 };

@@ -1,4 +1,4 @@
-import { Button, Card, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
+import { Button, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
 import { Plus } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -38,13 +38,12 @@ function ReplyForm({ initial, id, onDone }: { initial: SavedReplyInput; id?: str
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3 px-4 py-3">
+    <form onSubmit={submit} className="flex flex-col gap-3 p-4">
       <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
         <div className="flex flex-col gap-1">
           <Label htmlFor={ids.shortcut}>{t('savedReplies.shortcut')}</Label>
           <Input
             id={ids.shortcut}
-            className="h-9"
             placeholder="ship"
             value={value.shortcut}
             onChange={(e) => setValue({ ...value, shortcut: e.target.value })}
@@ -54,7 +53,6 @@ function ReplyForm({ initial, id, onDone }: { initial: SavedReplyInput; id?: str
           <Label htmlFor={ids.title}>{t('savedReplies.titleLabel')}</Label>
           <Input
             id={ids.title}
-            className="h-9"
             value={value.title}
             onChange={(e) => setValue({ ...value, title: e.target.value })}
           />
@@ -117,23 +115,27 @@ function ReplyItem({ reply, canEdit }: { reply: SavedReply; canEdit: boolean }) 
     );
   }
 
+  // One row (design canvas "Settings"): the shortcut chip, the title, each text on one line, then the actions.
   return (
-    <li className="flex flex-col gap-1 border-b px-4 py-3 last:border-b-0">
-      <p className="text-sm font-medium">
-        <span className="text-secondary-foreground">/{reply.shortcut}</span> · {reply.title}
-      </p>
-      {reply.textEn && (
-        <p className="text-sm whitespace-pre-line text-secondary-foreground">
-          <span className="font-medium">EN</span> {reply.textEn}
-        </p>
-      )}
-      {reply.textIt && (
-        <p className="text-sm whitespace-pre-line text-secondary-foreground">
-          <span className="font-medium">IT</span> {reply.textIt}
-        </p>
-      )}
+    <li className="flex flex-wrap items-start gap-x-3 gap-y-2 border-b px-3.5 py-3 last:border-b-0">
+      <code className="mt-0.5 shrink-0 rounded-md bg-subtle px-1.5 py-0.5 font-mono text-xs font-semibold text-secondary-foreground">
+        /{reply.shortcut}
+      </code>
+      <div className="flex min-w-48 flex-1 flex-col gap-0.5">
+        <span className="text-sm font-semibold">{reply.title}</span>
+        {reply.textEn && (
+          <p className="truncate text-xs text-secondary-foreground">
+            <span className="font-semibold">EN</span> <span lang="en">{reply.textEn}</span>
+          </p>
+        )}
+        {reply.textIt && (
+          <p className="truncate text-xs text-secondary-foreground">
+            <span className="font-semibold">IT</span> <span lang="it">{reply.textIt}</span>
+          </p>
+        )}
+      </div>
       {canEdit && (
-        <div className="mt-1 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
             {t('savedReplies.edit')}
           </Button>
@@ -177,35 +179,35 @@ export function SavedRepliesPage() {
 
   // The page's title and intro are in the settings header.
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {canEdit && !adding && (
         <div>
-          <Button size="sm" onClick={() => setAdding(true)}>
+          <Button onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             {t('savedReplies.add')}
           </Button>
         </div>
       )}
       {adding && (
-        <Card>
+        <div className="rounded-lg border bg-surface">
           <ReplyForm initial={empty} onDone={() => setAdding(false)} />
-        </Card>
+        </div>
       )}
-      <Card>
-        {isPending ? (
-          <p className="px-4 py-3 text-sm text-muted-foreground" aria-busy="true">
-            {t('savedReplies.loading')}
-          </p>
-        ) : replies.length === 0 ? (
-          <p className="px-4 py-3 text-sm text-muted-foreground">{t('savedReplies.empty')}</p>
-        ) : (
-          <ul aria-label={t('savedReplies.title')}>
-            {replies.map((reply) => (
-              <ReplyItem key={reply.id} reply={reply} canEdit={canEdit} />
-            ))}
-          </ul>
-        )}
-      </Card>
+      {isPending ? (
+        <p className="rounded-lg border px-4 py-3 text-sm text-muted-foreground" aria-busy="true">
+          {t('savedReplies.loading')}
+        </p>
+      ) : replies.length === 0 ? (
+        <p className="rounded-lg border px-4 py-6 text-center text-sm text-muted-foreground">
+          {t('savedReplies.empty')}
+        </p>
+      ) : (
+        <ul aria-label={t('savedReplies.title')} className="rounded-lg border bg-surface">
+          {replies.map((reply) => (
+            <ReplyItem key={reply.id} reply={reply} canEdit={canEdit} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

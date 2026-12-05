@@ -94,3 +94,9 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - Each section's page starts with a header: the group name, the title (`text-xl font-bold`) and one line on what it is for. Pages don't repeat their own title. Sub-pages (a source review) keep their own header.
   - The content is at most 820px wide (`max-w-205`) and scrolls on its own.
   - On phones the menu is one button with the current section that opens the same groups as a menu of links. It isn't a select, because moving through a select with the arrow keys would change the page.
+  - Inside a page, parts are bordered white cards (`rounded-lg border bg-surface`) or lists with 12px rows. Their headings are `h3` (`text-sm font-semibold`), under the header's `h2`.
+  - **Settings rows** (Security, Preferences): one card, one row per setting. The name and a line sit on the left, the state and actions on the right. What a row opens (the password form, the QR code, the devices) goes under it in the same row. Opening a form moves focus into it, and closing it puts focus back on its button.
+  - **Team:** invite on one line (email, role, Invite; the labels are for screen readers). Then pending invitations (a dashed circle with a letter icon) and the members (initials, name, email · joined, and a grey role pill, or the role select for the owner).
+  - **Channels:** one card per channel: the 32px logo, the name and one line, then a green "Connected" pill, Connect, or a grey "Coming soon". Messenger's connected Pages are listed in its card, each with Disconnect.
+  - **Saved replies:** Add saved reply, then one list. Each row has the shortcut as a grey code chip, the title, and each text on one line (marked with its language), then Edit and Delete.
+  - **Theme** is a segmented control: a grey track (`bg-subtle`) with the chosen side as a white card. Each button is `aria-pressed` and always shows its word.

@@ -499,7 +499,7 @@
     "invite": {
       "title": "Invita un membro del team",
       "placeholder": "nome@esempio.it",
-      "submit": "Invia invito",
+      "submit": "Invita",
       "sent": "Invito inviato. Il link è valido per 48 ore."
     },
     "pending": {
@@ -585,9 +585,18 @@
     "disconnectConfirm": "Sì, scollega",
     "disconnectHint": "I nuovi messaggi di questa Pagina smetteranno di arrivare. Le conversazioni già nella inbox restano.",
     "comingSoon": "In arrivo",
+    "connected": "Collegato",
+    "names": {
+      "messenger": "Facebook Messenger",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp"
+    },
+    "soon": {
+      "instagram": "Rispondi ai messaggi diretti inviati al tuo account Instagram.",
+      "whatsapp": "Rispondi ai messaggi inviati al tuo numero WhatsApp Business."
+    },
     "dismiss": "Chiudi",
     "messenger": {
-      "title": "Facebook Messenger",
       "intro": "Rispondi ai messaggi inviati alla tua Pagina Facebook.",
       "connect": "Collega una Pagina Facebook",
       "connectAnother": "Collega un'altra Pagina",

@@ -499,7 +499,7 @@
     "invite": {
       "title": "Invite a team member",
       "placeholder": "name@example.com",
-      "submit": "Send invitation",
+      "submit": "Invite",
       "sent": "Invitation sent. The link is valid for 48 hours."
     },
     "pending": {
@@ -585,9 +585,18 @@
     "disconnectConfirm": "Yes, disconnect",
     "disconnectHint": "New messages from this Page will stop arriving. Conversations already in the inbox stay.",
     "comingSoon": "Coming soon",
+    "connected": "Connected",
+    "names": {
+      "messenger": "Facebook Messenger",
+      "instagram": "Instagram",
+      "whatsapp": "WhatsApp"
+    },
+    "soon": {
+      "instagram": "Answer direct messages sent to your Instagram account.",
+      "whatsapp": "Answer messages sent to your WhatsApp Business number."
+    },
     "dismiss": "Dismiss",
     "messenger": {
-      "title": "Facebook Messenger",
       "intro": "Answer messages sent to your Facebook Page.",
       "connect": "Connect a Facebook Page",
       "connectAnother": "Connect another Page",
