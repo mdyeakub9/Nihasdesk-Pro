@@ -123,12 +123,12 @@ function ReplyItem({ reply, canEdit }: { reply: SavedReply; canEdit: boolean }) 
         <span className="text-secondary-foreground">/{reply.shortcut}</span> · {reply.title}
       </p>
       {reply.textEn && (
-        <p className="text-[13px] whitespace-pre-line text-secondary-foreground">
+        <p className="text-sm whitespace-pre-line text-secondary-foreground">
           <span className="font-medium">EN</span> {reply.textEn}
         </p>
       )}
       {reply.textIt && (
-        <p className="text-[13px] whitespace-pre-line text-secondary-foreground">
+        <p className="text-sm whitespace-pre-line text-secondary-foreground">
           <span className="font-medium">IT</span> {reply.textIt}
         </p>
       )}
@@ -175,20 +175,17 @@ export function SavedRepliesPage() {
   const [adding, setAdding] = useState(false);
   const canEdit = session?.role === 'owner' || session?.role === 'admin';
 
+  // The page's title and intro are in the settings header.
   return (
-    <section className="flex max-w-3xl flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <div className="flex-1">
-          <h2 className="text-base font-semibold">{t('savedReplies.title')}</h2>
-          <p className="text-[13px] text-secondary-foreground">{t('savedReplies.intro')}</p>
-        </div>
-        {canEdit && !adding && (
+    <div className="flex flex-col gap-4">
+      {canEdit && !adding && (
+        <div>
           <Button size="sm" onClick={() => setAdding(true)}>
             <Plus aria-hidden="true" />
             {t('savedReplies.add')}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       {adding && (
         <Card>
           <ReplyForm initial={empty} onDone={() => setAdding(false)} />
@@ -196,11 +193,11 @@ export function SavedRepliesPage() {
       )}
       <Card>
         {isPending ? (
-          <p className="px-4 py-3 text-[13px] text-muted-foreground" aria-busy="true">
+          <p className="px-4 py-3 text-sm text-muted-foreground" aria-busy="true">
             {t('savedReplies.loading')}
           </p>
         ) : replies.length === 0 ? (
-          <p className="px-4 py-3 text-[13px] text-muted-foreground">{t('savedReplies.empty')}</p>
+          <p className="px-4 py-3 text-sm text-muted-foreground">{t('savedReplies.empty')}</p>
         ) : (
           <ul aria-label={t('savedReplies.title')}>
             {replies.map((reply) => (
@@ -209,6 +206,6 @@ export function SavedRepliesPage() {
           </ul>
         )}
       </Card>
-    </section>
+    </div>
   );
 }

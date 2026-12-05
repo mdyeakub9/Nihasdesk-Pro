@@ -1,5 +1,5 @@
 import { Badge, Button, Card, FieldError, Label, NativeSelect, Switch, Textarea } from '@nihasdesk/ui';
-import { Download, MessageCircleQuestion, Sparkles } from 'lucide-react';
+import { Download, MessageCircleQuestion } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -31,15 +31,9 @@ function SettingsForm({ settings }: { settings: AiSettings }) {
 
   return (
     <Card className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <Sparkles className="mt-0.5 size-5 text-secondary-foreground" aria-hidden="true" />
-        <div className="flex flex-1 flex-col gap-1">
-          <h2 className="text-base font-semibold">{t('aiSettings.title')}</h2>
-          <p className="text-[13px] text-secondary-foreground">{t('aiSettings.intro')}</p>
-        </div>
-      </div>
+      {/* The page's title and intro are in the settings header. */}
       {!settings.providerConfigured && (
-        <p role="note" className="rounded-md bg-warning px-3 py-2 text-[13px] text-warning-foreground">
+        <p role="note" className="rounded-md bg-warning px-3 py-2 text-sm text-warning-foreground">
           {t('aiSettings.notConfigured')}
         </p>
       )}
@@ -100,9 +94,7 @@ function SettingsForm({ settings }: { settings: AiSettings }) {
           <Button type="submit" disabled={save.isPending}>
             {t('aiSettings.save')}
           </Button>
-          {save.isSuccess && (
-            <span className="text-[13px] text-success-foreground">{t('aiSettings.saved')}</span>
-          )}
+          {save.isSuccess && <span className="text-sm text-success-foreground">{t('aiSettings.saved')}</span>}
         </div>
         {save.error && <FieldError>{authErrorMessage(save.error, t)}</FieldError>}
       </form>
@@ -123,7 +115,7 @@ function QuestionItem({ question }: { question: UnansweredQuestion }) {
       <Link to={`/inbox/${question.conversationId}`} className="text-xs text-info-foreground hover:underline">
         {t('aiSettings.questions.open')}
       </Link>
-      <label htmlFor={answerId} className="text-[13px] font-medium">
+      <label htmlFor={answerId} className="text-sm font-medium">
         {t('aiSettings.questions.answerLabel')}
       </label>
       <Textarea
@@ -170,9 +162,9 @@ function Questions() {
         </h2>
         {questions.length > 0 && <Badge tone="warning">{questions.length}</Badge>}
       </div>
-      <p className="text-[13px] text-secondary-foreground">{t('aiSettings.questions.intro')}</p>
+      <p className="text-sm text-secondary-foreground">{t('aiSettings.questions.intro')}</p>
       {!isPending && questions.length === 0 ? (
-        <p className="rounded-lg border bg-surface px-4 py-6 text-center text-[13px] text-secondary-foreground">
+        <p className="rounded-lg border bg-surface px-4 py-6 text-center text-sm text-secondary-foreground">
           {t('aiSettings.questions.empty')}
         </p>
       ) : (
@@ -210,7 +202,7 @@ function FeedbackExport() {
       <h2 id="feedback-heading" className="text-sm font-semibold">
         {t('aiSettings.feedback.title')}
       </h2>
-      <p className="text-[13px] text-secondary-foreground">{t('aiSettings.feedback.intro')}</p>
+      <p className="text-sm text-secondary-foreground">{t('aiSettings.feedback.intro')}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button
           size="sm"
@@ -228,7 +220,7 @@ function FeedbackExport() {
           {t('aiSettings.feedback.download')}
         </Button>
         {exporter.data && (
-          <p role="status" className="text-[13px] text-secondary-foreground">
+          <p role="status" className="text-sm text-secondary-foreground">
             {exporter.data.cases.length > 0
               ? t('aiSettings.feedback.downloaded', { count: exporter.data.cases.length })
               : t('aiSettings.feedback.none')}
@@ -263,7 +255,7 @@ export function AiSettingsPage() {
         {settings && <SettingsForm key={String(settings.enabled) + settings.tone} settings={settings} />}
         <Questions />
         <FeedbackExport />
-        <p className="rounded-lg border bg-surface px-4 py-3 text-[13px] text-secondary-foreground">
+        <p className="rounded-lg border bg-surface px-4 py-3 text-sm text-secondary-foreground">
           {t('aiSettings.knowledgeHint')}{' '}
           <Link to="/settings/knowledge" className="font-medium text-info-foreground hover:underline">
             {t('aiSettings.knowledgeLink')}

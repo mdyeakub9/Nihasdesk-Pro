@@ -57,7 +57,7 @@ function ConnectResult() {
       role="status"
       aria-label={t('channelSettings.resultLabel')}
       className={cn(
-        'flex items-start gap-3 rounded-lg border px-4 py-3 text-[13px]',
+        'flex items-start gap-3 rounded-lg border px-4 py-3 text-sm',
         failed ? 'bg-warning text-warning-foreground' : 'bg-success text-success-foreground',
       )}
     >
@@ -138,7 +138,7 @@ function MessengerCard() {
         <ChannelIcon channel="messenger" size={24} />
         <div className="flex flex-1 flex-col gap-1">
           <h2 className="text-base font-semibold">{t('channelSettings.messenger.title')}</h2>
-          <p className="text-[13px] text-secondary-foreground">{t('channelSettings.messenger.intro')}</p>
+          <p className="text-sm text-secondary-foreground">{t('channelSettings.messenger.intro')}</p>
         </div>
       </div>
       {connections.length > 0 && (
@@ -188,7 +188,6 @@ export function ChannelsPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <p className="text-sm text-secondary-foreground">{t('channelSettings.intro')}</p>
       <ConnectResult />
       <MessengerCard />
       <ComingSoonCard channel="instagram" />
