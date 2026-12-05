@@ -146,7 +146,10 @@
     },
     "loadOlder": "Carica messaggi precedenti",
     "teamOnly": "Lo vede solo il tuo team",
-    "productCard": "Prodotto: {{name}}"
+    "productCard": "Prodotto: {{name}}",
+    "aiBadge": "Agente IA",
+    "teamBadge": "Team",
+    "answeredAutomatically": "risposta automatica"
   },
   "media": {
     "kind": {
@@ -208,10 +211,8 @@
   },
   "customer": {
     "title": "Dettagli cliente",
-    "seen": "Primo contatto {{firstSeen}} fa · Attivo {{active}} fa",
     "labels": "Etichette",
     "teamNote": "Note del team",
-    "lead": "Lead",
     "leadHint": "Classificato dall'IA; il team può modificarlo.",
     "leadReason": {
       "tapped_buy": "Ha toccato “Lo voglio” su {{product}}, {{when}}"
@@ -229,7 +230,14 @@
     "personAnswering": "Un membro del team sta rispondendo a questo cliente.",
     "aiAssistance": "Assistenza IA",
     "handoffs_one": "Passato a una persona {{count}} volta",
-    "handoffs_other": "Passato a una persona {{count}} volte"
+    "handoffs_other": "Passato a una persona {{count}} volte",
+    "speaks": "Parla {{language}}",
+    "noInterests": "Ancora nessun tocco sui prodotti.",
+    "phone": "Telefono",
+    "email": "Email",
+    "firstSeen": "Primo contatto",
+    "lastActive": "Ultima attività",
+    "ago": "{{age}} fa"
   },
   "leadStatus": {
     "new": "Nuovo lead",
@@ -859,7 +867,7 @@
   },
   "sidePanel": {
     "tabs": "Pannello laterale",
-    "customer": "Cliente",
+    "details": "Dettagli",
     "assistant": "Assistente IA"
   },
   "assistant": {

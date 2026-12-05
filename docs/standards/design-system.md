@@ -47,3 +47,11 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The list is a 320px panel. Its title is the chosen view, with "Newest first".
   - The open conversation is **one panel**: the header across the top (Take over / Return to AI, Done, ··· menu), then the chat and its details.
   - From 1536px wide, the details are always beside the chat. Narrower, the header's Details button opens them over the chat, so the chat keeps its width.
+  - **Three voices** in the chat, told apart by avatar, label, badge and bubble, never by colour alone:
+    - the customer on the left: illustrated avatar, grey bubble, time only;
+    - the AI agent on the right: sparkle avatar, "Nihas AI" with an "AI agent" badge, white bubble with a brand border, "answered automatically";
+    - a team member on the right: initials, name with a "Team" badge, brand-tinted bubble, delivery status.
+  - Bubbles are at most three quarters of the chat's width. Days are a small centred pill.
+  - The AI's handoff note is a centred event line marked "Only your team sees this".
+  - The Details tab: avatar, name and "city · speaks …", the lead and channel chips, phone / email / first seen / last active, then Products of interest, Orders, Team notes and AI or person.
+  - The AI assistant tab puts the suggested reply in a brand-tinted card with its actions.

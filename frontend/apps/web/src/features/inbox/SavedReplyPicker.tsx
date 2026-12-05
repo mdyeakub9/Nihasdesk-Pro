@@ -39,7 +39,7 @@ export function SavedReplyPicker({
             onPick(reply);
           }}
         >
-          <span className="text-[13px] font-medium">
+          <span className="text-sm font-medium">
             /{reply.shortcut} · {reply.title}
           </span>
           <span className="truncate text-xs text-muted-foreground">{reply.textEn ?? reply.textIt}</span>

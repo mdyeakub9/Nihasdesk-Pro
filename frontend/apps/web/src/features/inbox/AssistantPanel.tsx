@@ -33,7 +33,7 @@ export function AssistantPanel({ conversation }: { conversation: Conversation })
   }
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3 text-[13px]">
+    <div className="flex flex-col gap-3 p-3.5 text-sm">
       {memory?.summary && (
         <section aria-label={t('assistant.memory')}>
           <h3 className="text-xs font-medium text-muted-foreground">{t('assistant.memory')}</h3>
@@ -44,7 +44,7 @@ export function AssistantPanel({ conversation }: { conversation: Conversation })
       <p className="text-xs text-muted-foreground">{t('assistant.intro')}</p>
 
       {!result && (
-        <Button size="sm" disabled={assist.isPending} onClick={() => run('default')}>
+        <Button size="sm" className="self-start" disabled={assist.isPending} onClick={() => run('default')}>
           <Sparkles aria-hidden="true" />
           {t(assist.isPending ? 'assistant.thinking' : 'assistant.suggest')}
         </Button>
@@ -77,44 +77,50 @@ export function AssistantPanel({ conversation }: { conversation: Conversation })
             </div>
           )}
 
-          <div>
-            <h3 className="text-xs font-medium text-muted-foreground">{t('assistant.reply')}</h3>
+          {/* The suggested-reply card (design canvas): brand-tinted, with its actions inside. */}
+          <div className="flex flex-col gap-2 rounded-xl border border-brand-soft-border bg-brand-softer p-3">
+            <h3 className="text-2xs font-bold tracking-wide text-selected-foreground uppercase">
+              {t('assistant.reply')}
+            </h3>
             {result.reply ? (
-              <p className="whitespace-pre-line rounded-md bg-selected px-3 py-2 text-foreground">
-                {result.reply}
-              </p>
+              <p className="whitespace-pre-line text-foreground">{result.reply}</p>
             ) : (
               <p role="status" className="rounded-md bg-warning px-3 py-2 text-warning-foreground">
                 {t(result.failed ? 'assistant.failed' : 'assistant.blocked')}
               </p>
             )}
-          </div>
 
-          {result.sources.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              {t('assistant.sources', { sources: result.sources.map((s) => SourceName(s, t)).join(', ') })}
-            </p>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            {result.reply && (
-              <Button size="sm" onClick={() => result.reply && insert(result.reply)}>
-                <ArrowDownToLine aria-hidden="true" />
-                {t('assistant.insert')}
-              </Button>
+            {result.sources.length > 0 && (
+              <p className="text-xs text-secondary-foreground">
+                {t('assistant.sources', { sources: result.sources.map((s) => SourceName(s, t)).join(', ') })}
+              </p>
             )}
-            <Button size="sm" variant="outline" disabled={assist.isPending} onClick={() => run('shorter')}>
-              <Scissors aria-hidden="true" />
-              {t('assistant.shorter')}
-            </Button>
-            <Button size="sm" variant="outline" disabled={assist.isPending} onClick={() => run('friendlier')}>
-              <Smile aria-hidden="true" />
-              {t('assistant.friendlier')}
-            </Button>
-            <Button size="sm" variant="ghost" disabled={assist.isPending} onClick={() => run('default')}>
-              <RefreshCw aria-hidden="true" />
-              {t('assistant.regenerate')}
-            </Button>
+
+            <div className="flex flex-wrap gap-1.5">
+              {result.reply && (
+                <Button size="sm" onClick={() => result.reply && insert(result.reply)}>
+                  <ArrowDownToLine aria-hidden="true" />
+                  {t('assistant.insert')}
+                </Button>
+              )}
+              <Button size="sm" variant="outline" disabled={assist.isPending} onClick={() => run('shorter')}>
+                <Scissors aria-hidden="true" />
+                {t('assistant.shorter')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={assist.isPending}
+                onClick={() => run('friendlier')}
+              >
+                <Smile aria-hidden="true" />
+                {t('assistant.friendlier')}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={assist.isPending} onClick={() => run('default')}>
+                <RefreshCw aria-hidden="true" />
+                {t('assistant.regenerate')}
+              </Button>
+            </div>
           </div>
         </section>
       )}

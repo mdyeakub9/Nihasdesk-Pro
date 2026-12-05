@@ -24,7 +24,7 @@ export function SaveAsKnowledge({ conversationId }: { conversationId: string }) 
   return (
     <section
       aria-label={t('assistant.knowledge.title')}
-      className="flex flex-col gap-2 rounded-md border bg-subtle px-3 py-2 text-[13px]"
+      className="flex flex-col gap-2 rounded-md border bg-subtle px-3 py-2 text-sm"
     >
       <p className="flex items-center gap-2 font-medium">
         <BookPlus className="size-4" aria-hidden="true" />

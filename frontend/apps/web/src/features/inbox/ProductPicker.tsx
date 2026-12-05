@@ -45,7 +45,7 @@ function ProductVariants({
         const checked = picked.some((p) => p.variantId === variant.id);
         const full = picked.length >= maxItems && !checked;
         return (
-          <li key={variant.id} className="flex items-center gap-2 text-[13px]">
+          <li key={variant.id} className="flex items-center gap-2 text-sm">
             <Checkbox
               id={`pick-${variant.id}`}
               checked={checked}
@@ -135,7 +135,7 @@ export function ProductPicker({ conversationId, onClose }: { conversationId: str
             <button
               type="button"
               aria-expanded={open === product.id}
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-[13px] font-medium hover:bg-subtle"
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium hover:bg-subtle"
               onClick={() => setOpen(open === product.id ? null : product.id)}
             >
               <ProductThumb url={product.thumbnailUrl} className="size-8" />

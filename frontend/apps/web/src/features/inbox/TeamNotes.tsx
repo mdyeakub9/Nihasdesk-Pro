@@ -233,7 +233,7 @@ function NoteItem({
       )}
     >
       <div className="min-w-0 flex-1">
-        <p className="whitespace-pre-wrap break-words text-[13px] text-foreground">{note.text}</p>
+        <p className="whitespace-pre-wrap break-words text-sm text-foreground">{note.text}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           {author} ·{' '}
           <time dateTime={note.sentAt}>{formatTime(note.sentAt, i18n.resolvedLanguage ?? 'en')}</time>
