@@ -50,11 +50,6 @@ internal sealed partial class InboxIngest(
                 ? Message.FromCustomer(tenant.TenantId, conversation.Id, TextOf(message), message.ExternalMessageId, sentAt)
                 : Message.FromCustomerWithMedia(tenant.TenantId, conversation.Id, message.Text, kinds[0], message.ExternalMessageId, sentAt);
         tap?.Action.MarkUsed(now);
-        if (tap is { Action: { Action: RichAction.Buy, ProductId: { } wantedId } })
-        {
-            conversation.WantedProduct(wantedId, sentAt);
-        }
-
         db.Messages.Add(stored);
         // Saved with the message, so a repeated webhook can't add them twice (it stops at the check above).
         for (var i = 0; i < media.Count; i++)
@@ -124,8 +119,9 @@ internal sealed partial class InboxIngest(
 
     /// <summary>
     /// "Lo voglio", "Taglie e colori" and "Simili" add the product to the contact's products of interest
-    /// (PRD 4.5). After the message is saved, so a repeated webhook doesn't count twice; if it fails the
-    /// message still stands and only the interest is missing.
+    /// (PRD 4.5); "Lo voglio" also makes a new or warm lead hot, in the same save (ADR 0034). After the message
+    /// is saved, so a repeated webhook doesn't count twice; if it fails the message still stands and only the
+    /// interest and lead change are missing.
     /// </summary>
     private async Task RecordInterestAsync(Guid contactId, MessageAction action, DateTimeOffset at, CancellationToken ct)
     {

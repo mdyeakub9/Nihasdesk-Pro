@@ -21,7 +21,7 @@ internal sealed class ContactDirectory(ContactsDbContext db, ITenantContext tena
             return existing;
         }
 
-        var contact = Contact.Create(tenant.TenantId, name);
+        var contact = Contact.Create(tenant.TenantId, name, channel);
         db.Contacts.Add(contact);
         db.Identities.Add(ContactIdentity.Create(tenant.TenantId, contact.Id, channel, externalId));
         try
@@ -47,7 +47,7 @@ internal sealed class ContactDirectory(ContactsDbContext db, ITenantContext tena
 
         return await db.Contacts
             .Where(c => ids.Contains(c.Id))
-            .Select(c => new ContactSummary(c.Id, c.Name, c.Phone, c.Email, c.Language, c.CreatedAt))
+            .Select(c => new ContactSummary(c.Id, c.Name, c.Phone, c.Email, c.Language, c.CreatedAt, c.LeadStatus))
             .ToDictionaryAsync(c => c.Id, cancellationToken);
     }
 

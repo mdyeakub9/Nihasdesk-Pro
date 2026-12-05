@@ -39,8 +39,9 @@ internal sealed class InboxDbContext(DbContextOptions<InboxDbContext> options, I
             conversation.Property(c => c.Preview).HasMaxLength(Conversation.PreviewMaxLength);
             LowerCaseText(conversation.Property(c => c.Status));
             LowerCaseText(conversation.Property(c => c.Responder));
+            // Old lead columns, unused since ADR 0034; dropped in the contract step.
             LowerCaseText(conversation.Property(c => c.LeadStatus));
-            conversation.Property(c => c.LeadReason).HasMaxLength(LeadReasons.MaxLength);
+            conversation.Property(c => c.LeadReason).HasMaxLength(Conversation.LegacyLeadReasonMaxLength);
             // One conversation per contact and channel (ADR 0016).
             conversation.HasIndex(c => new { c.TenantId, c.ContactId, c.Channel }).IsUnique();
             // The inbox list: newest activity first, keyset pagination.

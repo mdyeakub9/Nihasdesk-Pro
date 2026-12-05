@@ -1,0 +1,69 @@
+using Nihasdesk.SharedKernel;
+
+namespace Nihasdesk.Modules.Contacts.Domain;
+
+/// <summary>A lead status change: from, to, and why (a code reason or the lost reason).</summary>
+internal sealed record LeadChange(string From, string To, string? Reason);
+
+/// <summary>What happened on a lead's timeline. Stored as this text.</summary>
+internal static class LeadEventKind
+{
+    public const int MaxLength = 30;
+
+    public const string StatusChanged = "status_changed";
+}
+
+/// <summary>
+/// One entry of a lead's timeline (ADR 0034 §3): who changed what and why. <see cref="UserId"/> is the
+/// team member, null when code changed it. Deleted with the contact.
+/// </summary>
+internal sealed class LeadEvent : TenantEntity
+{
+    public const int ValueMaxLength = 40;
+
+    private LeadEvent(Guid tenantId, Guid contactId, string kind, DateTimeOffset at)
+        : base(tenantId)
+    {
+        ContactId = contactId;
+        Kind = kind;
+        At = at;
+    }
+
+    public Guid ContactId { get; private set; }
+
+    /// <summary>One of <see cref="LeadEventKind"/>.</summary>
+    public string Kind { get; private set; }
+
+    public string? FromValue { get; private set; }
+
+    public string? ToValue { get; private set; }
+
+    /// <summary>A <c>LeadReasons</c> value when code changed it, a <c>LostReasons</c> value for a team's "lost".</summary>
+    public string? Reason { get; private set; }
+
+    public Guid? ProductId { get; private set; }
+
+    public Guid? OrderId { get; private set; }
+
+    public Guid? UserId { get; private set; }
+
+    public DateTimeOffset At { get; private set; }
+
+    public static LeadEvent StatusChanged(Guid tenantId, Guid contactId, LeadChange change, Guid? userId, Guid? productId, Guid? orderId, DateTimeOffset at)
+    {
+        if (contactId == Guid.Empty)
+        {
+            throw new ArgumentException("ContactId is required.", nameof(contactId));
+        }
+
+        return new LeadEvent(tenantId, contactId, LeadEventKind.StatusChanged, at)
+        {
+            FromValue = change.From,
+            ToValue = change.To,
+            Reason = change.Reason,
+            ProductId = productId,
+            OrderId = orderId,
+            UserId = userId,
+        };
+    }
+}

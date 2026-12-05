@@ -328,7 +328,7 @@ public sealed class OrdersTests(AuthFixture fixture)
 
     internal sealed record CreatedProduct(string Id, string VariantId);
 
-    private static Dictionary<string, object?> Order(string zone, (CreatedProduct Product, int Quantity) line, Guid? conversationId = null, object? extra = null)
+    internal static Dictionary<string, object?> Order(string zone, (CreatedProduct Product, int Quantity) line, Guid? conversationId = null, object? extra = null)
     {
         var body = new Dictionary<string, object?>
         {
@@ -355,7 +355,7 @@ public sealed class OrdersTests(AuthFixture fixture)
         return body;
     }
 
-    private static OrderRequestDetails Details(string zone) =>
+    internal static OrderRequestDetails Details(string zone) =>
         new("Giulia Rossi", "+39 333 123 4567", "Via Roma 12", "07100", "Sassari", "SS", "IT", Guid.Parse(zone), null);
 
     private async Task<NihasdeskResult> RequestAsync(string workspace, Guid conversation, CreatedProduct product, int quantity, string zone)
@@ -375,7 +375,7 @@ public sealed class OrdersTests(AuthFixture fixture)
         return scope;
     }
 
-    private static async Task<CreatedProduct> ProductAsync(ApiClient owner, string title, long price, int? stock)
+    internal static async Task<CreatedProduct> ProductAsync(ApiClient owner, string title, long price, int? stock)
     {
         var created = await owner.PostAsync("/api/v1/products", new
         {
@@ -396,7 +396,7 @@ public sealed class OrdersTests(AuthFixture fixture)
         return stock.ValueKind == JsonValueKind.Null ? null : stock.GetInt32();
     }
 
-    private static async Task<string> ZoneAsync(ApiClient owner, long price, long? freeOver = null)
+    internal static async Task<string> ZoneAsync(ApiClient owner, long price, long? freeOver = null)
     {
         await owner.RefreshCsrfAsync();
         var response = await owner.Http.PutAsJsonAsync("/api/v1/shipping/zones", new

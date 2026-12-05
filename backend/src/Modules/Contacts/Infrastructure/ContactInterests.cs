@@ -11,7 +11,7 @@ internal sealed class ContactInterests(ContactsDbContext db, ITenantContext tena
     public async Task RecordAsync(Guid contactId, Guid productId, string action, DateTimeOffset at, CancellationToken cancellationToken)
     {
         // The query filter and RLS keep this to the current workspace (CLAUDE.md rule 1).
-        if (!await db.Contacts.AnyAsync(c => c.Id == contactId, cancellationToken))
+        if (!await LoadAndApplyLeadAsync(contactId, productId, action, at, cancellationToken))
         {
             return;
         }
@@ -34,11 +34,32 @@ internal sealed class ContactInterests(ContactsDbContext db, ITenantContext tena
         {
             // Two taps at once: the other one added the row.
             db.ChangeTracker.Clear();
+            await LoadAndApplyLeadAsync(contactId, productId, action, at, cancellationToken);
             var added = await db.ProductInterests
                 .SingleAsync(i => i.ContactId == contactId && i.ProductId == productId, cancellationToken);
             added.Tapped(action, at);
             await db.SaveChangesAsync(cancellationToken);
         }
+    }
+
+    /// <summary>
+    /// "Lo voglio" also makes a new or warm lead hot (ADR 0034 §2), saved with the interest in one go.
+    /// False when the contact isn't in the current workspace.
+    /// </summary>
+    private async Task<bool> LoadAndApplyLeadAsync(Guid contactId, Guid productId, string action, DateTimeOffset at, CancellationToken ct)
+    {
+        var contact = await db.Contacts.SingleOrDefaultAsync(c => c.Id == contactId, ct);
+        if (contact is null)
+        {
+            return false;
+        }
+
+        if (action == InterestAction.Buy)
+        {
+            ContactLeads.Apply(db, tenant.TenantId, contact, LeadReasons.TappedBuy, userId: null, productId, orderId: null, at);
+        }
+
+        return true;
     }
 
     public async Task<IReadOnlyList<ProductInterestEntry>> ListAsync(Guid contactId, CancellationToken cancellationToken) =>

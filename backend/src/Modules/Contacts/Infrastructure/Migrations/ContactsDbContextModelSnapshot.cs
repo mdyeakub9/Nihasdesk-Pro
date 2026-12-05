@@ -44,6 +44,40 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("language");
 
+                    b.Property<string>("LeadReason")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("lead_reason");
+
+                    b.Property<DateTimeOffset?>("LeadReasonAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lead_reason_at");
+
+                    b.Property<Guid?>("LeadReasonOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lead_reason_order_id");
+
+                    b.Property<Guid?>("LeadReasonProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lead_reason_product_id");
+
+                    b.Property<string>("LeadStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("new")
+                        .HasColumnName("lead_status");
+
+                    b.Property<DateTimeOffset?>("LeadStatusChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lead_status_changed_at");
+
+                    b.Property<string>("LostReason")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("lost_reason");
+
                     b.Property<string>("Name")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
@@ -58,6 +92,11 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasColumnName("phone");
+
+                    b.Property<string>("SourceChannel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("source_channel");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -122,6 +161,75 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasDatabaseName("ix_contact_identities_tenant_id_channel_external_id");
 
                     b.ToTable("contact_identities", "contacts");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.LeadEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("ContactId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contact_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FromValue")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("from_value");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("ToValue")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("to_value");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_lead_events");
+
+                    b.HasIndex("ContactId", "At")
+                        .HasDatabaseName("ix_lead_events_contact_id_at");
+
+                    b.ToTable("lead_events", "contacts");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.ProductInterest", b =>
@@ -194,6 +302,16 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contact_identities_contacts_contact_id");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.LeadEvent", b =>
+                {
+                    b.HasOne("Nihasdesk.Modules.Contacts.Domain.Contact", null)
+                        .WithMany()
+                        .HasForeignKey("ContactId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_lead_events_contacts_contact_id");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.ProductInterest", b =>
