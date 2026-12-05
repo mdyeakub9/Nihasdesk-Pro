@@ -8,6 +8,8 @@ import { ApiError, apiGet, apiPost, apiPut } from '../../lib/api';
 
 export const orderStatuses = ['pending', 'confirmed', 'rejected'] as const;
 export type OrderStatus = (typeof orderStatuses)[number];
+/** The Orders page's tabs: every status, or one. */
+export type OrderFilter = OrderStatus | 'all';
 
 export type OrderLine = {
   productId: string;
@@ -78,19 +80,20 @@ type Page = { items: OrderSummary[]; nextCursor: string | null };
 
 export const orderKeys = {
   all: ['orders'] as const,
-  list: (status: OrderStatus) => [...orderKeys.all, 'list', status] as const,
+  list: (status: OrderFilter) => [...orderKeys.all, 'list', status] as const,
   counts: () => [...orderKeys.all, 'counts'] as const,
   recent: (limit: number) => [...orderKeys.all, 'recent', limit] as const,
   detail: (id: string) => [...orderKeys.all, 'detail', id] as const,
   forConversation: (id: string) => [...orderKeys.all, 'conversation', id] as const,
 };
 
-export function useOrders(status: OrderStatus) {
+export function useOrders(status: OrderFilter) {
   return useInfiniteQuery({
     queryKey: orderKeys.list(status),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ status, limit: '30' });
+      const params = new URLSearchParams({ limit: '30' });
+      if (status !== 'all') params.set('status', status);
       if (pageParam) params.set('cursor', pageParam);
       return apiGet<Page>(`/api/v1/orders?${params}`);
     },
