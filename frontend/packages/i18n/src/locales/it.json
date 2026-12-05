@@ -67,6 +67,16 @@
       "afternoon": "Buon pomeriggio, {{name}}",
       "evening": "Buonasera, {{name}}"
     },
+    "summary": {
+      "chats_one": "{{count}} chat aspetta il team",
+      "chats_other": "{{count}} chat aspettano il team",
+      "orders_one": "{{count}} ordine aspetta l'approvazione",
+      "orders_other": "{{count}} ordini aspettano l'approvazione",
+      "waiting": "{{list}}.",
+      "calm": "Tutto in ordine: niente aspetta il team.",
+      "ai_one": "L'IA sta gestendo {{count}} chat.",
+      "ai_other": "L'IA sta gestendo {{count}} chat."
+    },
     "needs": {
       "title": "Ti aspettano",
       "count_one": "{{count}} cosa aspetta il team",
@@ -77,7 +87,9 @@
       "orderFromAi": "Creata dall'IA dalla chat · una persona la approva",
       "orderWaiting": "In attesa di approvazione",
       "open": "Apri",
-      "review": "Rivedi"
+      "review": "Rivedi",
+      "openInbox": "Apri inbox",
+      "allDone": "Tutto in ordine"
     },
     "today": {
       "title": "Oggi",
@@ -95,12 +107,15 @@
       "title": "Ordini recenti",
       "viewAll": "Vedi tutti",
       "none": "Ancora nessun ordine.",
-      "status": "Stato"
+      "status": "Stato",
+      "byAi": "IA"
     },
     "channels": {
       "title": "Canali",
       "connected": "Collegato",
-      "connect": "Collega"
+      "connect": "Collega",
+      "manage": "Gestisci",
+      "manageLabel": "Gestisci i canali"
     }
   },
   "comingSoon": {

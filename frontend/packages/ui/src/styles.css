@@ -188,6 +188,13 @@
     radial-gradient(1000px 640px at 100% 100%, var(--glow-2) 0%, transparent 70%), var(--background);
 }
 
+/* Home's greeting card: the canvas glow, smaller, on the faintest brand tint. */
+@utility hero-glow {
+  background:
+    radial-gradient(560px 240px at 0% 0%, var(--glow) 0%, transparent 70%),
+    radial-gradient(520px 260px at 100% 100%, var(--glow-2) 0%, transparent 70%), var(--brand-softer);
+}
+
 /* The sign-in panel: a faint dot grid and a stronger glow on the dark showcase colour. */
 @utility showcase-glow {
   background:
