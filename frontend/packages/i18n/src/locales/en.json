@@ -646,7 +646,8 @@
       "details": "Details",
       "options": "Options",
       "variants_one": "{{count}} variant",
-      "variants_other": "{{count}} variants"
+      "variants_other": "{{count}} variants",
+      "organize": "Organize"
     },
     "noOptions": "No options: the product is sold in one version. Add options like Size or Colour to sell variants.",
     "addOption": "Add option",
@@ -725,7 +726,6 @@
       }
     },
     "images": {
-      "title": "Photos ({{count}} of {{max}})",
       "titleNew": "Photos",
       "saveFirst": "Save the product first, then add its photos.",
       "hint": "JPG, PNG or WebP, up to 10 MB each. The first photo is the main one: it is shown in product cards. Drag to change the order.",
@@ -752,8 +752,29 @@
         "too_many_images": "A product has at most 8 photos.",
         "image_not_found": "This photo no longer exists. Reload the page.",
         "failed": "The photo could not be saved. Try again."
-      }
-    }
+      },
+      "title_one": "Photos · {{count}} of {{max}}",
+      "title_other": "Photos · {{count}} of {{max}}"
+    },
+    "intro": "The AI answers prices and stock only from here.",
+    "variantCount_one": "{{count}} variant",
+    "variantCount_other": "{{count}} variants",
+    "breadcrumb": "Breadcrumb",
+    "discard": "Discard",
+    "descriptionHint": "The AI quotes from this when customers ask about the product.",
+    "statusHint": "Only active products are shown to customers and quoted by the AI.",
+    "preview": {
+      "title": "Customer preview",
+      "subtitle": "How this product looks when the AI sends it in a chat",
+      "from": "from {{price}}",
+      "soldOut": "Sold out",
+      "wantIt": "🛒 I want it",
+      "sizes": "📏 Sizes & colours",
+      "similar": "🔍 Similar",
+      "soldOutVariants_one": "{{names}} is out of stock: the AI offers only variants in stock.",
+      "soldOutVariants_other": "{{names}} are out of stock: the AI offers only variants in stock."
+    },
+    "savedWhen": "Saved {{when}}"
   },
   "aiSettings": {
     "title": "AI assistant",

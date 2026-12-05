@@ -88,9 +88,13 @@ describe('Products', () => {
     const row = within(table).getByRole('link', { name: 'Classic Leather Bag' }).closest('tr') as HTMLElement;
     expect(row).toHaveTextContent('€89.00 – €99.00');
     expect(row).toHaveTextContent('16 in stock');
+    expect(row).toHaveTextContent('2 variants');
+    expect(row).toHaveTextContent('Active');
     expect(screen.getByRole('link', { name: 'Add product' })).toHaveAttribute('href', '/products/new');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Draft' }));
+    const tabs = screen.getByRole('tablist', { name: 'Status' });
+    expect(within(tabs).getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(within(tabs).getByRole('tab', { name: 'Draft' }));
     await userEvent.type(screen.getByRole('searchbox', { name: 'Search products' }), 'bag');
     await waitFor(() => expect(urlsTo(fetchMock, '/api/v1/products').at(-1)).toContain('status=draft'));
     await waitFor(() => expect(urlsTo(fetchMock, '/api/v1/products').at(-1)).toContain('q=bag'));
@@ -176,6 +180,51 @@ describe('Products', () => {
     await userEvent.type(screen.getByLabelText('Price'), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('already used by another product');
+  });
+
+  it('discards unsaved changes back to the saved product', async () => {
+    catalogApi('owner');
+    await renderApp('/products/p-1');
+
+    expect(await screen.findByRole('heading', { name: 'Classic Leather Bag', level: 1 })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('link', { name: 'Products' }),
+    ).toHaveAttribute('href', '/products');
+    const discard = screen.getByRole('button', { name: 'Discard' });
+    expect(discard).toBeDisabled();
+
+    const title = screen.getByLabelText('Title');
+    await userEvent.type(title, ' XL');
+    expect(discard).toBeEnabled();
+    await userEvent.click(discard);
+    expect(title).toHaveValue('Classic Leather Bag');
+    expect(discard).toBeDisabled();
+  });
+
+  it('previews the card the AI sends, following stock as the team types', async () => {
+    catalogApi('owner');
+    await renderApp('/products/p-1');
+
+    const preview = await screen.findByRole('region', { name: 'Customer preview' });
+    expect(preview).toHaveTextContent('Classic Leather Bag');
+    expect(preview).toHaveTextContent('€89.00');
+    expect(preview).toHaveTextContent('🛒 I want it');
+    expect(preview).toHaveTextContent('📏 Sizes & colours');
+
+    // A second colour at another price: the card says "from" the lowest price on sale.
+    await userEvent.click(screen.getByRole('button', { name: 'Add variant' }));
+    const second = screen.getByRole('listitem', { name: 'Variant 2' });
+    await userEvent.type(within(second).getByLabelText('Colour'), 'Brown');
+    await userEvent.type(within(second).getByLabelText('Price'), '79');
+    expect(preview).toHaveTextContent('from €79.00');
+
+    // Black runs out (stock is tracked, selling stops): it drops out of the offer.
+    const first = screen.getByRole('listitem', { name: 'Variant 1' });
+    await userEvent.clear(within(first).getByLabelText('In stock'));
+    await userEvent.type(within(first).getByLabelText('In stock'), '0');
+    expect(preview).toHaveTextContent('€79.00');
+    expect(preview).not.toHaveTextContent('from');
+    expect(preview).toHaveTextContent('Black is out of stock: the AI offers only variants in stock.');
   });
 });
 

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Badge, Button, Card, FieldError, Input, Label, NativeSelect, Textarea } from '@nihasdesk/ui';
-import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+import { Badge, Button, FieldError, Input, Label, NativeSelect, Textarea } from '@nihasdesk/ui';
+import { Plus, Trash2 } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useFieldArray, useForm, useWatch, type UseFormRegisterReturn } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import {
 } from './api';
 import { moneyInput, parseMoney } from './money';
 import { ProductImages } from './ProductImages';
+import { ProductPreview } from './ProductPreview';
 import { canManageCatalog, statusTone } from './roles';
 
 const maxOptions = 3;
@@ -162,20 +163,28 @@ function toInput(values: FormValues, photos: ReadonlySet<string>): ProductInput 
 function Field({
   label,
   error,
+  hint,
   children,
   id,
 }: {
   label: string;
   error?: string | undefined;
-  children: (id: string) => ReactNode;
+  hint?: string;
+  children: (id: string, describedBy: string | undefined) => ReactNode;
   id?: string;
 }) {
   const generated = useId();
   const fieldId = id ?? generated;
+  const hintId = hint ? `${fieldId}-hint` : undefined;
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={fieldId}>{label}</Label>
-      {children(fieldId)}
+      {children(fieldId, hintId)}
+      {hint && (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      )}
       {error && <FieldError>{error}</FieldError>}
     </div>
   );
@@ -209,7 +218,49 @@ function TextField({
   );
 }
 
-/** Product editor (ADR 0018): details, up to three options, and the variants. */
+/** "now", "2 minutes ago", "yesterday", "37 days ago", in the UI language. */
+function savedWhen(iso: string, language: string, now = Date.now()): string {
+  const seconds = Math.round((Date.parse(iso) - now) / 1000);
+  const format = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+  const units: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['year', 365 * 86_400],
+    ['month', 30 * 86_400],
+    ['day', 86_400],
+    ['hour', 3_600],
+    ['minute', 60],
+  ];
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
+  }
+  return format.format(0, 'second');
+}
+
+/** A bordered section with a heading (design canvas "Product editor"), and an optional action. */
+function Section({
+  id,
+  title,
+  action,
+  children,
+}: {
+  id: string;
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg border p-4.5">
+      <div className="flex items-center gap-3">
+        <h2 id={id} className="flex-1 text-sm font-bold">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Product editor (ADR 0018, design canvas "Product editor"): photos, details and variants, with the card preview, organisation and status beside them. */
 export function ProductEditorPage() {
   const { t } = useTranslation();
   const { productId } = useParams();
@@ -232,7 +283,8 @@ export function ProductEditorPage() {
 }
 
 function ProductForm({ product }: { product: Product | undefined }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? 'en';
   const navigate = useNavigate();
   const { data: session } = useSession();
   const manage = canManageCatalog(session?.role);
@@ -287,6 +339,7 @@ function ProductForm({ product }: { product: Product | undefined }) {
   const variants = useFieldArray({ control: form.control, name: 'variants' });
   const optionNames = useWatch({ control: form.control, name: 'optionNames' });
   const watchedVariants = useWatch({ control: form.control, name: 'variants' });
+  const title = useWatch({ control: form.control, name: 'title' });
   const errors = form.formState.errors;
   const photos = (product?.images ?? []).filter((i) => i.status === 'saved');
   const savedPhotos = new Set(photos.map((i) => i.id));
@@ -301,292 +354,352 @@ function ProductForm({ product }: { product: Product | undefined }) {
   const serverErrors = fieldErrors(save.error);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <form noValidate onSubmit={submit} className="flex max-w-5xl flex-col gap-6 p-4 md:p-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <Button asChild variant="ghost" size="icon">
-            <Link to="/products" aria-label={t('products.back')}>
-              <ArrowLeft aria-hidden="true" />
+    <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 md:px-7">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <nav aria-label={t('products.breadcrumb')} className="shrink-0">
+            <Link
+              to="/products"
+              className="text-sm font-medium text-secondary-foreground hover:text-foreground"
+            >
+              {t('nav.products')}
             </Link>
-          </Button>
-          <h1 className="flex-1 truncate text-[28px] leading-9 font-semibold">
-            {product?.title ?? t('products.new')}
-          </h1>
+          </nav>
+          <span aria-hidden="true" className="text-muted-foreground">
+            /
+          </span>
+          <h1 className="truncate text-base font-bold">{product?.title ?? t('products.new')}</h1>
           {product && (
-            <Badge tone={statusTone[product.status]}>{t(`products.statuses.${product.status}`)}</Badge>
+            <Badge tone={statusTone[product.status]} className="shrink-0 rounded-full font-semibold">
+              {t(`products.statuses.${product.status}`)}
+            </Badge>
           )}
-          {manage && (
+        </div>
+        {product && (
+          <span className="text-xs text-muted-foreground">
+            {t('products.savedWhen', { when: savedWhen(product.updatedAt, language) })}
+          </span>
+        )}
+        {manage && (
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={!form.formState.isDirty || save.isPending}
+              onClick={() => form.reset(toForm(product))}
+            >
+              {t('products.discard')}
+            </Button>
             <Button type="submit" disabled={save.isPending}>
               {t('products.save')}
             </Button>
-          )}
-        </div>
-
-        {!manage && (
-          <p role="note" className="text-[13px] text-secondary-foreground">
-            {t('products.readOnly')}
-          </p>
-        )}
-        {save.isSuccess && product && (
-          <p role="status" className="text-[13px] text-success-foreground">
-            {t('products.saved')}
-          </p>
-        )}
-        {save.error && (
-          <div
-            role="alert"
-            className="flex flex-col gap-1 rounded-lg border bg-warning px-4 py-3 text-[13px] text-warning-foreground"
-          >
-            <p>{serverErrors.length > 0 ? t('products.errors.server') : authErrorMessage(save.error, t)}</p>
-            {serverErrors.length > 0 && (
-              <ul className="list-disc pl-5">
-                {serverErrors.map((message) => (
-                  <li key={message}>{message}</li>
-                ))}
-              </ul>
-            )}
           </div>
         )}
+      </header>
 
-        <fieldset disabled={!manage} className="flex flex-col gap-6">
-          <Card className="flex flex-col gap-4">
-            <h2 className="text-base font-semibold">{t('products.sections.details')}</h2>
-            <TextField
-              label={t('products.fields.title')}
-              error={errors.title?.message}
-              registration={form.register('title')}
-            />
-            <Field label={t('products.fields.description')} error={errors.description?.message}>
-              {(id) => <Textarea id={id} rows={4} {...form.register('description')} />}
-            </Field>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label={t('products.fields.status')}>
-                {(id) => (
-                  <NativeSelect id={id} className="h-9" {...form.register('status')}>
-                    {productStatuses.map((status) => (
-                      <option key={status} value={status}>
-                        {t(`products.statuses.${status}`)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                )}
-              </Field>
-              <TextField label={t('products.fields.vendor')} registration={form.register('vendor')} />
-              <TextField
-                label={t('products.fields.productType')}
-                registration={form.register('productType')}
-              />
-              <TextField label={t('products.fields.category')} registration={form.register('category')} />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="flex max-w-310 flex-col gap-4 px-4 pt-5 pb-10 md:px-7">
+          {!manage && (
+            <p role="note" className="text-sm text-secondary-foreground">
+              {t('products.readOnly')}
+            </p>
+          )}
+          {save.isSuccess && product && (
+            <p role="status" className="text-sm text-success-foreground">
+              {t('products.saved')}
+            </p>
+          )}
+          {save.error && (
+            <div
+              role="alert"
+              className="flex flex-col gap-1 rounded-lg border bg-warning px-4 py-3 text-sm text-warning-foreground"
+            >
+              <p>{serverErrors.length > 0 ? t('products.errors.server') : authErrorMessage(save.error, t)}</p>
+              {serverErrors.length > 0 && (
+                <ul className="list-disc pl-5">
+                  {serverErrors.map((message) => (
+                    <li key={message}>{message}</li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <TextField label={t('products.fields.tags')} registration={form.register('tags')} />
-            {product && (
-              <p className="text-xs text-muted-foreground">
-                {t('products.handle', { handle: product.handle })}
-              </p>
-            )}
-          </Card>
-
-          {product ? (
-            <ProductImages productId={product.id} images={product.images} manage={manage} />
-          ) : (
-            <Card className="flex flex-col gap-2">
-              <h2 className="text-base font-semibold">{t('products.images.titleNew')}</h2>
-              <p className="text-[13px] text-secondary-foreground">{t('products.images.saveFirst')}</p>
-            </Card>
           )}
 
-          <Card className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <h2 className="flex-1 text-base font-semibold">{t('products.sections.options')}</h2>
-              {manage && options.fields.length < maxOptions && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => options.append({ name: '' })}
-                >
-                  <Plus aria-hidden="true" />
-                  {t('products.addOption')}
-                </Button>
-              )}
-            </div>
-            {options.fields.length === 0 && (
-              <p className="text-[13px] text-secondary-foreground">{t('products.noOptions')}</p>
-            )}
-            {options.fields.map((option, index) => (
-              <div key={option.id} className="flex items-end gap-2">
-                <div className="flex-1">
-                  <TextField
-                    label={t('products.fields.optionName', { number: index + 1 })}
-                    error={errors.optionNames?.[index]?.name?.message}
-                    registration={form.register(`optionNames.${index}.name`)}
-                  />
-                </div>
-                {manage && (
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    aria-label={t('products.removeOption', { number: index + 1 })}
-                    onClick={() => options.remove(index)}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
+          <fieldset disabled={!manage} className="min-w-0">
+            <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
+              <div className="flex min-w-0 flex-col gap-4">
+                {product ? (
+                  <ProductImages productId={product.id} images={product.images} manage={manage} />
+                ) : (
+                  <Section id="product-photos" title={t('products.images.titleNew')}>
+                    <p className="text-sm text-secondary-foreground">{t('products.images.saveFirst')}</p>
+                  </Section>
                 )}
-              </div>
-            ))}
-          </Card>
 
-          <Card className="flex flex-col gap-4">
-            <div className="flex items-center gap-3">
-              <h2 className="flex-1 text-base font-semibold">
-                {t('products.sections.variants', { count: variants.fields.length })}
-              </h2>
-              {manage && variants.fields.length < maxVariants && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => variants.append(emptyVariant())}
-                >
-                  <Plus aria-hidden="true" />
-                  {t('products.addVariant')}
-                </Button>
-              )}
-            </div>
-            <ol className="flex flex-col gap-4">
-              {variants.fields.map((variant, index) => {
-                const e = errors.variants?.[index];
-                const tracked = watchedVariants[index]?.trackInventory ?? false;
-                return (
-                  <li
-                    key={variant.id}
-                    aria-label={t('products.variantNumber', { number: index + 1 })}
-                    className="flex flex-col gap-3 rounded-lg border p-4"
+                <Section id="product-details" title={t('products.sections.details')}>
+                  <TextField
+                    label={t('products.fields.title')}
+                    error={errors.title?.message}
+                    registration={form.register('title')}
+                  />
+                  <Field
+                    label={t('products.fields.description')}
+                    error={errors.description?.message}
+                    hint={t('products.descriptionHint')}
                   >
-                    <div className="flex items-center gap-2">
-                      <h3 className="flex-1 text-sm font-medium">
-                        {t('products.variantNumber', { number: index + 1 })}
-                      </h3>
-                      {manage && variants.fields.length > 1 && (
+                    {(id, describedBy) => (
+                      <Textarea
+                        id={id}
+                        rows={4}
+                        aria-describedby={describedBy}
+                        {...form.register('description')}
+                      />
+                    )}
+                  </Field>
+                  <TextField label={t('products.fields.category')} registration={form.register('category')} />
+                </Section>
+
+                <Section
+                  id="product-options"
+                  title={t('products.sections.options')}
+                  action={
+                    manage &&
+                    options.fields.length < maxOptions && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => options.append({ name: '' })}
+                      >
+                        <Plus aria-hidden="true" />
+                        {t('products.addOption')}
+                      </Button>
+                    )
+                  }
+                >
+                  {options.fields.length === 0 && (
+                    <p className="text-sm text-secondary-foreground">{t('products.noOptions')}</p>
+                  )}
+                  {options.fields.map((option, index) => (
+                    <div key={option.id} className="flex items-end gap-2">
+                      <div className="flex-1">
+                        <TextField
+                          label={t('products.fields.optionName', { number: index + 1 })}
+                          error={errors.optionNames?.[index]?.name?.message}
+                          registration={form.register(`optionNames.${index}.name`)}
+                        />
+                      </div>
+                      {manage && (
                         <Button
                           type="button"
-                          size="sm"
+                          size="icon"
                           variant="ghost"
-                          aria-label={t('products.removeVariant', { number: index + 1 })}
-                          onClick={() => variants.remove(index)}
+                          aria-label={t('products.removeOption', { number: index + 1 })}
+                          onClick={() => options.remove(index)}
                         >
                           <Trash2 aria-hidden="true" />
                         </Button>
                       )}
                     </div>
-                    {photos.length > 0 && (
-                      <VariantPhoto
-                        photos={photos}
-                        selected={watchedVariants[index]?.imageId ?? ''}
-                        registration={form.register(`variants.${index}.imageId`)}
-                      />
-                    )}
-                    {optionNames.length > 0 && (
-                      <div className="grid gap-3 md:grid-cols-3">
-                        {optionNames.map((option, o) => (
-                          <TextField
-                            key={o}
-                            label={option.name || t('products.fields.optionName', { number: o + 1 })}
-                            registration={form.register(`variants.${index}.option${(o + 1) as 1 | 2 | 3}`)}
-                          />
+                  ))}
+                </Section>
+
+                <Section
+                  id="product-variants"
+                  title={t('products.sections.variants', { count: variants.fields.length })}
+                  action={
+                    manage &&
+                    variants.fields.length < maxVariants && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => variants.append(emptyVariant())}
+                      >
+                        <Plus aria-hidden="true" />
+                        {t('products.addVariant')}
+                      </Button>
+                    )
+                  }
+                >
+                  <ol className="flex flex-col gap-4">
+                    {variants.fields.map((variant, index) => {
+                      const e = errors.variants?.[index];
+                      const tracked = watchedVariants[index]?.trackInventory ?? false;
+                      return (
+                        <li
+                          key={variant.id}
+                          aria-label={t('products.variantNumber', { number: index + 1 })}
+                          className="flex flex-col gap-3 rounded-lg border p-4"
+                        >
+                          <div className="flex items-center gap-2">
+                            <h3 className="flex-1 text-sm font-medium">
+                              {t('products.variantNumber', { number: index + 1 })}
+                            </h3>
+                            {manage && variants.fields.length > 1 && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                aria-label={t('products.removeVariant', { number: index + 1 })}
+                                onClick={() => variants.remove(index)}
+                              >
+                                <Trash2 aria-hidden="true" />
+                              </Button>
+                            )}
+                          </div>
+                          {photos.length > 0 && (
+                            <VariantPhoto
+                              photos={photos}
+                              selected={watchedVariants[index]?.imageId ?? ''}
+                              registration={form.register(`variants.${index}.imageId`)}
+                            />
+                          )}
+                          {optionNames.length > 0 && (
+                            <div className="grid gap-3 md:grid-cols-3">
+                              {optionNames.map((option, o) => (
+                                <TextField
+                                  key={o}
+                                  label={option.name || t('products.fields.optionName', { number: o + 1 })}
+                                  registration={form.register(
+                                    `variants.${index}.option${(o + 1) as 1 | 2 | 3}`,
+                                  )}
+                                />
+                              ))}
+                            </div>
+                          )}
+                          <div className="grid gap-3 md:grid-cols-4">
+                            <TextField
+                              label={t('products.fields.price')}
+                              error={e?.price?.message}
+                              inputMode="decimal"
+                              registration={form.register(`variants.${index}.price`)}
+                            />
+                            <TextField
+                              label={t('products.fields.compareAtPrice')}
+                              error={e?.compareAtPrice?.message}
+                              inputMode="decimal"
+                              registration={form.register(`variants.${index}.compareAtPrice`)}
+                            />
+                            <TextField
+                              label={t('products.fields.cost')}
+                              error={e?.cost?.message}
+                              inputMode="decimal"
+                              registration={form.register(`variants.${index}.cost`)}
+                            />
+                            <TextField
+                              label={t('products.fields.currency')}
+                              error={e?.currency?.message}
+                              registration={form.register(`variants.${index}.currency`)}
+                            />
+                            <TextField
+                              label={t('products.fields.sku')}
+                              error={e?.sku?.message}
+                              registration={form.register(`variants.${index}.sku`)}
+                            />
+                            <TextField
+                              label={t('products.fields.barcode')}
+                              error={e?.barcode?.message}
+                              registration={form.register(`variants.${index}.barcode`)}
+                            />
+                            <TextField
+                              label={t('products.fields.weight')}
+                              error={e?.weightGrams?.message}
+                              inputMode="numeric"
+                              registration={form.register(`variants.${index}.weightGrams`)}
+                            />
+                            <Field label={t('products.fields.inventoryPolicy')}>
+                              {(id) => (
+                                <NativeSelect
+                                  id={id}
+                                  className="h-9"
+                                  {...form.register(`variants.${index}.inventoryPolicy`)}
+                                >
+                                  <option value="deny">{t('products.policy.deny')}</option>
+                                  <option value="continue">{t('products.policy.continue')}</option>
+                                </NativeSelect>
+                              )}
+                            </Field>
+                          </div>
+                          <div className="flex flex-wrap items-end gap-4">
+                            <label className="flex items-center gap-2 text-sm font-medium">
+                              <input
+                                type="checkbox"
+                                className="size-4"
+                                {...form.register(`variants.${index}.trackInventory`)}
+                              />
+                              {t('products.fields.trackInventory')}
+                            </label>
+                            {tracked && (
+                              <div className="w-32">
+                                <TextField
+                                  label={t('products.fields.stock')}
+                                  error={e?.stock?.message}
+                                  inputMode="numeric"
+                                  registration={form.register(`variants.${index}.stock`)}
+                                />
+                              </div>
+                            )}
+                            <label className="flex items-center gap-2 text-sm font-medium">
+                              <input
+                                type="checkbox"
+                                className="size-4"
+                                {...form.register(`variants.${index}.requiresShipping`)}
+                              />
+                              {t('products.fields.requiresShipping')}
+                            </label>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </Section>
+              </div>
+
+              <aside className="flex min-w-0 flex-col gap-4">
+                <ProductPreview
+                  title={title}
+                  photoUrl={photos[0]?.thumbnailUrl ?? null}
+                  optionCount={optionNames.length}
+                  variants={watchedVariants}
+                />
+                <Section id="product-organize" title={t('products.sections.organize')}>
+                  <TextField
+                    label={t('products.fields.productType')}
+                    registration={form.register('productType')}
+                  />
+                  <TextField label={t('products.fields.vendor')} registration={form.register('vendor')} />
+                  <TextField label={t('products.fields.tags')} registration={form.register('tags')} />
+                </Section>
+                <Section id="product-status" title={t('products.fields.status')}>
+                  <Field label={t('products.fields.status')} hint={t('products.statusHint')}>
+                    {(id, describedBy) => (
+                      <NativeSelect
+                        id={id}
+                        className="h-9"
+                        aria-describedby={describedBy}
+                        {...form.register('status')}
+                      >
+                        {productStatuses.map((status) => (
+                          <option key={status} value={status}>
+                            {t(`products.statuses.${status}`)}
+                          </option>
                         ))}
-                      </div>
+                      </NativeSelect>
                     )}
-                    <div className="grid gap-3 md:grid-cols-4">
-                      <TextField
-                        label={t('products.fields.price')}
-                        error={e?.price?.message}
-                        inputMode="decimal"
-                        registration={form.register(`variants.${index}.price`)}
-                      />
-                      <TextField
-                        label={t('products.fields.compareAtPrice')}
-                        error={e?.compareAtPrice?.message}
-                        inputMode="decimal"
-                        registration={form.register(`variants.${index}.compareAtPrice`)}
-                      />
-                      <TextField
-                        label={t('products.fields.cost')}
-                        error={e?.cost?.message}
-                        inputMode="decimal"
-                        registration={form.register(`variants.${index}.cost`)}
-                      />
-                      <TextField
-                        label={t('products.fields.currency')}
-                        error={e?.currency?.message}
-                        registration={form.register(`variants.${index}.currency`)}
-                      />
-                      <TextField
-                        label={t('products.fields.sku')}
-                        error={e?.sku?.message}
-                        registration={form.register(`variants.${index}.sku`)}
-                      />
-                      <TextField
-                        label={t('products.fields.barcode')}
-                        error={e?.barcode?.message}
-                        registration={form.register(`variants.${index}.barcode`)}
-                      />
-                      <TextField
-                        label={t('products.fields.weight')}
-                        error={e?.weightGrams?.message}
-                        inputMode="numeric"
-                        registration={form.register(`variants.${index}.weightGrams`)}
-                      />
-                      <Field label={t('products.fields.inventoryPolicy')}>
-                        {(id) => (
-                          <NativeSelect
-                            id={id}
-                            className="h-9"
-                            {...form.register(`variants.${index}.inventoryPolicy`)}
-                          >
-                            <option value="deny">{t('products.policy.deny')}</option>
-                            <option value="continue">{t('products.policy.continue')}</option>
-                          </NativeSelect>
-                        )}
-                      </Field>
-                    </div>
-                    <div className="flex flex-wrap items-end gap-4">
-                      <label className="flex items-center gap-2 text-[13px] font-medium">
-                        <input
-                          type="checkbox"
-                          className="size-4"
-                          {...form.register(`variants.${index}.trackInventory`)}
-                        />
-                        {t('products.fields.trackInventory')}
-                      </label>
-                      {tracked && (
-                        <div className="w-32">
-                          <TextField
-                            label={t('products.fields.stock')}
-                            error={e?.stock?.message}
-                            inputMode="numeric"
-                            registration={form.register(`variants.${index}.stock`)}
-                          />
-                        </div>
-                      )}
-                      <label className="flex items-center gap-2 text-[13px] font-medium">
-                        <input
-                          type="checkbox"
-                          className="size-4"
-                          {...form.register(`variants.${index}.requiresShipping`)}
-                        />
-                        {t('products.fields.requiresShipping')}
-                      </label>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </Card>
-        </fieldset>
-      </form>
-    </div>
+                  </Field>
+                  {product && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('products.handle', { handle: product.handle })}
+                    </p>
+                  )}
+                </Section>
+              </aside>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </form>
   );
 }
 

@@ -1,4 +1,4 @@
-import { Badge, Button, Card } from '@nihasdesk/ui';
+import { Badge, Button, cn } from '@nihasdesk/ui';
 import { ArrowLeft, ArrowRight, ImagePlus, Package, Trash2 } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -97,58 +97,47 @@ export function ProductImages({
   };
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex-1 text-base font-semibold">
+    <section aria-labelledby="product-photos" className="flex flex-col gap-3 rounded-lg border p-4.5">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id="product-photos" className="text-sm font-bold">
           {t('products.images.title', { count: images.length, max: maxImages })}
         </h2>
-        {manage && (
-          <>
-            <input
-              ref={input}
-              type="file"
-              multiple
-              accept={imageTypes.join(',')}
-              className="sr-only"
-              aria-label={t('products.images.choose')}
-              onChange={(event) => void add(event)}
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={free <= 0 || busy}
-              onClick={() => input.current?.click()}
-            >
-              <ImagePlus aria-hidden="true" />
-              {t('products.images.add')}
-            </Button>
-          </>
-        )}
+        <p className="min-w-60 flex-1 text-xs text-muted-foreground">{t('products.images.hint')}</p>
       </div>
-
-      <p className="text-[13px] text-secondary-foreground">{t('products.images.hint')}</p>
+      {manage && (
+        <input
+          ref={input}
+          type="file"
+          multiple
+          accept={imageTypes.join(',')}
+          className="sr-only"
+          aria-label={t('products.images.choose')}
+          onChange={(event) => void add(event)}
+        />
+      )}
 
       {uploading > 0 && (
-        <p role="status" className="text-[13px] text-secondary-foreground">
+        <p role="status" className="text-sm text-secondary-foreground">
           {t('products.images.uploading', { count: uploading })}
         </p>
       )}
       {problems.length > 0 && (
         <ul
           role="alert"
-          className="flex list-disc flex-col gap-1 rounded-lg border bg-warning px-4 py-3 pl-8 text-[13px] text-warning-foreground"
+          className="flex list-disc flex-col gap-1 rounded-lg border bg-warning px-4 py-3 pl-8 text-sm text-warning-foreground"
         >
           {problems.map((p, i) => (
             <li key={i}>{p.name ? `${p.name}: ${t(p.key)}` : t(p.key)}</li>
           ))}
         </ul>
       )}
+      {images.length === 0 && (
+        <p className="text-sm text-secondary-foreground">{t('products.images.none')}</p>
+      )}
 
-      {images.length === 0 ? (
-        <p className="text-[13px] text-secondary-foreground">{t('products.images.none')}</p>
-      ) : (
-        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Design canvas: the main photo is a big tile, the others follow; Add is the last tile. */}
+      {(images.length > 0 || (manage && free > 0)) && (
+        <ol className="grid grid-cols-3 gap-2.5 sm:grid-cols-5">
           {images.map((image, index) => {
             const label = t('products.images.photoNumber', { number: index + 1 });
             return (
@@ -160,9 +149,13 @@ export function ProductImages({
                 onDragEnd={() => setDragged(null)}
                 onDragOver={(event) => manage && dragged && event.preventDefault()}
                 onDrop={(event) => drop(event, index)}
-                className={`flex flex-col gap-2 rounded-lg border p-2 ${dragged === image.id ? 'opacity-50' : ''}`}
+                className={cn(
+                  'flex min-w-0 flex-col gap-1.5',
+                  index === 0 && 'col-span-2 row-span-2',
+                  dragged === image.id && 'opacity-50',
+                )}
               >
-                <div className="relative aspect-square overflow-hidden rounded-md bg-subtle">
+                <div className="relative aspect-square overflow-hidden rounded-lg border bg-subtle">
                   {image.thumbnailUrl ? (
                     <img
                       src={imageSrc(image.thumbnailUrl)}
@@ -171,22 +164,23 @@ export function ProductImages({
                       className="size-full object-cover"
                     />
                   ) : (
-                    <span className="flex size-full items-center justify-center p-2 text-center text-[12px] text-secondary-foreground">
+                    <span className="flex size-full items-center justify-center p-2 text-center text-xs text-secondary-foreground">
                       {t(`products.images.status.${image.status}`)}
                     </span>
                   )}
                   {index === 0 && (
-                    <Badge tone="success" className="absolute top-1 left-1">
+                    <Badge className="absolute bottom-2 left-2 rounded-full bg-surface/90 font-semibold text-foreground">
                       {t('products.images.main')}
                     </Badge>
                   )}
                 </div>
                 {manage && (
-                  <div className="flex flex-wrap items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-0.5">
                     <Button
                       type="button"
                       size="icon"
                       variant="ghost"
+                      className="size-7"
                       disabled={busy || index === 0}
                       aria-label={t('products.images.moveLeft', { number: index + 1 })}
                       onClick={() => move(index, index - 1)}
@@ -197,6 +191,7 @@ export function ProductImages({
                       type="button"
                       size="icon"
                       variant="ghost"
+                      className="size-7"
                       disabled={busy || index === images.length - 1}
                       aria-label={t('products.images.moveRight', { number: index + 1 })}
                       onClick={() => move(index, index + 1)}
@@ -234,6 +229,7 @@ export function ProductImages({
                         type="button"
                         size="icon"
                         variant="ghost"
+                        className="size-7"
                         disabled={busy}
                         aria-label={t('products.images.delete', { number: index + 1 })}
                         onClick={() => setConfirmDelete(image.id)}
@@ -246,9 +242,22 @@ export function ProductImages({
               </li>
             );
           })}
+          {manage && free > 0 && (
+            <li>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => input.current?.click()}
+                className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-xs font-semibold text-secondary-foreground hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              >
+                <ImagePlus className="size-5" aria-hidden="true" />
+                {t('products.images.add')}
+              </button>
+            </li>
+          )}
         </ol>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -259,12 +268,12 @@ export function ProductThumb({ url, className = 'size-10' }: { url: string | nul
       src={imageSrc(url)}
       alt=""
       loading="lazy"
-      className={`${className} shrink-0 rounded-md border object-cover`}
+      className={cn('shrink-0 rounded-md border object-cover', className)}
     />
   ) : (
     <span
       aria-hidden="true"
-      className={`${className} flex shrink-0 items-center justify-center rounded-md border bg-subtle`}
+      className={cn('flex shrink-0 items-center justify-center rounded-md border bg-subtle', className)}
     >
       <Package className="size-4 text-muted-foreground" strokeWidth={1.5} />
     </span>
