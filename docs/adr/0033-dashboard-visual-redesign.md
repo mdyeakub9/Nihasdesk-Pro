@@ -66,6 +66,11 @@ The old look used a lime primary from the first Figma "ND" variables, 14px body 
 
      Data the canvas shows but the API does not have yet goes to separate backend Issues.
 
+   - **Inbox (PR C):**
+     - The open conversation is one panel: the header across the top, then the chat and its details.
+     - From 1536px wide the details are always shown. Narrower, a Details button in the header opens them over the chat. This fixes the squeezed chat at 1280px. The choice is kept for the session only, like the sidebar's.
+     - Customers get illustrated avatars (`ContactAvatar`), picked from the name.
+
 ## Consequences
 
 - Because every component already reads tokens, the colour and density change reaches all screens in the first PR. Pages that still use arbitrary sizes or wide paddings look slightly mixed until their own PR lands.

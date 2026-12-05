@@ -1,8 +1,8 @@
-import { Avatar, Badge, cn, Input, NativeSelect } from '@nihasdesk/ui';
+import { cn, Input, NativeSelect } from '@nihasdesk/ui';
 import { Search, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { ChannelIcon } from '../../components/ChannelIcon';
+import { ContactAvatar } from '../../components/ContactAvatar';
 import { formatAge } from '../../lib/format';
 import { useConversations } from './api';
 import { mediaPreviewKey } from './media';
@@ -32,38 +32,52 @@ function ConversationRow({
         to={`/inbox/${conversation.id}`}
         aria-current={selected ? 'page' : undefined}
         className={cn(
-          'flex gap-2.5 border-b px-3 py-2.5 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+          'flex gap-3 rounded-lg p-2.5 hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           selected && 'bg-selected hover:bg-selected',
         )}
       >
-        <Avatar
+        <ContactAvatar
           name={conversation.contactName}
+          channel={conversation.channel}
+          ring={conversation.unread}
           className="mt-0.5"
-          badge={<ChannelIcon channel={conversation.channel} variant="badge" />}
         />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex items-baseline gap-2">
             <span
-              className={cn('flex-1 truncate text-sm', conversation.unread ? 'font-semibold' : 'font-medium')}
+              className={cn('flex-1 truncate text-sm', conversation.unread ? 'font-bold' : 'font-semibold')}
             >
               {conversation.contactName}
             </span>
-            <time dateTime={conversation.lastMessageAt} className="text-xs text-muted-foreground">
+            <time
+              dateTime={conversation.lastMessageAt}
+              className="shrink-0 text-2xs text-muted-foreground tabular-nums"
+            >
               {formatAge(conversation.lastMessageAt, language)}
             </time>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="flex-1 truncate text-sm text-secondary-foreground">
+          <div className="flex items-center gap-1.5">
+            <span
+              className={cn(
+                'flex-1 truncate text-sm',
+                conversation.unread ? 'text-foreground' : 'text-secondary-foreground',
+              )}
+            >
               {previewKey ? t(previewKey) : conversation.preview}
             </span>
             {conversation.responder === 'ai' && conversation.status !== 'done' && (
-              <Badge tone="info">
-                <Sparkles aria-hidden="true" />
+              <span
+                className={cn(
+                  'inline-flex h-4.5 shrink-0 items-center gap-1 rounded-full px-1.5 text-2xs font-semibold text-selected-foreground',
+                  selected ? 'bg-surface' : 'bg-selected',
+                )}
+              >
+                <Sparkles className="size-3" aria-hidden="true" />
                 {t('inbox.ai')}
-              </Badge>
+              </span>
             )}
             {conversation.unread && (
-              <span className="size-2 rounded-full bg-info-foreground">
+              <span className="size-2 shrink-0 rounded-full bg-primary">
                 <span className="sr-only">{t('inbox.unread')}</span>
               </span>
             )}
@@ -92,14 +106,19 @@ export function ConversationList({
 
   return (
     <section aria-labelledby="conversations-heading" className="flex h-full flex-col bg-surface">
-      <div className="flex flex-col gap-2 border-b px-3 py-3">
+      <div className="flex flex-col gap-2.5 px-3.5 pt-3.5 pb-2.5">
+        {/* The visible title is the chosen view; the section keeps its "Conversations" heading. */}
+        <h2 id="conversations-heading" className="sr-only">
+          {t('inbox.title')}
+        </h2>
         <div className="flex items-baseline gap-2">
-          <h2 id="conversations-heading" className="text-base font-semibold">
-            {t('inbox.title')}
-          </h2>
-          <span className="truncate text-xs text-muted-foreground">
-            {t(`inbox.views.${filters.view}`)} · {inView.length}
-          </span>
+          <p className="min-w-0 flex-1 truncate text-base font-bold tracking-tight">
+            {t(`inbox.views.${filters.view}`)}
+            <span className="ml-1.5 text-xs font-medium text-muted-foreground tabular-nums">
+              {inView.length}
+            </span>
+          </p>
+          <span className="shrink-0 text-xs text-muted-foreground">{t('inbox.newestFirst')}</span>
         </div>
         {/* The menu column is hidden on small screens; the same choices as selects. */}
         <div className="flex gap-2 lg:hidden">
@@ -136,7 +155,7 @@ export function ConversationList({
             type="search"
             aria-label={t('inbox.search')}
             placeholder={t('inbox.search')}
-            className="bg-background pl-8"
+            className="h-8.5 rounded-lg bg-background pl-8"
             value={filters.query}
             onChange={(event) => onChange({ query: event.target.value })}
           />
@@ -147,7 +166,7 @@ export function ConversationList({
         {!isPending && visible.length === 0 ? (
           <p className="p-6 text-center text-sm text-secondary-foreground">{t('inbox.noMatches')}</p>
         ) : (
-          <ul aria-label={t('inbox.title')}>
+          <ul aria-label={t('inbox.title')} className="flex flex-col gap-0.5 px-2 pb-2">
             {visible.map((conversation) => (
               <ConversationRow
                 key={conversation.id}
@@ -158,7 +177,7 @@ export function ConversationList({
           </ul>
         )}
       </div>
-      <p className="border-t px-3 py-2 text-2xs text-muted-foreground">
+      <p className="border-t px-3.5 py-2 text-2xs text-muted-foreground">
         {t('inbox.showing', { shown: visible.length, total: inView.length })}
       </p>
     </section>

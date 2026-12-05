@@ -8,7 +8,7 @@ import { ConversationView } from './ConversationView';
 import { defaultFilters, type InboxFilters } from './filters';
 import { InboxMenu } from './InboxMenu';
 
-/** Inbox menu → conversation list → open conversation (ADR 0033); the menu shows from laptop width. */
+/** Inbox menu → conversation list → open conversation (ADR 0033, design canvas "Inbox"); the menu shows from laptop width. */
 export function InboxPage() {
   const { t } = useTranslation();
   const { conversationId } = useParams();
@@ -18,7 +18,7 @@ export function InboxPage() {
   return (
     // Panels on the canvas (ADR 0033): the menu sits on the canvas, list and conversation are cards.
     <div className="flex min-h-0 flex-1 gap-2">
-      <nav aria-label={t('inbox.menu')} className="hidden w-52 shrink-0 lg:block">
+      <nav aria-label={t('inbox.menu')} className="hidden w-49 shrink-0 lg:block">
         <InboxMenu filters={filters} onChange={change} />
       </nav>
       {/* On narrow screens the list and the open conversation take turns. */}

@@ -10,6 +10,7 @@ import {
 } from '../../test/inbox-api';
 import { renderApp } from '../../test/render-app';
 import { hub } from '../../test/signalr-mock';
+import { useUiStore } from '../../stores/ui-store';
 
 const conversationList = () => screen.findByRole('list', { name: 'Conversations' });
 const names = (list: HTMLElement) =>
@@ -188,6 +189,60 @@ describe('Inbox', () => {
         .map((c) => c.body)
         .filter(Boolean),
     ).toEqual([{ aiEnabled: false, responder: 'human' }]);
+  });
+
+  it('copies a link to the conversation from the ··· menu', async () => {
+    // setup() gives the page a clipboard to write to.
+    const user = userEvent.setup();
+    fakeInboxApi();
+    await renderApp('/inbox/c-giulia');
+
+    await user.click(await screen.findByRole('button', { name: 'Conversation actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Copy link' }));
+
+    expect(await screen.findByText('Link copied')).toHaveAttribute('role', 'status');
+    expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/inbox/c-giulia`);
+  });
+
+  it('turns the AI off for one chat from the ··· menu, which hands it to the team; Assign to… waits', async () => {
+    const { fetchMock } = fakeInboxApi();
+    await renderApp('/inbox/c-giulia');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Conversation actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Turn AI off for this chat' }));
+
+    expect(await screen.findByText(/Team answering/)).toBeInTheDocument();
+    expect(
+      callsTo(fetchMock, '/api/v1/conversations/c-giulia')
+        .map((c) => c.body)
+        .filter(Boolean),
+    ).toEqual([{ aiEnabled: false, responder: 'human' }]);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Conversation actions' }));
+    const menu = screen.getByRole('menu', { name: 'Conversation actions' });
+    expect(within(menu).getByRole('menuitem', { name: 'Turn AI on for this chat' })).toBeInTheDocument();
+    const assign = within(menu).getByRole('menuitem', { name: 'Assign to…' });
+    expect(assign).toHaveAttribute('aria-disabled', 'true');
+    expect(assign).toHaveAccessibleDescription('Coming soon');
+  });
+
+  it('opens the details over the chat on narrower screens with the Details button', async () => {
+    useUiStore.setState({ detailsOpen: false });
+    fakeInboxApi();
+    await renderApp('/inbox/c-giulia');
+
+    const toggle = await screen.findByRole('button', { name: 'Details' });
+    const details = screen.getByRole('complementary', { name: 'Customer details' });
+    expect(toggle).toHaveAttribute('aria-controls', details.id);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(details).toHaveClass('hidden');
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(details).not.toHaveClass('hidden');
+
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('sends a reply to the channel from a composer without a note mode', async () => {

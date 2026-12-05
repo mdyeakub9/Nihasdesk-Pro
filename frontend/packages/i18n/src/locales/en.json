@@ -89,8 +89,10 @@
     "viewsHeading": "Views",
     "channelFilter": "Channel",
     "allChannels": "All channels",
+    "channelsHeading": "Channels",
     "noMatches": "No conversations match these filters.",
     "showing": "Showing {{shown}} of {{total}} conversations",
+    "newestFirst": "Newest first",
     "views": {
       "mine": "Assigned to me",
       "open": "All open",
@@ -115,12 +117,18 @@
     "done": "Done",
     "reopen": "Reopen",
     "aiOffHint": "AI assistance is turned off for this conversation.",
-    "assign": "Assign",
-    "close": "Close conversation",
     "aiAnswering": "AI answering",
     "teamAnswering": "Team answering",
     "takeOver": "Take over",
-    "returnToAi": "Return to AI"
+    "returnToAi": "Return to AI",
+    "details": "Details",
+    "more": "Conversation actions",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "linkCopyFailed": "Couldn't copy the link",
+    "aiOff": "Turn AI off for this chat",
+    "aiOn": "Turn AI on for this chat",
+    "assignTo": "Assign to…"
   },
   "message": {
     "history": "Messages",

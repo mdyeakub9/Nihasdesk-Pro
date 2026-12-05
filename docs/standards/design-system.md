@@ -40,3 +40,10 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - Sizes: `sm` (400px) for confirmations, `md` (520px) for short forms, `lg` (640px) for orders.
   - A form wraps body and footer with `className="contents"`.
   - `bare` drops the card for content with its own frame (the photo viewer, `bg-overlay-strong`).
+- **Tabs:** `TabsTrigger` has two looks. `pill` (default) is a brand-tint pill for switches inside content, like Reply / Note. `underline` is for tabs on a panel's edge, like Customer / AI assistant: 44px high, with a brand line under the chosen tab.
+- **Customer avatars** (`ContactAvatar`): an illustrated face on a soft colour (`avatar-1` … `avatar-5` tokens), picked from the name, so the same customer always looks the same. It is decorative, so the name is always written next to it. `channel` adds the channel badge, and `ring` marks an unread conversation. Team members keep `Avatar` with initials.
+- **Inbox** (design canvas "Inbox"):
+  - The menu sits on the canvas: views, then Channels.
+  - The list is a 320px panel. Its title is the chosen view, with "Newest first".
+  - The open conversation is **one panel**: the header across the top (Take over / Return to AI, Done, ··· menu), then the chat and its details.
+  - From 1536px wide, the details are always beside the chat. Narrower, the header's Details button opens them over the chat, so the chat keeps its width.

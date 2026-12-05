@@ -11,12 +11,24 @@ export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrim
   );
 }
 
-/** Figma Tab: selected tab gets the indigo "selected" surface. */
-export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
+const variants = {
+  /** Figma Tab: the selected tab gets the indigo "selected" surface. */
+  pill: 'h-8 rounded-md px-3 hover:bg-subtle data-[state=active]:bg-selected data-[state=active]:text-selected-foreground',
+  /** Design canvas: tabs on a panel's edge; the selected one is underlined in the brand colour. */
+  underline:
+    '-mb-px h-11 border-b-2 border-transparent px-0.5 hover:text-foreground data-[state=active]:border-primary data-[state=active]:font-semibold data-[state=active]:text-foreground',
+} as const;
+
+export function TabsTrigger({
+  className,
+  variant = 'pill',
+  ...props
+}: ComponentProps<typeof TabsPrimitive.Trigger> & { variant?: keyof typeof variants }) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        'inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium text-secondary-foreground hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-selected data-[state=active]:text-selected-foreground',
+        'inline-flex items-center gap-2 text-sm font-medium text-secondary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        variants[variant],
         className,
       )}
       {...props}

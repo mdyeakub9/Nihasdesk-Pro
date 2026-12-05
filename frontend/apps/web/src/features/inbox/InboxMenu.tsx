@@ -1,5 +1,14 @@
 import { cn } from '@nihasdesk/ui';
-import { CheckCheck, Hourglass, Inbox, Mail, Sparkles, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  CheckCheck,
+  Hourglass,
+  Inbox,
+  Layers,
+  Mail,
+  Sparkles,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChannelIcon } from '../../components/ChannelIcon';
@@ -16,18 +25,21 @@ const viewIcons: Record<InboxView, LucideIcon> = {
   done: CheckCheck,
 };
 
+/** One row; the chosen one is a white card on the canvas, like the current page in the sidebar. */
 function MenuItem({
   pressed,
   onClick,
   icon,
   label,
   count,
+  compact = false,
 }: {
   pressed: boolean;
   onClick: () => void;
   icon: ReactNode;
   label: string;
   count: number;
+  compact?: boolean;
 }) {
   return (
     <button
@@ -35,27 +47,25 @@ function MenuItem({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-secondary-foreground hover:bg-surface/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'flex w-full shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-left text-sm font-medium text-secondary-foreground hover:bg-surface/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        compact ? 'h-7.5' : 'h-8',
         pressed &&
-          'bg-surface font-medium text-selected-foreground shadow-sm hover:bg-surface hover:text-selected-foreground',
+          'bg-surface font-semibold text-foreground shadow-sm ring-1 ring-foreground/5 hover:bg-surface hover:text-foreground',
       )}
     >
       {icon}
       <span className="flex-1 truncate">{label}</span>
-      <span className="text-xs tabular-nums">{count}</span>
+      <span className={cn('text-xs tabular-nums', pressed ? 'text-foreground' : 'text-muted-foreground')}>
+        {count}
+      </span>
     </button>
   );
 }
 
-function SectionHeading({ id, children }: { id: string; children: string }) {
-  return (
-    <h3 id={id} className="px-2 pt-3 pb-1 text-2xs font-semibold text-secondary-foreground uppercase">
-      {children}
-    </h3>
-  );
-}
-
-/** The inbox's own menu next to the rail (Intercom pattern): views with counts, then channels. */
+/**
+ * The inbox's own menu on the canvas (design canvas "Inbox"): views with counts, then channels. The
+ * views need no visible heading; screen readers still get one as the group's name.
+ */
 export function InboxMenu({
   filters,
   onChange,
@@ -70,8 +80,10 @@ export function InboxMenu({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto px-1 py-1">
-      <h2 className="px-2 text-base font-semibold">{t('nav.inbox')}</h2>
-      <SectionHeading id="inbox-views-heading">{t('inbox.viewsHeading')}</SectionHeading>
+      <h2 className="px-2.5 pt-1 pb-2.5 text-lg font-bold tracking-tight">{t('nav.inbox')}</h2>
+      <h3 id="inbox-views-heading" className="sr-only">
+        {t('inbox.viewsHeading')}
+      </h3>
       <div role="group" aria-labelledby="inbox-views-heading" className="flex flex-col gap-0.5">
         {inboxViews.map((view) => {
           const Icon = viewIcons[view];
@@ -87,18 +99,25 @@ export function InboxMenu({
           );
         })}
       </div>
-      <SectionHeading id="inbox-channels-heading">{t('inbox.channelFilter')}</SectionHeading>
+      <h3
+        id="inbox-channels-heading"
+        className="px-2.5 pt-5 pb-1.5 text-2xs font-semibold tracking-wide text-muted-foreground uppercase"
+      >
+        {t('inbox.channelsHeading')}
+      </h3>
       <div role="group" aria-labelledby="inbox-channels-heading" className="flex flex-col gap-0.5">
         <MenuItem
+          compact
           pressed={filters.channel === 'all'}
           onClick={() => onChange({ channel: 'all' })}
-          icon={<span className="size-4 shrink-0" aria-hidden="true" />}
+          icon={<Layers className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
           label={t('inbox.allChannels')}
           count={views[filters.view]}
         />
         {channels.map((channel) => (
           <MenuItem
             key={channel}
+            compact
             pressed={filters.channel === channel}
             onClick={() => onChange({ channel })}
             icon={<ChannelIcon channel={channel} />}
