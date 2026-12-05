@@ -68,3 +68,10 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The detail page has a header bar: back, "Order #N", the pills and the created time. A pending request has Reject (outline, red text), Edit (outline) and Approve (solid) on the right. Reject asks for the reason in a small dialog.
   - Under it: the AI hint (brand-tinted box) for a pending AI request, then the order lines with their totals on the left. On the right are cards for Customer (Open chat), Delivery address, Notes and History. The cards stack below 1280px.
   - Order lines have a neutral tile where the product photo will go once lines carry one.
+- **Products** (design canvas "Products", "Product editor"):
+  - The list works like Orders: the title with its line ("The AI answers prices and stock only from here."), Import CSV and Add product, underline tabs All · Active · Draft · Archived, and the search.
+  - The table has Product (photo, name, brand · category), Status, Stock (red at 0), Variants and Price. Only Active is coloured; Draft and Archived are grey pills told apart by their word.
+  - The editor has a header bar: "Products / name" breadcrumb, status, "Saved … ago", Discard (back to the saved product) and Save.
+  - The main column has Photos (the main photo is a big tile, Add is the last tile), Product, Options and Variants. The side column has Customer preview, Organize and Status, and stacks below 1280px.
+  - **Customer preview** follows the server's card (RichRenderer), not the mockup. It shows the main photo, the name, then the price of the variants on sale ("from …" when they differ) or "Sold out", and the three buttons. It names variants that are out of stock.
+  - Each part is a bordered section (`rounded-lg border p-4.5`) with a `text-sm font-bold` heading.

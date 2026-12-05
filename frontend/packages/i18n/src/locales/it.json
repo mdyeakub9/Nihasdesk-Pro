@@ -646,7 +646,8 @@
       "details": "Dettagli",
       "options": "Opzioni",
       "variants_one": "{{count}} variante",
-      "variants_other": "{{count}} varianti"
+      "variants_other": "{{count}} varianti",
+      "organize": "Organizzazione"
     },
     "noOptions": "Nessuna opzione: il prodotto è venduto in una sola versione. Aggiungi opzioni come Taglia o Colore per vendere varianti.",
     "addOption": "Aggiungi opzione",
@@ -725,7 +726,6 @@
       }
     },
     "images": {
-      "title": "Foto ({{count}} di {{max}})",
       "titleNew": "Foto",
       "saveFirst": "Salva prima il prodotto, poi aggiungi le foto.",
       "hint": "JPG, PNG o WebP, fino a 10 MB ciascuna. La prima foto è quella principale: compare nelle schede prodotto. Trascina per cambiare l'ordine.",
@@ -752,8 +752,29 @@
         "too_many_images": "Un prodotto ha al massimo 8 foto.",
         "image_not_found": "Questa foto non esiste più. Ricarica la pagina.",
         "failed": "Non è stato possibile salvare la foto. Riprova."
-      }
-    }
+      },
+      "title_one": "Foto · {{count}} di {{max}}",
+      "title_other": "Foto · {{count}} di {{max}}"
+    },
+    "intro": "L’IA risponde su prezzi e disponibilità solo da qui.",
+    "variantCount_one": "{{count}} variante",
+    "variantCount_other": "{{count}} varianti",
+    "breadcrumb": "Percorso",
+    "discard": "Annulla modifiche",
+    "descriptionHint": "L’IA cita questo testo quando i clienti chiedono del prodotto.",
+    "statusHint": "Solo i prodotti attivi sono mostrati ai clienti e proposti dall’IA.",
+    "preview": {
+      "title": "Anteprima per il cliente",
+      "subtitle": "Come appare il prodotto quando l’IA lo invia in chat",
+      "from": "da {{price}}",
+      "soldOut": "Esaurito",
+      "wantIt": "🛒 Lo voglio",
+      "sizes": "📏 Taglie e colori",
+      "similar": "🔍 Simili",
+      "soldOutVariants_one": "{{names}} è esaurita: l’IA propone solo le varianti disponibili.",
+      "soldOutVariants_other": "{{names}} sono esaurite: l’IA propone solo le varianti disponibili."
+    },
+    "savedWhen": "Salvato {{when}}"
   },
   "aiSettings": {
     "title": "Assistente IA",

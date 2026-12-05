@@ -14,7 +14,7 @@ function Counts({ report }: { report: ImportReport }) {
   const { t } = useTranslation();
   const c = report.counts;
   return (
-    <ul className="grid gap-2 text-[13px] md:grid-cols-4">
+    <ul className="grid gap-2 text-sm md:grid-cols-4">
       <li>{t('products.import.productsCreated', { count: c.productsCreated })}</li>
       <li>{t('products.import.productsUpdated', { count: c.productsUpdated })}</li>
       <li>{t('products.import.variantsCreated', { count: c.variantsCreated })}</li>
@@ -56,12 +56,12 @@ export function ImportPage() {
               <ArrowLeft aria-hidden="true" />
             </Link>
           </Button>
-          <h1 className="text-[28px] leading-9 font-semibold">{t('products.import.title')}</h1>
+          <h1 className="text-xl font-bold tracking-tight">{t('products.import.title')}</h1>
         </div>
 
         <Card className="flex flex-col gap-3">
           <h2 className="text-base font-semibold">{t('products.import.step1')}</h2>
-          <p className="text-[13px] text-secondary-foreground">{t('products.import.templateHint')}</p>
+          <p className="text-sm text-secondary-foreground">{t('products.import.templateHint')}</p>
           <div>
             <Button asChild variant="outline" size="sm">
               <a href={templateUrl} download>
@@ -74,14 +74,14 @@ export function ImportPage() {
 
         <Card className="flex flex-col gap-3">
           <h2 className="text-base font-semibold">{t('products.import.step2')}</h2>
-          <label htmlFor={fileId} className="text-[13px] font-medium">
+          <label htmlFor={fileId} className="text-sm font-medium">
             {t('products.import.file')}
           </label>
           <input
             id={fileId}
             type="file"
             accept=".csv,text/csv"
-            className="text-[13px]"
+            className="text-sm"
             onChange={(event) => choose(event.target.files?.[0])}
           />
           {tooLarge && <FieldError>{t('products.import.tooLarge')}</FieldError>}
@@ -106,11 +106,11 @@ export function ImportPage() {
             <Counts report={report} />
             {report.issues.length > 0 ? (
               <>
-                <p className="text-[13px] text-warning-foreground">
+                <p className="text-sm text-warning-foreground">
                   {t('products.import.issues', { count: report.issues.length })}
                 </p>
                 <div className="overflow-x-auto rounded-lg border">
-                  <table className="w-full text-left text-[13px]">
+                  <table className="w-full text-left text-sm">
                     <caption className="sr-only">{t('products.import.issuesTable')}</caption>
                     <thead className="border-b text-xs text-secondary-foreground">
                       <tr>
