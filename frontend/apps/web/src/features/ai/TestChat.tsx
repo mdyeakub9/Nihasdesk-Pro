@@ -1,6 +1,17 @@
-import { Button, Card, cn, FieldError, Textarea } from '@nihasdesk/ui';
-import { RotateCcw, Send } from 'lucide-react';
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  Button,
+  cn,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  FieldError,
+  Textarea,
+} from '@nihasdesk/ui';
+import { RotateCcw, Send, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage } from '../auth/errors';
 import { useTestChat, type TestMessage, type Trace } from './api';
@@ -15,12 +26,33 @@ type Line =
 /**
  * Try the AI before going live (PRD 4.8): type as a customer, see what the AI would answer with
  * the saved settings, the catalog and taught answers. Nothing is stored or sent to anyone.
+ *
+ * Opens in a dialog from "Test the AI" (design canvas "Settings → AI agent"). The conversation lives
+ * here, outside the dialog's content, so closing and reopening the dialog keeps it until the page is
+ * left; "Start over" clears it.
  */
-export function TestChat({ providerConfigured }: { providerConfigured: boolean }) {
+export function TestChatDialog({
+  open,
+  onOpenChange,
+  providerConfigured,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  providerConfigured: boolean;
+}) {
   const { t } = useTranslation();
   const test = useTestChat();
   const [lines, setLines] = useState<Line[]>([]);
   const [text, setText] = useState('');
+  const input = useRef<HTMLTextAreaElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const turns = lines.length + (test.isPending ? 1 : 0);
+
+  // Keep the newest message in view, also when the dialog opens again.
+  useEffect(() => {
+    if (list.current) list.current.scrollTop = list.current.scrollHeight;
+  }, [turns, open]);
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -85,69 +117,96 @@ export function TestChat({ providerConfigured }: { providerConfigured: boolean }
   }
 
   return (
-    <Card className="flex h-fit flex-col gap-3 xl:sticky xl:top-0">
-      <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-base font-semibold">{t('aiTest.title')}</h2>
-        {lines.length > 0 && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              setLines([]);
-              test.reset();
-            }}
-          >
-            <RotateCcw aria-hidden="true" />
-            {t('aiTest.reset')}
-          </Button>
-        )}
-      </div>
-      <p className="text-[13px] text-secondary-foreground">{t('aiTest.intro')}</p>
-      <ol
-        aria-label={t('aiTest.messages')}
-        aria-live="polite"
-        className="flex max-h-120 min-h-40 flex-col gap-2 overflow-y-auto rounded-md bg-subtle p-3"
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        size="lg"
+        onOpenAutoFocus={(event) => {
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          // Straight to the message box; without the AI it is off, so Radix picks the first button.
+          if (!input.current || input.current.disabled) return;
+          event.preventDefault();
+          input.current.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          // Radix only returns focus to a DialogTrigger; "Test the AI" is a plain button in the form.
+          event.preventDefault();
+          opener.current?.focus();
+        }}
       >
-        {lines.map((line, index) => (
-          <li
-            key={index}
-            className={cn(
-              'max-w-[85%] rounded-lg px-3 py-2 text-[13px]',
-              line.kind === 'customer' && 'self-end bg-selected text-selected-foreground',
-              line.kind === 'ai' && 'self-start bg-surface',
-              line.kind === 'notice' && 'self-center bg-transparent text-xs text-muted-foreground',
-            )}
+        <DialogHeader icon={<Sparkles />} closeLabel={t('actions.close')}>
+          <DialogTitle>{t('aiTest.title')}</DialogTitle>
+          <DialogDescription>{t('aiTest.intro')}</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <ol
+            ref={list}
+            aria-label={t('aiTest.messages')}
+            aria-live="polite"
+            className="flex h-90 flex-col gap-2 overflow-y-auto rounded-lg bg-subtle p-3"
           >
-            {line.text}
-            {line.kind !== 'customer' && line.trace && <WhyThisTestAnswer trace={line.trace} />}
-          </li>
-        ))}
-        {test.isPending && (
-          <li className="self-start text-xs text-muted-foreground">{t('aiTest.thinking')}</li>
-        )}
-      </ol>
-      <form onSubmit={submit} className="flex flex-col gap-2">
-        <Textarea
-          aria-label={t('aiTest.input')}
-          placeholder={t('aiTest.placeholder')}
-          rows={2}
-          maxLength={1000}
-          disabled={!providerConfigured}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={onKeyDown}
-        />
-        <div className="flex justify-end">
-          <Button type="submit" size="sm" disabled={!providerConfigured || !text.trim() || test.isPending}>
-            <Send aria-hidden="true" />
-            {t('aiTest.send')}
-          </Button>
-        </div>
-      </form>
-      {!providerConfigured && (
-        <p className="text-xs text-muted-foreground">{t('aiSettings.notConfigured')}</p>
-      )}
-      {test.error && <FieldError>{authErrorMessage(test.error, t)}</FieldError>}
-    </Card>
+            {lines.map((line, index) => (
+              <li
+                key={index}
+                className={cn(
+                  'max-w-4/5 rounded-lg px-3 py-2 text-sm',
+                  line.kind === 'customer' && 'self-end bg-selected text-selected-foreground',
+                  line.kind === 'ai' && 'self-start border bg-surface',
+                  line.kind === 'notice' &&
+                    'self-center bg-transparent text-center text-xs text-muted-foreground',
+                )}
+              >
+                {line.text}
+                {line.kind !== 'customer' && line.trace && <WhyThisTestAnswer trace={line.trace} />}
+              </li>
+            ))}
+            {test.isPending && (
+              <li className="self-start text-xs text-muted-foreground">{t('aiTest.thinking')}</li>
+            )}
+          </ol>
+          <form onSubmit={submit} className="flex flex-col gap-2">
+            <Textarea
+              ref={input}
+              aria-label={t('aiTest.input')}
+              placeholder={t('aiTest.placeholder')}
+              rows={2}
+              maxLength={1000}
+              disabled={!providerConfigured}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={onKeyDown}
+            />
+            <div className="flex items-center gap-2">
+              {lines.length > 0 && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setLines([]);
+                    test.reset();
+                  }}
+                >
+                  <RotateCcw aria-hidden="true" />
+                  {t('aiTest.reset')}
+                </Button>
+              )}
+              <Button
+                type="submit"
+                size="sm"
+                className="ml-auto"
+                disabled={!providerConfigured || !text.trim() || test.isPending}
+              >
+                <Send aria-hidden="true" />
+                {t('aiTest.send')}
+              </Button>
+            </div>
+          </form>
+          {!providerConfigured && (
+            <p className="text-xs text-muted-foreground">{t('aiSettings.notConfigured')}</p>
+          )}
+          {test.error && <FieldError>{authErrorMessage(test.error, t)}</FieldError>}
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -855,6 +855,7 @@
   "aiSettings": {
     "notConfigured": "The AI isn’t connected on this server yet (no OpenAI key). Until then your team answers everything.",
     "enabled": "AI answers customers",
+    "enabledHint": "When it doesn’t know, it hands the conversation to your team.",
     "tone": "Tone",
     "tones": {
       "friendly": "Friendly and casual",
@@ -908,8 +909,9 @@
     }
   },
   "aiTest": {
-    "title": "Test chat",
-    "intro": "Write like a customer. Nothing is saved or sent to anyone.",
+    "open": "Test the AI",
+    "title": "Test the AI",
+    "intro": "Write like a customer. The AI answers with your saved settings. Nothing is saved or sent to anyone.",
     "messages": "Test conversation",
     "input": "Test message",
     "placeholder": "e.g. Do you have the black bag in stock?",

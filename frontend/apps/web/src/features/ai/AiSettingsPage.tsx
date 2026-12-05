@@ -1,6 +1,6 @@
-import { Badge, Button, Card, FieldError, Label, NativeSelect, Switch, Textarea } from '@nihasdesk/ui';
-import { Download, MessageCircleQuestion } from 'lucide-react';
-import { useId, useState } from 'react';
+import { Badge, Button, FieldError, Input, Label, NativeSelect, Switch, Textarea } from '@nihasdesk/ui';
+import { Download, MessageCircleQuestion, Sparkles, ThumbsDown } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { authErrorMessage } from '../auth/errors';
@@ -16,49 +16,74 @@ import {
   type AiTone,
   type UnansweredQuestion,
 } from './api';
-import { TestChat } from './TestChat';
+import { TestChatDialog } from './TestChat';
 
 const canManage = (role: string | undefined) => role === 'owner' || role === 'admin';
+const linkClass = 'font-semibold text-primary hover:underline';
 
-function SettingsForm({ settings }: { settings: AiSettings }) {
+/**
+ * How the AI works (design canvas "Settings → AI agent"): one card, the on/off switch as its first
+ * row, then tone, guidance and the first message, with Save and "Test the AI".
+ */
+function SettingsForm({ settings, onTest }: { settings: AiSettings; onTest: () => void }) {
   const { t } = useTranslation();
   const save = useSaveAiSettings();
-  const ids = { enabled: useId(), tone: useId(), instructions: useId(), disclosure: useId() };
+  const id = useId();
+  const ids = {
+    enabled: `${id}-enabled`,
+    enabledHint: `${id}-enabled-hint`,
+    tone: `${id}-tone`,
+    instructions: `${id}-instructions`,
+    instructionsHint: `${id}-instructions-hint`,
+    disclosure: `${id}-disclosure`,
+    disclosureHint: `${id}-disclosure-hint`,
+  };
   const [enabled, setEnabled] = useState(settings.enabled);
   const [tone, setTone] = useState<AiTone>(settings.tone);
   const [instructions, setInstructions] = useState(settings.instructions ?? '');
   const [disclosure, setDisclosure] = useState(settings.disclosure ?? '');
 
   return (
-    <Card className="flex flex-col gap-4">
-      {/* The page's title and intro are in the settings header. */}
+    <form
+      noValidate
+      className="flex flex-col rounded-lg border bg-surface"
+      onSubmit={(event) => {
+        event.preventDefault();
+        save.mutate({
+          enabled,
+          tone,
+          instructions: instructions.trim() || null,
+          disclosure: disclosure.trim() || null,
+        });
+      }}
+    >
       {!settings.providerConfigured && (
-        <p role="note" className="rounded-md bg-warning px-3 py-2 text-sm text-warning-foreground">
+        <p role="note" className="m-4 mb-0 rounded-md bg-warning px-3 py-2 text-sm text-warning-foreground">
           {t('aiSettings.notConfigured')}
         </p>
       )}
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          save.mutate({
-            enabled,
-            tone,
-            instructions: instructions.trim() || null,
-            disclosure: disclosure.trim() || null,
-          });
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <Switch id={ids.enabled} checked={enabled} onCheckedChange={setEnabled} />
-          <Label htmlFor={ids.enabled}>{t('aiSettings.enabled')}</Label>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b p-4">
+        <div className="flex min-w-60 flex-1 flex-col gap-0.5">
+          <Label htmlFor={ids.enabled} className="font-semibold">
+            {t('aiSettings.enabled')}
+          </Label>
+          <span id={ids.enabledHint} className="text-xs text-secondary-foreground">
+            {t('aiSettings.enabledHint')}
+          </span>
         </div>
+        <Switch
+          id={ids.enabled}
+          aria-describedby={ids.enabledHint}
+          checked={enabled}
+          onCheckedChange={setEnabled}
+        />
+      </div>
+      <div className="flex flex-col gap-3.5 p-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={ids.tone}>{t('aiSettings.tone')}</Label>
           <NativeSelect
             id={ids.tone}
-            className="h-9 md:w-60"
+            className="md:w-80"
             value={tone}
             onChange={(e) => setTone(e.target.value as AiTone)}
           >
@@ -70,35 +95,84 @@ function SettingsForm({ settings }: { settings: AiSettings }) {
           <Label htmlFor={ids.instructions}>{t('aiSettings.instructions')}</Label>
           <Textarea
             id={ids.instructions}
-            rows={4}
+            aria-describedby={ids.instructionsHint}
+            rows={3}
             maxLength={2000}
             placeholder={t('aiSettings.instructionsPlaceholder')}
+            className="resize-y"
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">{t('aiSettings.instructionsHint')}</p>
+          <p id={ids.instructionsHint} className="text-xs text-secondary-foreground">
+            {t('aiSettings.instructionsHint')}
+          </p>
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={ids.disclosure}>{t('aiSettings.disclosure')}</Label>
-          <Textarea
+          <Input
             id={ids.disclosure}
-            rows={2}
+            aria-describedby={ids.disclosureHint}
             maxLength={300}
             placeholder={settings.defaultDisclosure}
             value={disclosure}
             onChange={(e) => setDisclosure(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">{t('aiSettings.disclosureHint')}</p>
+          <p id={ids.disclosureHint} className="text-xs text-secondary-foreground">
+            {t('aiSettings.disclosureHint')}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" disabled={save.isPending}>
             {t('aiSettings.save')}
           </Button>
-          {save.isSuccess && <span className="text-sm text-success-foreground">{t('aiSettings.saved')}</span>}
+          <Button type="button" variant="outline" onClick={onTest}>
+            <Sparkles aria-hidden="true" />
+            {t('aiTest.open')}
+          </Button>
+          {save.isSuccess && (
+            <span role="status" className="text-sm text-success-foreground">
+              {t('aiSettings.saved')}
+            </span>
+          )}
         </div>
         {save.error && <FieldError>{authErrorMessage(save.error, t)}</FieldError>}
-      </form>
-    </Card>
+      </div>
+    </form>
+  );
+}
+
+/** A bordered card with an icon, an h3 heading, an optional count and one line on what it is for. */
+function SectionCard({
+  id,
+  icon,
+  title,
+  count,
+  intro,
+  children,
+}: {
+  id: string;
+  icon: ReactNode;
+  title: string;
+  count?: number;
+  intro: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col rounded-lg border bg-surface">
+      <div className="flex flex-col gap-0.5 p-4">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="text-secondary-foreground [&_svg]:size-4">
+            {icon}
+          </span>
+          <h3 id={id} className="text-sm font-semibold">
+            {title}
+          </h3>
+          {count !== undefined && count > 0 && <Badge tone="warning">{count}</Badge>}
+        </div>
+        <p className="text-xs text-secondary-foreground">{intro}</p>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -110,18 +184,21 @@ function QuestionItem({ question }: { question: UnansweredQuestion }) {
   const [answer, setAnswer] = useState('');
 
   return (
-    <li className="flex flex-col gap-2 border-b px-4 py-3 last:border-b-0">
-      <p className="text-sm font-medium">“{question.question}”</p>
-      <Link to={`/inbox/${question.conversationId}`} className="text-xs text-info-foreground hover:underline">
-        {t('aiSettings.questions.open')}
-      </Link>
-      <label htmlFor={answerId} className="text-sm font-medium">
+    <li className="flex flex-col gap-2 border-t p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="text-sm font-semibold">“{question.question}”</p>
+        <Link to={`/inbox/${question.conversationId}`} className={`text-xs ${linkClass}`}>
+          {t('aiSettings.questions.open')}
+        </Link>
+      </div>
+      <Label htmlFor={answerId} className="sr-only">
         {t('aiSettings.questions.answerLabel')}
-      </label>
+      </Label>
       <Textarea
         id={answerId}
         rows={2}
         maxLength={4000}
+        placeholder={t('aiSettings.questions.answerLabel')}
         value={answer}
         onChange={(e) => setAnswer(e.target.value)}
       />
@@ -154,31 +231,25 @@ function Questions() {
   const { data: questions = [], isPending } = useUnansweredQuestions();
 
   return (
-    <section aria-labelledby="questions-heading" className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <MessageCircleQuestion className="size-4 text-secondary-foreground" aria-hidden="true" />
-        <h2 id="questions-heading" className="text-sm font-semibold">
-          {t('aiSettings.questions.title')}
-        </h2>
-        {questions.length > 0 && <Badge tone="warning">{questions.length}</Badge>}
-      </div>
-      <p className="text-sm text-secondary-foreground">{t('aiSettings.questions.intro')}</p>
+    <SectionCard
+      id="questions-heading"
+      icon={<MessageCircleQuestion />}
+      title={t('aiSettings.questions.title')}
+      count={questions.length}
+      intro={t('aiSettings.questions.intro')}
+    >
       {!isPending && questions.length === 0 ? (
-        <p className="rounded-lg border bg-surface px-4 py-6 text-center text-sm text-secondary-foreground">
+        <p className="border-t px-4 py-6 text-center text-sm text-secondary-foreground">
           {t('aiSettings.questions.empty')}
         </p>
       ) : (
-        <ul
-          aria-busy={isPending}
-          aria-label={t('aiSettings.questions.title')}
-          className="rounded-lg border bg-surface"
-        >
+        <ul aria-busy={isPending} aria-label={t('aiSettings.questions.title')}>
           {questions.map((question) => (
             <QuestionItem key={question.id} question={question} />
           ))}
         </ul>
       )}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -198,12 +269,13 @@ function FeedbackExport() {
   const exporter = useFeedbackExport();
 
   return (
-    <section aria-labelledby="feedback-heading" className="flex flex-col gap-2">
-      <h2 id="feedback-heading" className="text-sm font-semibold">
-        {t('aiSettings.feedback.title')}
-      </h2>
-      <p className="text-sm text-secondary-foreground">{t('aiSettings.feedback.intro')}</p>
-      <div className="flex flex-wrap items-center gap-3">
+    <SectionCard
+      id="feedback-heading"
+      icon={<ThumbsDown />}
+      title={t('aiSettings.feedback.title')}
+      intro={t('aiSettings.feedback.intro')}
+    >
+      <div className="flex flex-wrap items-center gap-3 border-t p-4">
         <Button
           size="sm"
           variant="outline"
@@ -226,43 +298,53 @@ function FeedbackExport() {
               : t('aiSettings.feedback.none')}
           </p>
         )}
+        {exporter.error && <FieldError>{authErrorMessage(exporter.error, t)}</FieldError>}
       </div>
-      {exporter.error && <FieldError>{authErrorMessage(exporter.error, t)}</FieldError>}
-    </section>
+    </SectionCard>
   );
 }
 
 /**
- * Settings → AI (PRD 4.8, ADR 0019): how the AI works, what it couldn't answer, test chat. What it
- * knows (policies, shipping, FAQ) is under Settings → Shop knowledge (ADR 0020).
+ * Settings → AI agent (PRD 4.8, ADR 0019; design canvas "Settings → AI agent"): how the AI works,
+ * a test chat in a dialog, and what it couldn't answer. What it knows (policies, shipping, FAQ) is
+ * under Settings → Shop knowledge (ADR 0020). The page's title and intro are in the settings header.
  */
 export function AiSettingsPage() {
   const { t } = useTranslation();
   const { data: session } = useSession();
   const { data: settings } = useAiSettings();
+  const [testing, setTesting] = useState(false);
 
   if (!canManage(session?.role)) {
     return (
-      <p role="note" className="max-w-3xl text-sm text-secondary-foreground">
+      <p role="note" className="text-sm text-secondary-foreground">
         {t('aiSettings.ownersOnly')}
       </p>
     );
   }
 
   return (
-    <div className="grid max-w-6xl gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="flex min-w-0 flex-col gap-6">
-        {settings && <SettingsForm key={String(settings.enabled) + settings.tone} settings={settings} />}
-        <Questions />
-        <FeedbackExport />
-        <p className="rounded-lg border bg-surface px-4 py-3 text-sm text-secondary-foreground">
-          {t('aiSettings.knowledgeHint')}{' '}
-          <Link to="/settings/knowledge" className="font-medium text-info-foreground hover:underline">
-            {t('aiSettings.knowledgeLink')}
-          </Link>
-        </p>
-      </div>
-      <TestChat providerConfigured={settings?.providerConfigured ?? false} />
+    <div className="flex flex-col gap-4">
+      {settings && (
+        <SettingsForm
+          key={String(settings.enabled) + settings.tone}
+          settings={settings}
+          onTest={() => setTesting(true)}
+        />
+      )}
+      <TestChatDialog
+        open={testing}
+        onOpenChange={setTesting}
+        providerConfigured={settings?.providerConfigured ?? false}
+      />
+      <Questions />
+      <FeedbackExport />
+      <p className="text-sm text-secondary-foreground">
+        {t('aiSettings.knowledgeHint')}{' '}
+        <Link to="/settings/knowledge" className={linkClass}>
+          {t('aiSettings.knowledgeLink')}
+        </Link>
+      </p>
     </div>
   );
 }
