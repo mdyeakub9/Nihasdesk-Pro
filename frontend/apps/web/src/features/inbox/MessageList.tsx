@@ -1,7 +1,8 @@
-import { Avatar, Button, cn } from '@nihasdesk/ui';
-import { AlertCircle, CheckCheck, Clock, Lock, ShoppingBag, Sparkles } from 'lucide-react';
+import { Button, cn, initials } from '@nihasdesk/ui';
+import { AlertCircle, ArrowRightLeft, CheckCheck, Clock, Lock, ShoppingBag, Sparkles } from 'lucide-react';
 import { Fragment, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ContactAvatar } from '../../components/ContactAvatar';
 import { formatDay, formatPrice, formatTime, isSameDay } from '../../lib/format';
 import { useAiReplies, type RatedReply } from '../ai/api';
 import { AiReplyTools } from '../ai/TracePanel';
@@ -22,17 +23,46 @@ function ProductMessage({ product }: { product: ProductCard }) {
     <div
       role="group"
       aria-label={t('message.productCard', { name: product.name })}
-      className="flex w-full max-w-90 flex-col gap-1 rounded-lg border bg-surface p-3"
+      className="flex w-full max-w-90 flex-col gap-1 rounded-xl border bg-surface p-3"
     >
       <div className="flex items-center gap-2">
         <ShoppingBag className="size-4 text-secondary-foreground" aria-hidden="true" />
         <span className="flex-1 text-sm font-medium">{product.name}</span>
       </div>
-      <p className="text-[13px] text-secondary-foreground">{details.join(' · ')}</p>
+      <p className="text-sm text-secondary-foreground">{details.join(' · ')}</p>
     </div>
   );
 }
 
+/** Bubble corners point at the sender: a tighter corner on the avatar's side. */
+const bubble =
+  'whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm leading-relaxed text-foreground';
+
+function DeliveryStatus({ delivery }: { delivery: NonNullable<Message['delivery']> }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span aria-hidden="true">·</span>
+      <span className={cn(delivery === 'failed' && 'font-medium text-destructive')}>
+        {t(`message.delivery.${delivery}`)}
+      </span>
+      {delivery === 'failed' ? (
+        <AlertCircle className="size-3.5 text-destructive" aria-hidden="true" />
+      ) : delivery === 'pending' ? (
+        <Clock className="size-3.5" aria-hidden="true" />
+      ) : (
+        <CheckCheck className="size-3.5" aria-hidden="true" />
+      )}
+    </>
+  );
+}
+
+/**
+ * One message in one of three voices (design canvas "Inbox"), told apart by avatar, label, badge
+ * and bubble, never by colour alone: the customer on the left in grey; the AI agent on the right with
+ * a sparkle, an "AI agent" badge and a white bubble with a brand border; a team member on the right
+ * with initials, a "Team" badge and a brand-tinted bubble.
+ */
 function MessageItem({
   message,
   contactName,
@@ -47,17 +77,20 @@ function MessageItem({
 }) {
   const { t, i18n } = useTranslation();
   const time = formatTime(message.sentAt, i18n.resolvedLanguage ?? 'en');
-  const fromCustomer = message.author === 'customer';
 
-  if (fromCustomer) {
+  if (message.author === 'customer') {
     return (
-      <li className="flex items-start gap-3">
-        <Avatar name={contactName} />
-        <div className="flex max-w-100 flex-col gap-1 rounded-lg bg-subtle px-3 py-2">
-          {message.attachments && <MessageMedia attachments={message.attachments} />}
+      <li className="flex max-w-3/4 items-end gap-2 self-start">
+        <ContactAvatar name={contactName} size="xs" />
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          {message.attachments && (
+            <div className="rounded-2xl rounded-bl-sm bg-subtle p-1.5">
+              <MessageMedia attachments={message.attachments} />
+            </div>
+          )}
           {/* A media-only message has no text (ADR 0031); old rows still read "[attachment]". */}
-          {message.text && <p className="text-sm">{message.text}</p>}
-          <time dateTime={message.sentAt} className="text-xs text-muted-foreground">
+          {message.text && <p className={cn(bubble, 'rounded-bl-sm bg-subtle')}>{message.text}</p>}
+          <time dateTime={message.sentAt} className="text-2xs text-muted-foreground">
             {time}
           </time>
         </div>
@@ -65,69 +98,87 @@ function MessageItem({
     );
   }
 
-  const sender = message.author === 'ai' ? t('message.aiName') : (message.authorName ?? t('message.team'));
+  const fromAi = message.author === 'ai';
+  const sender = fromAi ? t('message.aiName') : (message.authorName ?? t('message.team'));
 
   if (message.internal) {
-    // The AI's note to the team (e.g. why it handed over): team-only, never sent to the customer.
-    // Team notes are not shown here; they live in the side panel's Notes section (ADR 0021).
+    // The AI's note to the team (e.g. why it handed over), as an event line: team-only, never sent
+    // to the customer. Team notes are not shown here; they live in the details' Team notes (ADR 0021).
     return (
-      <li className="flex flex-col items-end gap-1">
+      <li className="flex justify-center py-1">
         <div
           role="note"
           aria-label={t('message.internalNote')}
-          className="max-w-125 rounded-lg border border-dashed bg-warning px-3 py-2"
+          className="flex max-w-125 flex-col items-center gap-0.5 rounded-xl border bg-surface px-3 py-1.5 text-center"
         >
-          <p className="flex items-center gap-1 text-xs font-medium text-warning-foreground">
-            <Lock className="size-3.5" aria-hidden="true" />
-            {t('message.teamOnly')}
+          <p className="flex items-start gap-1.5 text-xs whitespace-pre-wrap break-words text-secondary-foreground">
+            <ArrowRightLeft className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            <span>{message.text}</span>
           </p>
-          <p className="whitespace-pre-wrap break-words text-sm">{message.text}</p>
+          <p className="flex items-center gap-1 text-2xs text-muted-foreground">
+            <Lock className="size-3" aria-hidden="true" />
+            {t('message.teamOnly')} · {sender} · <time dateTime={message.sentAt}>{time}</time>
+          </p>
         </div>
-        <p className="flex items-center gap-1 text-xs text-muted-foreground">
-          {message.author === 'ai' && <Sparkles className="size-3.5" aria-hidden="true" />}
-          {sender} · <time dateTime={message.sentAt}>{time}</time>
-        </p>
       </li>
     );
   }
 
+  const tail = fromAi
+    ? 'rounded-br-sm border border-brand-soft-border bg-surface'
+    : 'rounded-br-sm bg-selected';
+
   return (
-    <li className="flex flex-col items-end gap-1">
-      {message.product && <ProductMessage product={message.product} />}
-      {/* A photo the team sent from the + menu (ADR 0031 §6). */}
-      {message.attachments && (
-        <div className="max-w-125 rounded-lg bg-selected p-2">
-          <MessageMedia attachments={message.attachments} />
-        </div>
+    <li className="flex max-w-3/4 flex-row-reverse items-end gap-2 self-end">
+      {fromAi ? (
+        <span
+          aria-hidden="true"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full border border-brand-soft-border bg-selected text-primary"
+        >
+          <Sparkles className="size-3.5" />
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-2xs font-bold text-background"
+        >
+          {initials(sender)}
+        </span>
       )}
-      {!message.product && message.text && (
-        <div className="max-w-125 rounded-lg bg-selected px-3 py-2">
-          <p className="text-sm">{message.text}</p>
-        </div>
-      )}
-      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        {message.author === 'ai' && <Sparkles className="size-3.5" aria-hidden="true" />}
-        {sender} · <time dateTime={message.sentAt}>{time}</time>
-        {message.delivery && (
-          <>
-            {' '}
-            ·{' '}
-            <span className={cn(message.delivery === 'failed' && 'font-medium text-destructive')}>
-              {t(`message.delivery.${message.delivery}`)}
-            </span>
-            {message.delivery === 'failed' ? (
-              <AlertCircle className="size-3.5 text-destructive" aria-hidden="true" />
-            ) : message.delivery === 'pending' ? (
-              <Clock className="size-3.5" aria-hidden="true" />
-            ) : (
-              <CheckCheck className="size-3.5" aria-hidden="true" />
+      <div className="flex min-w-0 flex-col items-end gap-1">
+        <p className="flex items-center gap-1.5 text-xs">
+          <span className="font-semibold">{sender}</span>
+          <span
+            className={cn(
+              'rounded-full px-1.5 text-2xs font-bold tracking-wide uppercase',
+              fromAi ? 'bg-selected text-selected-foreground' : 'bg-foreground text-background',
             )}
-          </>
+          >
+            {t(fromAi ? 'message.aiBadge' : 'message.teamBadge')}
+          </span>
+        </p>
+        {message.product && <ProductMessage product={message.product} />}
+        {/* A photo the team sent from the + menu (ADR 0031 §6). */}
+        {message.attachments && (
+          <div className={cn('rounded-2xl p-1.5', tail)}>
+            <MessageMedia attachments={message.attachments} />
+          </div>
         )}
-      </p>
-      {aiReply && (
-        <AiReplyTools conversationId={conversationId} messageId={message.id} rating={aiReply.rating} />
-      )}
+        {!message.product && message.text && <p className={cn(bubble, tail)}>{message.text}</p>}
+        <p className="flex flex-wrap items-center justify-end gap-1 text-2xs text-muted-foreground">
+          <time dateTime={message.sentAt}>{time}</time>
+          {fromAi && (
+            <>
+              <span aria-hidden="true">·</span>
+              {t('message.answeredAutomatically')}
+            </>
+          )}
+          {message.delivery && <DeliveryStatus delivery={message.delivery} />}
+        </p>
+        {aiReply && (
+          <AiReplyTools conversationId={conversationId} messageId={message.id} rating={aiReply.rating} />
+        )}
+      </div>
     </li>
   );
 }
@@ -150,7 +201,10 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
   }, [lastId]);
 
   return (
-    <ol aria-label={t('message.history')} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+    <ol
+      aria-label={t('message.history')}
+      className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-subtle/40 px-5 py-4.5"
+    >
       {conversation.olderCursor && (
         <li className="flex justify-center">
           <Button
@@ -169,7 +223,7 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
         return (
           <Fragment key={message.id}>
             {newDay && (
-              <li className="text-center text-xs text-muted-foreground">
+              <li className="my-1 self-center rounded-full bg-subtle px-2.5 py-0.5 text-2xs text-secondary-foreground">
                 {isSameDay(message.sentAt, today)
                   ? t('message.today', { date: formatDay(message.sentAt, language) })
                   : formatDay(message.sentAt, language)}

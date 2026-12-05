@@ -146,7 +146,10 @@
     },
     "loadOlder": "Load older messages",
     "teamOnly": "Only your team sees this",
-    "productCard": "Product: {{name}}"
+    "productCard": "Product: {{name}}",
+    "aiBadge": "AI agent",
+    "teamBadge": "Team",
+    "answeredAutomatically": "answered automatically"
   },
   "media": {
     "kind": {
@@ -208,10 +211,8 @@
   },
   "customer": {
     "title": "Customer details",
-    "seen": "First seen {{firstSeen}} ago · Active {{active}} ago",
     "labels": "Labels",
     "teamNote": "Team notes",
-    "lead": "Lead",
     "leadHint": "Classified by the AI; your team can change it.",
     "leadReason": {
       "tapped_buy": "Tapped “Lo voglio” on {{product}}, {{when}}"
@@ -229,7 +230,14 @@
     "personAnswering": "A team member is answering this customer.",
     "aiAssistance": "AI assistance",
     "handoffs_one": "Handed to a person {{count}} time",
-    "handoffs_other": "Handed to a person {{count}} times"
+    "handoffs_other": "Handed to a person {{count}} times",
+    "speaks": "Speaks {{language}}",
+    "noInterests": "No product taps yet.",
+    "phone": "Phone",
+    "email": "Email",
+    "firstSeen": "First seen",
+    "lastActive": "Last active",
+    "ago": "{{age}} ago"
   },
   "leadStatus": {
     "new": "New lead",
@@ -859,7 +867,7 @@
   },
   "sidePanel": {
     "tabs": "Side panel",
-    "customer": "Customer",
+    "details": "Details",
     "assistant": "AI assistant"
   },
   "assistant": {

@@ -106,6 +106,16 @@ describe('Inbox', () => {
     expect(callsTo(fetchMock, '/api/v1/conversations/c-giulia/read')).toHaveLength(0);
   });
 
+  it('shows who the customer is in Details: the language by name, the phone, and no product taps yet', async () => {
+    fakeInboxApi();
+    await renderApp('/inbox/c-giulia');
+
+    const details = await screen.findByRole('complementary', { name: 'Customer details' });
+    expect(within(details).getByText('Speaks Italian')).toBeInTheDocument();
+    expect(within(details).getByText('Phone').nextElementSibling).toHaveTextContent('+39 333 000 1111');
+    expect(within(details).getByText('No product taps yet.')).toBeInTheDocument();
+  });
+
   it('shows why the lead is hot and the products of interest', async () => {
     const conversations = seedConversations();
     giulia(conversations).lead = {
@@ -189,6 +199,56 @@ describe('Inbox', () => {
         .map((c) => c.body)
         .filter(Boolean),
     ).toEqual([{ aiEnabled: false, responder: 'human' }]);
+  });
+
+  it('tells customer, AI agent and team apart by label and badge; AI handoff notes are team-only event lines', async () => {
+    const conversations = seedConversations();
+    const base = customerMessage('Quanto costa la spedizione?', 1);
+    giulia(conversations).messages.push(
+      base,
+      { ...base, id: 'm-ai', author: 'ai', text: 'Ciao Giulia! Sì, è disponibile.', delivery: 'sent' },
+      {
+        ...base,
+        id: 'm-handoff',
+        author: 'ai',
+        internal: true,
+        text: 'Handed to the team: shipping question',
+        delivery: 'none',
+      },
+      {
+        ...base,
+        id: 'm-team',
+        author: 'agent',
+        authorUserId: 'u-1',
+        authorName: 'Md Yeakub',
+        text: 'La spedizione è gratuita.',
+        delivery: 'sent',
+      },
+    );
+    fakeInboxApi({ conversations });
+    await renderApp('/inbox/c-giulia');
+
+    const chat = await messages();
+    const row = (text: string) => {
+      const item = within(chat).getByText(text).closest('li');
+      if (!item) throw new Error(`No message "${text}".`);
+      return item;
+    };
+    const ai = row('Ciao Giulia! Sì, è disponibile.');
+    expect(ai).toHaveTextContent('Nihas AI');
+    expect(ai).toHaveTextContent('AI agent');
+    expect(ai).toHaveTextContent('answered automatically');
+    const team = row('La spedizione è gratuita.');
+    expect(team).toHaveTextContent('Md Yeakub');
+    expect(team).toHaveTextContent('Team');
+    expect(team).not.toHaveTextContent('answered automatically');
+    const customer = row('Quanto costa la spedizione?');
+    expect(customer).not.toHaveTextContent('AI agent');
+    expect(customer).not.toHaveTextContent('Team');
+
+    const handoff = within(chat).getByRole('note', { name: 'Internal note' });
+    expect(handoff).toHaveTextContent('Handed to the team: shipping question');
+    expect(handoff).toHaveTextContent('Only your team sees this');
   });
 
   it('copies a link to the conversation from the ··· menu', async () => {

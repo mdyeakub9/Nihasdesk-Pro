@@ -40,6 +40,10 @@ const slashCommand = /(?:^|\s)\/([a-z0-9-]{0,30})$/i;
 
 type Mode = 'reply' | 'note';
 
+/** Reply / Note as a small segmented switch (design canvas): the chosen one is a white chip. */
+const modeTab =
+  'h-7 px-2.5 text-xs font-semibold hover:bg-transparent hover:text-foreground data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-foreground/5';
+
 /**
  * The composer card (ADR 0033, Intercom pattern): a Reply tab to the customer and a Note tab for
  * the team. Both stay mounted, so switching keeps each draft; the Note tab takes the note colour.
@@ -73,20 +77,20 @@ export function Composer({ conversation }: { conversation: Conversation }) {
       value={mode}
       onValueChange={(value) => setMode(value as Mode)}
       activationMode="manual"
-      className="border-t p-3"
+      className="bg-subtle/40 px-3.5 pt-2.5 pb-3.5"
     >
       <div
         className={cn(
-          'flex flex-col rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-ring',
+          'flex flex-col rounded-xl border bg-surface focus-within:ring-2 focus-within:ring-ring',
           mode === 'note' && 'border-dashed bg-warning',
         )}
       >
-        <TabsList aria-label={t('composer.modes')} className="px-2 pt-2">
-          <TabsTrigger value="reply" className="h-7 px-2.5" onClick={() => focusBox('reply')}>
+        <TabsList aria-label={t('composer.modes')} className="gap-0.5 px-1.5 pt-1.5">
+          <TabsTrigger value="reply" className={modeTab} onClick={() => focusBox('reply')}>
             <MessageSquare className="size-4" aria-hidden="true" />
             {t('composer.modeReply')}
           </TabsTrigger>
-          <TabsTrigger value="note" className="h-7 px-2.5" onClick={() => focusBox('note')}>
+          <TabsTrigger value="note" className={modeTab} onClick={() => focusBox('note')}>
             <StickyNote className="size-4" aria-hidden="true" />
             {t('composer.modeNote')}
           </TabsTrigger>
@@ -317,15 +321,15 @@ function ReplyForm({ conversation, onWriteNote }: { conversation: Conversation; 
         className="hidden"
         onChange={(event) => sendPhoto(event.target.files?.[0])}
       />
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex items-center gap-2">
         <ActionsMenu
           onPick={pick}
           unavailable={windowClosed ? { photo: t('composer.photo.outsideWindow') } : {}}
         />
-        <p aria-live="polite" className="flex-1 text-xs text-muted-foreground">
+        <span className="hidden text-xs text-muted-foreground sm:inline">{t('composer.shortcuts')}</span>
+        <p aria-live="polite" className="flex-1 text-right text-xs text-muted-foreground">
           {typingNames.length > 0 && t('composer.typing', { names: typingNames.join(', ') })}
         </p>
-        <span className="text-xs text-muted-foreground">{t('composer.shortcuts')}</span>
         <Button type="submit" disabled={!text.trim() || send.isPending}>
           <Send aria-hidden="true" />
           {t(takesOver ? 'composer.sendAndTakeOver' : 'composer.send')}

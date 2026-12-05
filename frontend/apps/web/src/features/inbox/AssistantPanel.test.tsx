@@ -19,17 +19,17 @@ async function openAssistant() {
 }
 
 describe('AI assistant', () => {
-  it('switches the side panel between Customer and AI assistant', async () => {
+  it('switches the side panel between Details and AI assistant', async () => {
     fakeInboxApi();
     await renderApp('/inbox/c-giulia');
 
     const side = await panel();
-    expect(within(side).getByRole('tab', { name: 'Customer' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(side).getByRole('tab', { name: 'Details' })).toHaveAttribute('aria-selected', 'true');
     expect(within(side).getByText('giulia.rossi@example.com')).toBeInTheDocument();
 
     await openAssistant();
     expect(within(side).getByRole('button', { name: 'Suggest a reply' })).toBeVisible();
-    await userEvent.click(within(side).getByRole('tab', { name: 'Customer' }));
+    await userEvent.click(within(side).getByRole('tab', { name: 'Details' }));
     expect(within(side).getByText('giulia.rossi@example.com')).toBeVisible();
   });
 
