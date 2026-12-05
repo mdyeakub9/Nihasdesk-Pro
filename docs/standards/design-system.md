@@ -35,6 +35,12 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - `DropdownMenuHint` puts the reason under a disabled item; link it with `aria-describedby`.
   - `DropdownMenuLabel` is a small uppercase group heading.
   - Never hand-build a menu: Radix gives the keys (arrows, Enter, Escape) and focus return.
+- **Selects** (`Select`, design canvas "Dropdowns"): every choice from a list uses `Select`, never a native `<select>`, because the operating system draws that list.
+  - Closed, it is a 32px field with the chosen option and a chevron. Open, it is the same card as the menus, with a brand ✓ on the chosen option.
+  - Options are `{ value, label }`, with an optional `description` (a short line under the label) and `dot` (a colour class), as in "Select: status" on the product page.
+  - An option may have the value `""` (e.g. "Use the main photo"). Otherwise `""` shows the `placeholder`.
+  - In react-hook-form, wire it with `Controller`. Name it with a `Label htmlFor` or `aria-label`; it is a combobox to screen readers.
+  - Popups we draw ourselves (the saved-reply list after `/`, the @mention list) use the same card: 12px corners, `shadow-popover`, `p-1.5`, rows on `bg-subtle` when active.
 - **Dialogs** (`Dialog`, design canvas "Modals"): a dimmed page (`bg-overlay`) and a white card with 16px corners (`shadow-dialog`).
   - `DialogHeader` holds the title, description, an optional icon tile and the close button (`closeLabel`).
   - `DialogBody` holds the content. `DialogFooter` puts the buttons bottom right on a light strip: Cancel is `outline`, the main action solid.

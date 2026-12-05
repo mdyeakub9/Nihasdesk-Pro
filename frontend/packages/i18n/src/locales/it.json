@@ -663,6 +663,11 @@
       "draft": "Bozza",
       "archived": "Archiviato"
     },
+    "statusLines": {
+      "active": "Lo vedono i clienti e l’IA",
+      "draft": "Lo vede solo il tuo team",
+      "archived": "Nascosto, resta per gli ordini passati"
+    },
     "columns": {
       "product": "Prodotto",
       "status": "Stato",

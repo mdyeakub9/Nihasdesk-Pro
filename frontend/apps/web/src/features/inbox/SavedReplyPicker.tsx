@@ -24,7 +24,7 @@ export function SavedReplyPicker({
       id={id}
       role="listbox"
       aria-label={t('savedReplies.picker')}
-      className="absolute bottom-full left-0 z-10 mb-1 max-h-64 w-full overflow-y-auto rounded-md border bg-surface py-1 shadow-md"
+      className="absolute bottom-full left-0 z-10 mb-1.5 flex max-h-72 w-full flex-col gap-px overflow-y-auto rounded-xl border bg-surface p-1.5 shadow-popover"
     >
       {matches.map((reply, index) => (
         <li
@@ -32,15 +32,21 @@ export function SavedReplyPicker({
           id={`${id}-${index}`}
           role="option"
           aria-selected={index === active}
-          className={cn('flex cursor-pointer flex-col px-3 py-1.5', index === active && 'bg-selected')}
+          className={cn(
+            'flex shrink-0 cursor-default flex-col gap-0.5 rounded-lg px-2.5 py-1.5',
+            index === active && 'bg-subtle',
+          )}
           // Keep focus in the composer.
           onMouseDown={(event) => {
             event.preventDefault();
             onPick(reply);
           }}
         >
-          <span className="text-sm font-medium">
-            /{reply.shortcut} · {reply.title}
+          <span className="flex min-w-0 items-center gap-2 text-sm">
+            <code className="shrink-0 rounded-md border bg-surface px-1.5 font-mono text-xs font-semibold text-secondary-foreground">
+              /{reply.shortcut}
+            </code>
+            <span className="truncate font-medium">{reply.title}</span>
           </span>
           <span className="truncate text-xs text-muted-foreground">{reply.textEn ?? reply.textIt}</span>
         </li>

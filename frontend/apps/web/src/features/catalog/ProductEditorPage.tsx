@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Badge, Button, NativeSelect, Textarea } from '@nihasdesk/ui';
-import { useForm, useWatch } from 'react-hook-form';
+import { Badge, Button, Select, Textarea } from '@nihasdesk/ui';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
@@ -20,7 +20,7 @@ import { ProductImages } from './ProductImages';
 import { ProductPreview } from './ProductPreview';
 import { emptyVariant, maxOptions, maxVariants, type FormValues } from './productForm';
 import { ProductVariants } from './ProductVariants';
-import { canManageCatalog, statusTone } from './roles';
+import { canManageCatalog, statusDots, statusTone } from './roles';
 import { StockAndShipping } from './StockAndShipping';
 
 function toForm(product: Product | undefined): FormValues {
@@ -349,18 +349,24 @@ function ProductForm({ product }: { product: Product | undefined }) {
                 <Section id="product-status" title={t('products.fields.status')}>
                   <Field label={t('products.fields.status')} hint={t('products.statusHint')}>
                     {(id, describedBy) => (
-                      <NativeSelect
-                        id={id}
-                        className="h-9"
-                        aria-describedby={describedBy}
-                        {...form.register('status')}
-                      >
-                        {productStatuses.map((status) => (
-                          <option key={status} value={status}>
-                            {t(`products.statuses.${status}`)}
-                          </option>
-                        ))}
-                      </NativeSelect>
+                      <Controller
+                        control={form.control}
+                        name="status"
+                        render={({ field }) => (
+                          <Select
+                            id={id}
+                            aria-describedby={describedBy}
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            options={productStatuses.map((status) => ({
+                              value: status,
+                              label: t(`products.statuses.${status}`),
+                              description: t(`products.statusLines.${status}`),
+                              dot: statusDots[status],
+                            }))}
+                          />
+                        )}
+                      />
                     )}
                   </Field>
                   {product && (

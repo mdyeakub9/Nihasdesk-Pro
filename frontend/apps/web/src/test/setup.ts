@@ -22,6 +22,11 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 };
 
+// jsdom lacks pointer capture and scrollIntoView, which Radix Select calls. Browsers have them.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};
+
 beforeEach(() => {
   resetCsrfToken();
   hub.reset();

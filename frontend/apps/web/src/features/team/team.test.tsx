@@ -5,6 +5,7 @@ import type { Role, Session } from '../session/types';
 import { callsTo, fakeApi, json, problem, testSession } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
 import { can, canRemove } from './permissions';
+import { chooseOption } from '../../test/select';
 
 const members = [
   {
@@ -87,7 +88,7 @@ describe('Settings → Team', () => {
 
     expect(await screen.findByRole('heading', { name: 'Invite a team member' })).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Email'), 'luca@example.com');
-    await userEvent.selectOptions(screen.getByLabelText('Role'), 'admin');
+    await chooseOption(screen.getByLabelText('Role'), 'Admin');
     await userEvent.click(screen.getByRole('button', { name: 'Invite' }));
     expect(await screen.findByText(/Invitation sent/)).toBeInTheDocument();
     expect(callsTo(fetchMock, '/api/v1/team/invitations').find((c) => c.body)?.body).toEqual({
@@ -95,7 +96,7 @@ describe('Settings → Team', () => {
       role: 'admin',
     });
 
-    await userEvent.selectOptions(screen.getByLabelText('Role of Marco Member'), 'admin');
+    await chooseOption(screen.getByLabelText('Role of Marco Member'), 'Admin');
     await waitFor(() =>
       expect(callsTo(fetchMock, '/api/v1/team/members/u-3')[0]?.body).toEqual({ role: 'admin' }),
     );
@@ -115,8 +116,11 @@ describe('Settings → Team', () => {
     teamApi('admin');
     await renderApp('/settings/team');
 
-    const role = await screen.findByLabelText('Role');
-    expect(within(role).queryByRole('option', { name: 'Admin' })).not.toBeInTheDocument();
+    // Admins only see Member in the role list.
+    await userEvent.click(await screen.findByLabelText('Role'));
+    expect(await screen.findByRole('option', { name: 'Team member' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Admin' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
     expect(screen.queryByLabelText('Role of Marco Member')).not.toBeInTheDocument();
     expect(within(await row('Marco Member')).getByRole('button', { name: 'Remove' })).toBeInTheDocument();
     expect(within(await row('Anna Admin')).queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument();

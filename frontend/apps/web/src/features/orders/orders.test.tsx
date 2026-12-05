@@ -5,6 +5,7 @@ import { callsTo, fakeApi, json, problem } from '../../test/fake-api';
 import { renderApp } from '../../test/render-app';
 import { hub } from '../../test/signalr-mock';
 import type { Order, OrderSummary } from './api';
+import { chooseOption } from '../../test/select';
 
 const request: Order = {
   id: 'o-1',
@@ -358,7 +359,7 @@ describe('New order from the Orders page', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Street and number' }), 'Via Mare 3');
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Postal code' }), '07100');
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'City' }), 'Sassari');
-    await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Delivery zone' }), 'z-sar');
+    await chooseOption(within(dialog).getByRole('combobox', { name: 'Delivery zone' }), 'Sardegna');
     expect(
       await within(within(dialog).getByRole('region', { name: 'Order total' })).findByText('€96.00'),
     ).toBeInTheDocument();

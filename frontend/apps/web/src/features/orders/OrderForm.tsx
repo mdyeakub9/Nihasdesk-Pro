@@ -1,13 +1,4 @@
-import {
-  Button,
-  DialogBody,
-  DialogFooter,
-  FieldError,
-  Input,
-  Label,
-  NativeSelect,
-  Textarea,
-} from '@nihasdesk/ui';
+import { Button, DialogBody, DialogFooter, FieldError, Input, Label, Select, Textarea } from '@nihasdesk/ui';
 import { Plus, Search, Trash2 } from 'lucide-react';
 import { useDeferredValue, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -264,19 +255,13 @@ export function OrderForm({
         </div>
         <div className="flex flex-col gap-1 sm:col-span-2">
           <Label htmlFor={`${id}-zone`}>{t('orders.form.zone')}</Label>
-          <NativeSelect
+          <Select
             id={`${id}-zone`}
-            className="h-9"
             value={details.shippingZoneId}
-            onChange={(e) => setDetails({ ...details, shippingZoneId: e.target.value })}
-          >
-            <option value="">{t('orders.form.chooseZone')}</option>
-            {zones.map((zone) => (
-              <option key={zone.id} value={zone.id}>
-                {zone.name}
-              </option>
-            ))}
-          </NativeSelect>
+            onValueChange={(shippingZoneId) => setDetails({ ...details, shippingZoneId })}
+            placeholder={t('orders.form.chooseZone')}
+            options={zones.map((zone) => ({ value: zone.id, label: zone.name }))}
+          />
           {zones.length === 0 && <p className="text-xs text-muted-foreground">{t('orders.form.noZones')}</p>}
         </div>
         <div className="flex flex-col gap-1 sm:col-span-2">

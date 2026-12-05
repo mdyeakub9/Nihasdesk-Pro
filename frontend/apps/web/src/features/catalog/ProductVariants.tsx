@@ -1,9 +1,11 @@
-import { Button, cn, FieldError, Input, Label, NativeSelect, Switch } from '@nihasdesk/ui';
+import { Button, cn, FieldError, Input, Label, Select, Switch } from '@nihasdesk/ui';
 import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { Fragment, useId, useState } from 'react';
 import {
+  Controller,
   useFieldArray,
   useWatch,
+  type Control,
   type FieldErrors,
   type UseFormRegisterReturn,
   type UseFormReturn,
@@ -445,14 +447,21 @@ export function ProductVariants({
                           />
                           <Field label={t('products.fields.inventoryPolicy')}>
                             {(id) => (
-                              <NativeSelect
-                                id={id}
-                                className="h-9"
-                                {...form.register(`variants.${index}.inventoryPolicy`)}
-                              >
-                                <option value="deny">{t('products.policy.deny')}</option>
-                                <option value="continue">{t('products.policy.continue')}</option>
-                              </NativeSelect>
+                              <Controller
+                                control={form.control}
+                                name={`variants.${index}.inventoryPolicy`}
+                                render={({ field }) => (
+                                  <Select
+                                    id={id}
+                                    value={field.value}
+                                    onValueChange={field.onChange}
+                                    options={[
+                                      { value: 'deny', label: t('products.policy.deny') },
+                                      { value: 'continue', label: t('products.policy.continue') },
+                                    ]}
+                                  />
+                                )}
+                              />
                             )}
                           </Field>
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:col-span-2">
@@ -477,7 +486,8 @@ export function ProductVariants({
                             <div className="sm:col-span-2">
                               <VariantPhoto
                                 photos={photos}
-                                registration={form.register(`variants.${index}.imageId`)}
+                                control={form.control}
+                                name={`variants.${index}.imageId`}
                               />
                             </div>
                           )}
@@ -504,23 +514,35 @@ export function ProductVariants({
 /** Which photo a card shows for this variant: its own, or the product's main photo (ADR 0032 §2). */
 function VariantPhoto({
   photos,
-  registration,
+  control,
+  name,
 }: {
   photos: ProductImage[];
-  registration: UseFormRegisterReturn;
+  control: Control<FormValues>;
+  name: `variants.${number}.imageId`;
 }) {
   const { t } = useTranslation();
   return (
     <Field label={t('products.fields.photo')}>
       {(id) => (
-        <NativeSelect id={id} className="h-9" {...registration}>
-          <option value="">{t('products.images.useMain')}</option>
-          {photos.map((photo, index) => (
-            <option key={photo.id} value={photo.id}>
-              {t('products.images.photoNumber', { number: index + 1 })}
-            </option>
-          ))}
-        </NativeSelect>
+        <Controller
+          control={control}
+          name={name}
+          render={({ field }) => (
+            <Select
+              id={id}
+              value={field.value}
+              onValueChange={field.onChange}
+              options={[
+                { value: '', label: t('products.images.useMain') },
+                ...photos.map((photo, index) => ({
+                  value: photo.id,
+                  label: t('products.images.photoNumber', { number: index + 1 }),
+                })),
+              ]}
+            />
+          )}
+        />
       )}
     </Field>
   );

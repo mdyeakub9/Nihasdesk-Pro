@@ -5,6 +5,7 @@ import { fakeApi, testSession } from './test/fake-api';
 import { renderApp } from './test/render-app';
 import { fakeInboxApi } from './test/inbox-api';
 import { useUiStore } from './stores/ui-store';
+import { chooseOption } from './test/select';
 
 describe('App', () => {
   it('shows the system online and sends cookies with the health request', async () => {
@@ -44,7 +45,7 @@ describe('App', () => {
     it('switches the UI to Italian in Preferences', async () => {
       await renderApp('/settings/preferences');
 
-      await userEvent.selectOptions(await screen.findByLabelText('Language'), 'it');
+      await chooseOption(await screen.findByLabelText('Language'), 'Italiano');
 
       expect(await screen.findByRole('heading', { name: 'Preferenze' })).toBeInTheDocument();
       expect(document.documentElement.lang).toBe('it');

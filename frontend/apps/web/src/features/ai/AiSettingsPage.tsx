@@ -1,4 +1,4 @@
-import { Badge, Button, FieldError, Input, Label, NativeSelect, Switch, Textarea } from '@nihasdesk/ui';
+import { Badge, Button, FieldError, Input, Label, Select, Switch, Textarea } from '@nihasdesk/ui';
 import { Download, MessageCircleQuestion, Sparkles, ThumbsDown } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -81,15 +81,16 @@ function SettingsForm({ settings, onTest }: { settings: AiSettings; onTest: () =
       <div className="flex flex-col gap-3.5 p-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={ids.tone}>{t('aiSettings.tone')}</Label>
-          <NativeSelect
+          <Select
             id={ids.tone}
             className="md:w-80"
             value={tone}
-            onChange={(e) => setTone(e.target.value as AiTone)}
-          >
-            <option value="friendly">{t('aiSettings.tones.friendly')}</option>
-            <option value="formal">{t('aiSettings.tones.formal')}</option>
-          </NativeSelect>
+            onValueChange={(next) => setTone(next as AiTone)}
+            options={[
+              { value: 'friendly', label: t('aiSettings.tones.friendly') },
+              { value: 'formal', label: t('aiSettings.tones.formal') },
+            ]}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={ids.instructions}>{t('aiSettings.instructions')}</Label>

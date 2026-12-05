@@ -119,7 +119,7 @@ export function NoteForm({ conversationId }: { conversationId: string }) {
           id={listId}
           role="listbox"
           aria-label={t('notes.mention')}
-          className="absolute bottom-full z-10 mb-1 w-full rounded-md border bg-surface py-1 shadow-md"
+          className="absolute bottom-full z-10 mb-1.5 flex w-full flex-col gap-px rounded-xl border bg-surface p-1.5 shadow-popover"
         >
           {matches.map((member, index) => (
             <li
@@ -127,7 +127,10 @@ export function NoteForm({ conversationId }: { conversationId: string }) {
               id={`${listId}-${index}`}
               role="option"
               aria-selected={index === active}
-              className={cn('cursor-pointer px-3 py-1.5 text-sm', index === active && 'bg-selected')}
+              className={cn(
+                'flex h-8.5 shrink-0 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm',
+                index === active && 'bg-subtle',
+              )}
               // Keep focus in the text box.
               onMouseDown={(event) => {
                 event.preventDefault();

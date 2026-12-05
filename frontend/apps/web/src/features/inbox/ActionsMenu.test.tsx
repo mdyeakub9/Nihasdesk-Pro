@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { callsTo, json } from '../../test/fake-api';
 import { fakeInboxApi, seedConversations } from '../../test/inbox-api';
 import { renderApp } from '../../test/render-app';
+import { chooseOption } from '../../test/select';
 
 const variant = (id: string, option1: string, price: number, available: boolean) => ({
   id,
@@ -198,7 +199,7 @@ describe('+ menu', () => {
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Street and number' }), 'Via Roma 12');
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Postal code' }), '07100');
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'City' }), 'Sassari');
-    await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Delivery zone' }), 'z-sar');
+    await chooseOption(within(dialog).getByRole('combobox', { name: 'Delivery zone' }), 'Sardegna');
 
     const summary = within(dialog).getByRole('region', { name: 'Order total' });
     expect(await within(summary).findByText('€185.00')).toBeInTheDocument();
