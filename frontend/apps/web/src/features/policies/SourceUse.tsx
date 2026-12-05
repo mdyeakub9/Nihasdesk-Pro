@@ -1,4 +1,4 @@
-import { Button, Card, FieldError, Input } from '@nihasdesk/ui';
+import { Button, FieldError, Input } from '@nihasdesk/ui';
 import { Search } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,11 +15,11 @@ export function SourceUse({ source, conflicts }: { source: KnowledgeSource; conf
 
   return (
     <div className="flex flex-col gap-2 border-t pt-3">
-      <p className="text-[13px] text-secondary-foreground">
+      <p className="text-sm text-secondary-foreground">
         {t(live ? 'sources.review.useLive' : 'sources.review.useReview')}
       </p>
       {!live && conflicts > 0 && (
-        <p className="text-[13px] text-warning-foreground">
+        <p className="text-sm text-warning-foreground">
           {t('sources.review.useConflicts', { count: conflicts })}
         </p>
       )}
@@ -41,6 +41,7 @@ export function SourceUse({ source, conflicts }: { source: KnowledgeSource; conf
 export function TestQuestion({ sourceId }: { sourceId: string }) {
   const { t } = useTranslation();
   const inputId = useId();
+  const headingId = useId();
   const [question, setQuestion] = useState('');
   const test = useTestQuestion(sourceId);
 
@@ -51,9 +52,11 @@ export function TestQuestion({ sourceId }: { sourceId: string }) {
   };
 
   return (
-    <Card className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold">{t('sources.review.testTitle')}</h2>
-      <p className="text-[13px] text-secondary-foreground">{t('sources.review.testIntro')}</p>
+    <section aria-labelledby={headingId} className="flex flex-col gap-2 rounded-lg border bg-surface p-4">
+      <h3 id={headingId} className="text-sm font-semibold">
+        {t('sources.review.testTitle')}
+      </h3>
+      <p className="text-xs text-secondary-foreground">{t('sources.review.testIntro')}</p>
       <form onSubmit={submit} className="flex items-end gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <label htmlFor={inputId} className="text-xs font-medium">
@@ -74,7 +77,7 @@ export function TestQuestion({ sourceId }: { sourceId: string }) {
       {test.error && <FieldError>{authErrorMessage(test.error, t)}</FieldError>}
       {test.data &&
         (test.data.length === 0 ? (
-          <p className="text-[13px] text-secondary-foreground">{t('sources.review.testNone')}</p>
+          <p className="text-sm text-secondary-foreground">{t('sources.review.testNone')}</p>
         ) : (
           <ol aria-label={t('sources.review.testFound')} className="flex flex-col gap-2">
             {test.data.map((passage) => (
@@ -88,11 +91,11 @@ export function TestQuestion({ sourceId }: { sourceId: string }) {
                     .join(' · ')}
                 </p>
                 {/* The shop's imported text: plain text only (SEC-02). */}
-                <p className="mt-1 text-[13px] break-words whitespace-pre-wrap">{passage.text}</p>
+                <p className="mt-1 text-sm break-words whitespace-pre-wrap">{passage.text}</p>
               </li>
             ))}
           </ol>
         ))}
-    </Card>
+    </section>
   );
 }

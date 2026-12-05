@@ -1,4 +1,4 @@
-import { Badge, Button, buttonVariants, Card, cn, FieldError, Textarea } from '@nihasdesk/ui';
+import { Badge, Button, buttonVariants, cn, FieldError, Textarea } from '@nihasdesk/ui';
 import { ArrowLeft, Ban, Combine, Pencil, TriangleAlert, Undo2 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +36,7 @@ function ConflictItem({
 
   return (
     <li className="flex flex-col gap-2 border-b px-4 py-3 last:border-b-0">
-      <p className="text-[13px]">
+      <p className="text-sm">
         {t(`sources.review.conflicts.${conflict.kind}`, {
           found: conflict.found,
           expected: conflict.expected,
@@ -117,7 +117,7 @@ function SectionItem({
         // Imported text is shown as plain text, never as HTML (SEC-02).
         <p
           className={cn(
-            'text-[13px] break-words whitespace-pre-wrap',
+            'text-sm break-words whitespace-pre-wrap',
             section.excluded && 'text-muted-foreground',
           )}
         >
@@ -231,7 +231,7 @@ export function SourceReviewPage() {
 
   if (review.isError) {
     return (
-      <div className="flex max-w-3xl flex-col gap-3">
+      <div className="flex flex-col gap-3">
         {back}
         <p role="alert" className="text-sm text-secondary-foreground">
           {authErrorMessage(review.error, t)}
@@ -250,24 +250,30 @@ export function SourceReviewPage() {
   if (priceListSections.length > 0) warnings.push(t('sources.review.priceList'));
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {back}
-      <Card className="flex flex-col gap-2">
+      {/* Settings already has the page's h1, so the source's title is an h2 and its parts are h3. */}
+      <section
+        aria-labelledby="source-heading"
+        className="flex flex-col gap-2 rounded-lg border bg-surface p-4"
+      >
         <div className="flex items-start gap-2">
-          <h1 className="min-w-0 flex-1 text-lg font-semibold break-words">{source.title}</h1>
+          <h2 id="source-heading" className="min-w-0 flex-1 text-lg font-bold tracking-tight break-words">
+            {source.title}
+          </h2>
           <Badge tone={statusTone[source.status]}>{t(`sources.status.${source.status}`)}</Badge>
         </div>
-        <p className="text-[13px] text-secondary-foreground">{t('sources.review.intro')}</p>
-        <p className="text-[13px] text-secondary-foreground">{t('sources.review.savedDirectly')}</p>
+        <p className="text-sm text-secondary-foreground">{t('sources.review.intro')}</p>
+        <p className="text-sm text-secondary-foreground">{t('sources.review.savedDirectly')}</p>
         {source.failureReason && (
-          <p className="text-[13px] text-destructive">
+          <p className="text-sm text-destructive">
             {t(`sources.failures.${source.failureReason}`, {
               defaultValue: t('sources.failures.read_failed'),
             })}
           </p>
         )}
         {canUse && <SourceUse source={source} conflicts={conflicts.length} />}
-      </Card>
+      </section>
 
       {canUse && <TestQuestion sourceId={sourceId} />}
 
@@ -277,7 +283,7 @@ export function SourceReviewPage() {
           className="flex flex-col gap-1 rounded-lg border bg-warning px-4 py-3"
         >
           {warnings.map((warning) => (
-            <p key={warning} className="flex items-start gap-2 text-[13px] text-warning-foreground">
+            <p key={warning} className="flex items-start gap-2 text-sm text-warning-foreground">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {warning}
             </p>
@@ -287,10 +293,10 @@ export function SourceReviewPage() {
 
       {conflicts.length > 0 && (
         <section aria-labelledby="conflicts-heading" className="flex flex-col gap-2">
-          <h2 id="conflicts-heading" className="text-sm font-semibold">
+          <h3 id="conflicts-heading" className="text-sm font-semibold">
             {t('sources.review.conflictsTitle', { count: conflicts.length })}
-          </h2>
-          <p className="text-[13px] text-secondary-foreground">{t('sources.review.conflictsIntro')}</p>
+          </h3>
+          <p className="text-xs text-secondary-foreground">{t('sources.review.conflictsIntro')}</p>
           <ul aria-labelledby="conflicts-heading" className="rounded-lg border bg-surface">
             {conflicts.map((conflict) => (
               <ConflictItem
@@ -306,9 +312,9 @@ export function SourceReviewPage() {
       )}
 
       <section aria-labelledby="sections-heading" className="flex flex-col gap-2">
-        <h2 id="sections-heading" className="text-sm font-semibold">
+        <h3 id="sections-heading" className="text-sm font-semibold">
           {t('sources.review.sectionsTitle', { count: source.sectionCount })}
-        </h2>
+        </h3>
         {items.length > 0 && (
           <ol aria-labelledby="sections-heading" className="rounded-lg border bg-surface">
             {items.map((section, index) => (

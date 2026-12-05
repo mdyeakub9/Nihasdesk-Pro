@@ -503,7 +503,7 @@
   },
   "policies": {
     "title": "Shop policies",
-    "intro": "What the AI tells customers about returns, payment and how to reach you. Leave a field empty and the AI hands those questions to your team.",
+    "emptyHint": "Leave a field empty and the AI hands those questions to your team.",
     "readOnly": "Only Owners and Admins can change the shop knowledge.",
     "shipping": "Shipping",
     "shippingNotes": "Shipping notes",
@@ -541,7 +541,20 @@
       "invalid": "Check this zone: it needs a name and a cost like 5.90; days are whole numbers and max isn’t below min.",
       "add": "Add a zone",
       "remove": "Remove",
-      "save": "Save zones"
+      "save": "Save zones",
+      "edit": "Edit zones",
+      "delivery": "Delivery",
+      "cost": "Cost",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "dayRange": "{{min}}–{{max}} days",
+      "daysFrom_one": "From {{count}} day",
+      "daysFrom_other": "From {{count}} days",
+      "daysUpTo_one": "Up to {{count}} day",
+      "daysUpTo_other": "Up to {{count}} days",
+      "noDays": "Not set",
+      "free": "Free",
+      "freeFrom": "Free from {{amount}}"
     }
   },
   "team": {
@@ -1228,6 +1241,7 @@
     "sites": {
       "title": "Your website",
       "intro": "Give only your website’s address. We find the main pages, such as shipping, returns and contact, and you confirm the list. Products come from your catalog, not from here.",
+      "add": "Add website",
       "domain": "Website address",
       "domainPlaceholder": "yourshop.com",
       "confirm": "This website is mine, or I’m allowed to use it.",
@@ -1279,7 +1293,7 @@
     "status": {
       "reading": "Reading…",
       "review": "Ready to review",
-      "live": "Live",
+      "live": "Used by the AI",
       "failed": "Failed",
       "archived": "Archived"
     },

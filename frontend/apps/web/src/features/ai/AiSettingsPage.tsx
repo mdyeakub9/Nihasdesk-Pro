@@ -1,10 +1,11 @@
-import { Badge, Button, FieldError, Input, Label, Select, Switch, Textarea } from '@nihasdesk/ui';
+import { Button, FieldError, Input, Label, Select, Switch, Textarea } from '@nihasdesk/ui';
 import { Download, MessageCircleQuestion, Sparkles, ThumbsDown } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { authErrorMessage } from '../auth/errors';
 import { useSession } from '../session/useSession';
+import { SectionCard } from '../settings/SectionCard';
 import {
   useAiSettings,
   useDismissQuestion,
@@ -139,41 +140,6 @@ function SettingsForm({ settings, onTest }: { settings: AiSettings; onTest: () =
         {save.error && <FieldError>{authErrorMessage(save.error, t)}</FieldError>}
       </div>
     </form>
-  );
-}
-
-/** A bordered card with an icon, an h3 heading, an optional count and one line on what it is for. */
-function SectionCard({
-  id,
-  icon,
-  title,
-  count,
-  intro,
-  children,
-}: {
-  id: string;
-  icon: ReactNode;
-  title: string;
-  count?: number;
-  intro: string;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col rounded-lg border bg-surface">
-      <div className="flex flex-col gap-0.5 p-4">
-        <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="text-secondary-foreground [&_svg]:size-4">
-            {icon}
-          </span>
-          <h3 id={id} className="text-sm font-semibold">
-            {title}
-          </h3>
-          {count !== undefined && count > 0 && <Badge tone="warning">{count}</Badge>}
-        </div>
-        <p className="text-xs text-secondary-foreground">{intro}</p>
-      </div>
-      {children}
-    </section>
   );
 }
 

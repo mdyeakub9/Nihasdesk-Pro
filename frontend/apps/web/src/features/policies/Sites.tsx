@@ -1,8 +1,9 @@
-import { Badge, Button, Card, Checkbox, FieldError, Input, Label } from '@nihasdesk/ui';
-import { Globe, Sparkles, Trash2 } from 'lucide-react';
-import { useId, useState, type FormEvent } from 'react';
+import { Badge, Button, Checkbox, FieldError, Input, Label } from '@nihasdesk/ui';
+import { Globe, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage } from '../auth/errors';
+import { SectionCard } from '../settings/SectionCard';
 import {
   useAddSite,
   useAddSitePages,
@@ -37,7 +38,7 @@ function PageRow({
   const { t } = useTranslation();
   const id = useId();
   return (
-    <li className="flex items-start gap-2 py-1 text-[13px]">
+    <li className="flex items-start gap-2 py-1 text-sm">
       {page.sourceStatus ? null : (
         <Checkbox
           id={id}
@@ -96,7 +97,7 @@ function FoundPages({ site, canEdit }: { site: KnowledgeSite; canEdit: boolean }
   return (
     <div className="flex flex-col gap-2">
       <div>
-        <h4 className="text-xs font-medium text-muted-foreground">{t('sources.sites.mainPages')}</h4>
+        <h5 className="text-xs font-medium text-muted-foreground">{t('sources.sites.mainPages')}</h5>
         <ul aria-label={t('sources.sites.mainPages')}>{rows(main)}</ul>
       </div>
       {others.length > 0 && (
@@ -117,9 +118,9 @@ function FoundPages({ site, canEdit }: { site: KnowledgeSite; canEdit: boolean }
       {add.error && <FieldError>{authErrorMessage(add.error, t)}</FieldError>}
       {canEdit && canUse && (
         <div className="flex flex-col gap-1">
-          <p className="text-[13px] text-secondary-foreground">{t('sources.sites.useHint')}</p>
+          <p className="text-sm text-secondary-foreground">{t('sources.sites.useHint')}</p>
           {differences > 0 && (
-            <p className="text-[13px] text-warning-foreground">
+            <p className="text-sm text-warning-foreground">
               {t('sources.sites.useDifferences', { count: differences })}
             </p>
           )}
@@ -146,12 +147,12 @@ function SiteItem({ site, canEdit }: { site: KnowledgeSite; canEdit: boolean }) 
     <li className="flex flex-col gap-2 border-b px-4 py-3 last:border-b-0">
       <div className="flex items-start gap-2">
         <Globe className="mt-0.5 size-4 shrink-0 text-secondary-foreground" aria-hidden="true" />
-        <h3 className="min-w-0 flex-1 text-sm font-medium break-words">{site.host}</h3>
+        <h4 className="min-w-0 flex-1 text-sm font-medium break-words">{site.host}</h4>
         {site.status === 'finding' && <Badge tone="neutral">{t('sources.sites.finding')}</Badge>}
-        {site.status === 'failed' && <Badge tone="warning">{t('sources.status.failed')}</Badge>}
+        {site.status === 'failed' && <Badge tone="destructive">{t('sources.status.failed')}</Badge>}
       </div>
       {site.status === 'failed' && (
-        <p className="text-[13px] text-destructive">
+        <p className="text-sm text-destructive">
           {t(`sources.sites.failures.${site.failureReason}`, {
             defaultValue: t('sources.sites.failures.site_unreachable'),
           })}
@@ -161,7 +162,7 @@ function SiteItem({ site, canEdit }: { site: KnowledgeSite; canEdit: boolean }) 
       {canEdit &&
         (confirming ? (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[13px]">{t('sources.sites.deleteConfirm', { count: added })}</p>
+            <p className="text-sm">{t('sources.sites.deleteConfirm', { count: added })}</p>
             <Button
               size="sm"
               variant="destructive"
@@ -192,13 +193,25 @@ function SiteItem({ site, canEdit }: { site: KnowledgeSite; canEdit: boolean }) 
   );
 }
 
-function AddSite() {
+function AddSite({
+  focusOnOpen,
+  onDone,
+  onCancel,
+}: {
+  focusOnOpen: boolean;
+  onDone: () => void;
+  onCancel?: () => void;
+}) {
   const { t } = useTranslation();
   const add = useAddSite();
   const domainId = useId();
   const confirmId = useId();
   const [domain, setDomain] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+
+  useEffect(() => {
+    if (focusOnOpen) document.getElementById(domainId)?.focus();
+  }, [focusOnOpen, domainId]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -208,13 +221,14 @@ function AddSite() {
         onSuccess: () => {
           setDomain('');
           setConfirmed(false);
+          onDone();
         },
       });
     }
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-2">
+    <form onSubmit={submit} className="flex flex-col gap-2 border-t p-4">
       <div className="flex flex-col gap-1">
         <Label htmlFor={domainId}>{t('sources.sites.domain')}</Label>
         <Input
@@ -226,7 +240,7 @@ function AddSite() {
           onChange={(event) => setDomain(event.target.value)}
         />
       </div>
-      <div className="flex items-start gap-2 text-[13px]">
+      <div className="flex items-start gap-2 text-sm">
         <Checkbox
           id={confirmId}
           className="mt-0.5"
@@ -235,36 +249,72 @@ function AddSite() {
         />
         <label htmlFor={confirmId}>{t('sources.sites.confirm')}</label>
       </div>
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="outline" disabled={!domain.trim() || !confirmed || add.isPending}>
           <Globe aria-hidden="true" />
           {t('sources.sites.find')}
         </Button>
+        {onCancel && (
+          <Button type="button" variant="ghost" onClick={onCancel}>
+            {t('sources.cancel')}
+          </Button>
+        )}
       </div>
       {add.error && <FieldError>{authErrorMessage(add.error, t)}</FieldError>}
     </form>
   );
 }
 
-/** Settings → Shop knowledge: a whole website from its domain; the owner confirms the pages (ADR 0030). */
+/**
+ * Settings → Shop knowledge: a whole website from its domain; the owner confirms the pages (ADR 0030).
+ * With no website yet the form shows at once; otherwise "Add website" opens it, and the focus goes back
+ * to that button when it closes.
+ */
 export function Sites({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation();
-  const { data: sites = [] } = useSites();
+  const { data: sites = [], isPending } = useSites();
+  const headingId = useId();
+  const [adding, setAdding] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  const empty = !isPending && sites.length === 0;
+  const showForm = canEdit && (adding || empty);
+
+  useEffect(() => {
+    if (!showForm && returnFocus.current) {
+      returnFocus.current = false;
+      opener.current?.focus();
+    }
+  }, [showForm]);
+
+  function close() {
+    returnFocus.current = true;
+    setAdding(false);
+  }
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">{t('sources.sites.title')}</h2>
-        <p className="text-[13px] text-secondary-foreground">{t('sources.sites.intro')}</p>
-      </div>
-      {canEdit && <AddSite />}
+    <SectionCard
+      id={headingId}
+      icon={<Globe />}
+      title={t('sources.sites.title')}
+      intro={t('sources.sites.intro')}
+      action={
+        canEdit && !showForm && !isPending ? (
+          <Button ref={opener} size="sm" variant="outline" onClick={() => setAdding(true)}>
+            <Plus aria-hidden="true" />
+            {t('sources.sites.add')}
+          </Button>
+        ) : null
+      }
+    >
+      {showForm && <AddSite focusOnOpen={adding} onDone={close} {...(adding ? { onCancel: close } : {})} />}
       {sites.length > 0 && (
-        <ul aria-label={t('sources.sites.list')} className="rounded-lg border">
+        <ul aria-label={t('sources.sites.list')} className="border-t">
           {sites.map((site) => (
             <SiteItem key={site.id} site={site} canEdit={canEdit} />
           ))}
         </ul>
       )}
-    </Card>
+    </SectionCard>
   );
 }
