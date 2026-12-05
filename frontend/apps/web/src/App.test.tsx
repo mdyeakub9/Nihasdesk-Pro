@@ -93,6 +93,12 @@ describe('App', () => {
       // The label is screen-reader text now, so the link name and its open count are unchanged.
       const orders = within(nav).getByRole('link', { name: 'Orders' });
       expect(within(nav).getByRole('link', { name: /Inbox/ })).toHaveTextContent('Inbox6');
+      // Only the current page looks selected (the tooltip wrapper once turned every link into a card).
+      const current = within(nav)
+        .getAllByRole('link')
+        .find((link) => link.getAttribute('aria-current') === 'page');
+      expect(current).toHaveClass('bg-surface');
+      expect(orders).not.toHaveClass('shadow-sm');
 
       orders.focus();
       expect(await screen.findByRole('tooltip')).toHaveTextContent('Orders');

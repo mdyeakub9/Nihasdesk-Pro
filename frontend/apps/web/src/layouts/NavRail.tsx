@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useMatch, useResolvedPath } from 'react-router';
 import { Logo } from '../components/Logo';
 import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
@@ -30,23 +30,25 @@ type NavItem = { to: string; label: string; icon: LucideIcon; count?: number };
 /**
  * One entry: icon and label in a row. Collapsed (wide screens only), the label stays as
  * screen-reader text, so the link keeps its name, and a tooltip shows it on hover and focus.
+ * The class is a plain string: the tooltip's Slot joins class names as strings and would turn
+ * NavLink's class function into text.
  */
 function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { collapsed: boolean }) {
   const { t } = useTranslation();
   const closeSidebar = useUiStore((state) => state.closeSidebar);
+  const { pathname } = useResolvedPath(to);
+  const isActive = useMatch({ path: pathname, end: to === '/' }) !== null;
   const link = (
     <NavLink
       to={to}
       end={to === '/'}
       onClick={closeSidebar}
-      className={({ isActive }) =>
-        cn(
-          'relative flex h-8.5 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-secondary-foreground hover:bg-surface/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-          collapsed && 'md:justify-center md:px-0',
-          isActive &&
-            'bg-surface font-semibold text-foreground shadow-sm ring-1 ring-foreground/5 hover:bg-surface hover:text-foreground',
-        )
-      }
+      className={cn(
+        'relative flex h-8.5 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-secondary-foreground hover:bg-surface/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        collapsed && 'md:justify-center md:px-0',
+        isActive &&
+          'bg-surface font-semibold text-foreground shadow-sm ring-1 ring-foreground/5 hover:bg-surface hover:text-foreground',
+      )}
     >
       <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <span className={cn('flex-1 truncate', collapsed && 'md:sr-only')}>{t(label)}</span>
