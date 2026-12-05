@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { apiPost } from '../../lib/api';
 import { AuthCard } from './AuthLayout';
 import { authErrorMessage } from './errors';
-import { Field } from './Field';
+import { PasswordField } from './PasswordField';
 import { newPasswordField } from './schemas';
 
 /** Opened from the reset email. On success all sessions are gone, so the user signs in again. */
@@ -49,7 +49,7 @@ export function ResetPasswordPage() {
   if (!link.userId || !link.token) {
     return (
       <AuthCard title={t('auth.reset.title')} intro={t('authErrors.invalidToken')}>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" size="lg">
           <Link to="/forgot-password">{t('auth.verify.requestNew')}</Link>
         </Button>
       </AuthCard>
@@ -65,23 +65,21 @@ export function ResetPasswordPage() {
         className="flex flex-col gap-4"
         onSubmit={form.handleSubmit((values) => reset.mutate(values))}
       >
-        <Field
+        <PasswordField
           label={t('auth.reset.newPassword')}
-          type="password"
           autoComplete="new-password"
           hint={t('auth.passwordHint')}
           registration={form.register('newPassword')}
           error={errors.newPassword?.message}
         />
-        <Field
+        <PasswordField
           label={t('auth.reset.confirmPassword')}
-          type="password"
           autoComplete="new-password"
           registration={form.register('confirmPassword')}
           error={errors.confirmPassword?.message}
         />
         {reset.error && <FieldError>{authErrorMessage(reset.error, t)}</FieldError>}
-        <Button type="submit" disabled={reset.isPending}>
+        <Button type="submit" size="lg" disabled={reset.isPending}>
           {t('auth.reset.submit')}
         </Button>
       </form>

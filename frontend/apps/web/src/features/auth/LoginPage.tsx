@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Checkbox, FieldError, Label } from '@nihasdesk/ui';
 import { useMutation } from '@tanstack/react-query';
+import { ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -10,10 +11,11 @@ import { apiPost } from '../../lib/api';
 import { safeReturnTo } from '../session/returnTo';
 import type { Session } from '../session/types';
 import { useStartSession } from '../session/useSession';
-import { AuthCard } from './AuthLayout';
+import { AuthCard, AuthFooter, authLinkClass } from './AuthLayout';
 import { authErrorMessage, isErrorCode } from './errors';
 import { Field } from './Field';
 import { MfaStep } from './MfaStep';
+import { PasswordField } from './PasswordField';
 import { emailField, passwordMax } from './schemas';
 
 export function LoginPage() {
@@ -64,7 +66,7 @@ export function LoginPage() {
   return (
     <AuthCard title={t('auth.login.title')} intro={t('auth.login.intro')}>
       {notice && (
-        <p role="status" className="rounded-md bg-success px-3 py-2 text-[13px] text-success-foreground">
+        <p role="status" className="rounded-md bg-success px-3 py-2 text-sm text-success-foreground">
           {t(notice)}
         </p>
       )}
@@ -80,30 +82,26 @@ export function LoginPage() {
           registration={form.register('email')}
           error={errors.email?.message}
         />
-        <Field
+        <PasswordField
           label={t('auth.password')}
-          type="password"
           autoComplete="current-password"
           registration={form.register('password')}
           error={errors.password?.message}
+          aside={
+            <Link to="/forgot-password" className={`text-xs ${authLinkClass}`}>
+              {t('auth.login.forgot')}
+            </Link>
+          }
         />
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="remember-me"
-              checked={rememberMe}
-              onCheckedChange={(checked) => form.setValue('rememberMe', checked === true)}
-            />
-            <Label htmlFor="remember-me" className="font-normal">
-              {t('auth.rememberMe')}
-            </Label>
-          </div>
-          <Link
-            to="/forgot-password"
-            className="text-[13px] font-medium text-info-foreground hover:underline"
-          >
-            {t('auth.login.forgot')}
-          </Link>
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="remember-me"
+            checked={rememberMe}
+            onCheckedChange={(checked) => form.setValue('rememberMe', checked === true)}
+          />
+          <Label htmlFor="remember-me" className="font-normal">
+            {t('auth.rememberMe')}
+          </Label>
         </div>
         {login.error && (
           <div className="flex flex-col gap-1">
@@ -112,23 +110,27 @@ export function LoginPage() {
               <Link
                 to="/check-email"
                 state={{ email: form.getValues('email') }}
-                className="text-xs font-medium text-info-foreground hover:underline"
+                className={`self-start text-xs ${authLinkClass}`}
               >
                 {t('auth.checkEmail.resend')}
               </Link>
             )}
           </div>
         )}
-        <Button type="submit" disabled={login.isPending}>
+        <Button type="submit" size="lg" disabled={login.isPending}>
           {t('auth.login.submit')}
         </Button>
+        <p className="flex items-center gap-1.5 text-xs text-secondary-foreground">
+          <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
+          {t('auth.login.twoStepHint')}
+        </p>
       </form>
-      <p className="text-center text-[13px] text-secondary-foreground">
+      <AuthFooter>
         {t('auth.login.noAccount')}{' '}
-        <Link to="/signup" className="font-medium text-info-foreground hover:underline">
+        <Link to="/signup" className={authLinkClass}>
           {t('auth.login.signupLink')}
         </Link>
-      </p>
+      </AuthFooter>
     </AuthCard>
   );
 }

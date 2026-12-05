@@ -17,9 +17,9 @@ describe('Sign in', () => {
     const fetchMock = fakeApi({ session: null, post: { '/api/v1/auth/login': () => json(testSession) } });
     await renderApp('/notifications');
 
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     await fillLogin();
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Remember me' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Keep me signed in on this device' }));
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(await screen.findByRole('heading', { name: 'Notifications', level: 1 })).toBeInTheDocument();
@@ -40,6 +40,23 @@ describe('Sign in', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Accedi' }));
 
     expect(await screen.findByText('Email o password non corretti.')).toBeInTheDocument();
+  });
+
+  it('shows the password on request and hides it again', async () => {
+    fakeApi({ session: null });
+    await renderApp('/login');
+
+    const input = await screen.findByLabelText('Password');
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(input).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(toggle);
+    expect(input).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(toggle);
+    expect(input).toHaveAttribute('type', 'password');
   });
 
   it('offers a new confirmation link when the email is not verified yet', async () => {
@@ -222,7 +239,7 @@ describe('Session', () => {
     expect(within(menu).getByText('Workspace owner')).toBeInTheDocument();
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Sign out' }));
 
-    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
     await waitFor(() => expect(callsTo(fetchMock, '/api/v1/auth/logout')).toHaveLength(1));
   });
 });

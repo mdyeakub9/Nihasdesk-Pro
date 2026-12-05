@@ -7,9 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { apiPost } from '../../lib/api';
-import { AuthCard } from '../auth/AuthLayout';
+import { AuthCard, AuthFooter, authLinkClass } from '../auth/AuthLayout';
 import { authErrorMessage, isErrorCode } from '../auth/errors';
 import { Field } from '../auth/Field';
+import { PasswordField } from '../auth/PasswordField';
 import { newPasswordField, requiredText } from '../auth/schemas';
 import type { Session } from '../session/types';
 import { useStartSession } from '../session/useSession';
@@ -60,12 +61,11 @@ export function AcceptInvitationPage() {
   if (!token || preview.isError) {
     return (
       <AuthCard title={t('acceptInvite.invalidTitle')} intro={t('teamErrors.invitationInvalid')}>
-        <Link
-          to="/login"
-          className="text-center text-[13px] font-medium text-info-foreground hover:underline"
-        >
-          {t('auth.backToLogin')}
-        </Link>
+        <AuthFooter>
+          <Link to="/login" className={authLinkClass}>
+            {t('auth.backToLogin')}
+          </Link>
+        </AuthFooter>
       </AuthCard>
     );
   }
@@ -98,28 +98,26 @@ export function AcceptInvitationPage() {
           registration={form.register('name')}
           error={errors.name?.message}
         />
-        <Field
+        <PasswordField
           label={t('auth.password')}
-          type="password"
           autoComplete="new-password"
           hint={t('auth.passwordHint')}
           registration={form.register('password')}
           error={errors.password?.message}
         />
-        <Field
+        <PasswordField
           label={t('auth.reset.confirmPassword')}
-          type="password"
           autoComplete="new-password"
           registration={form.register('confirmPassword')}
           error={errors.confirmPassword?.message}
         />
         {accept.error && <FieldError>{authErrorMessage(accept.error, t)}</FieldError>}
         {hasAccount && (
-          <Link to="/login" className="text-xs font-medium text-info-foreground hover:underline">
+          <Link to="/login" className={`self-start text-xs ${authLinkClass}`}>
             {t('auth.signup.loginLink')}
           </Link>
         )}
-        <Button type="submit" disabled={accept.isPending}>
+        <Button type="submit" size="lg" disabled={accept.isPending}>
           {t('acceptInvite.submit')}
         </Button>
       </form>

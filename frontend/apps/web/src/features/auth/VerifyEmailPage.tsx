@@ -46,11 +46,11 @@ export function VerifyEmailPage() {
       intro={failed ? (broken ? t('authErrors.invalidToken') : authErrorMessage(verify.error, t)) : undefined}
     >
       {failed ? (
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" size="lg">
           <Link to="/check-email">{t('auth.verify.requestNew')}</Link>
         </Button>
       ) : (
-        <p role="status" aria-busy="true" className="text-[13px] text-secondary-foreground">
+        <p role="status" aria-busy="true" className="text-sm text-secondary-foreground">
           {t('auth.verify.working')}
         </p>
       )}

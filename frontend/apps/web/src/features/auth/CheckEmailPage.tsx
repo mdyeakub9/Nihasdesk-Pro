@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { z } from 'zod';
 import { apiPost } from '../../lib/api';
-import { AuthCard } from './AuthLayout';
+import { AuthCard, AuthFooter, authLinkClass } from './AuthLayout';
 import { authErrorMessage } from './errors';
 import { Field } from './Field';
 import { emailField } from './schemas';
@@ -29,7 +29,7 @@ export function CheckEmailPage() {
       intro={knownEmail ? t('auth.checkEmail.text', { email: knownEmail }) : t('auth.checkEmail.textNoEmail')}
     >
       {resend.isSuccess ? (
-        <p role="status" className="rounded-md bg-success px-3 py-2 text-[13px] text-success-foreground">
+        <p role="status" className="rounded-md bg-success px-3 py-2 text-sm text-success-foreground">
           {t('auth.checkEmail.resent')}
         </p>
       ) : (
@@ -48,14 +48,16 @@ export function CheckEmailPage() {
             />
           )}
           {resend.error && <FieldError>{authErrorMessage(resend.error, t)}</FieldError>}
-          <Button type="submit" variant="outline" disabled={resend.isPending}>
+          <Button type="submit" size="lg" variant="outline" disabled={resend.isPending}>
             {t('auth.checkEmail.resend')}
           </Button>
         </form>
       )}
-      <Link to="/login" className="text-center text-[13px] font-medium text-info-foreground hover:underline">
-        {t('auth.backToLogin')}
-      </Link>
+      <AuthFooter>
+        <Link to="/login" className={authLinkClass}>
+          {t('auth.backToLogin')}
+        </Link>
+      </AuthFooter>
     </AuthCard>
   );
 }

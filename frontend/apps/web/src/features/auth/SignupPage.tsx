@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { apiPost } from '../../lib/api';
-import { AuthCard } from './AuthLayout';
+import { AuthCard, AuthFooter, authLinkClass } from './AuthLayout';
 import { authErrorMessage } from './errors';
 import { Field } from './Field';
+import { PasswordField } from './PasswordField';
 import { emailField, newPasswordField, requiredText } from './schemas';
 
 export function SignupPage() {
@@ -63,25 +64,24 @@ export function SignupPage() {
           registration={form.register('email')}
           error={errors.email?.message}
         />
-        <Field
+        <PasswordField
           label={t('auth.password')}
-          type="password"
           autoComplete="new-password"
           hint={t('auth.passwordHint')}
           registration={form.register('password')}
           error={errors.password?.message}
         />
         {signup.error && <FieldError>{authErrorMessage(signup.error, t)}</FieldError>}
-        <Button type="submit" disabled={signup.isPending}>
+        <Button type="submit" size="lg" disabled={signup.isPending}>
           {t('auth.signup.submit')}
         </Button>
       </form>
-      <p className="text-center text-[13px] text-secondary-foreground">
+      <AuthFooter>
         {t('auth.signup.haveAccount')}{' '}
-        <Link to="/login" className="font-medium text-info-foreground hover:underline">
+        <Link to="/login" className={authLinkClass}>
           {t('auth.signup.loginLink')}
         </Link>
-      </p>
+      </AuthFooter>
     </AuthCard>
   );
 }

@@ -342,18 +342,20 @@
     "logout": "Sign out",
     "email": "Email",
     "password": "Password",
+    "showPassword": "Show password",
     "name": "Your name",
     "businessName": "Business name",
-    "rememberMe": "Remember me",
+    "rememberMe": "Keep me signed in on this device",
     "passwordHint": "At least 12 characters. A few words together are easy to remember and hard to guess.",
     "backToLogin": "Back to sign in",
     "login": {
-      "title": "Sign in",
-      "intro": "Welcome back to your inbox.",
+      "title": "Welcome back",
+      "intro": "Sign in to your workspace.",
       "submit": "Sign in",
       "forgot": "Forgot password?",
       "noAccount": "New to Nihasdesk?",
-      "signupLink": "Create an account"
+      "signupLink": "Create an account",
+      "twoStepHint": "If two-step sign-in is on, we’ll ask for your code next."
     },
     "signup": {
       "title": "Create your workspace",
@@ -398,6 +400,38 @@
       "submit": "Continue",
       "useRecovery": "Use a recovery code instead",
       "useCode": "Use the authenticator app instead"
+    },
+    "layout": {
+      "euData": "Customer data stored in the EU"
+    },
+    "showcase": {
+      "label": "About Nihasdesk",
+      "pill": "All your sales channels, one place",
+      "headline": "Every chat answered,",
+      "headlineAccent": "even when you’re offline.",
+      "intro": "The AI answers from your catalog and shop rules. Your team steps in when it matters, and every order waits for a person to approve it.",
+      "picture": "Messages from Messenger, Instagram, WhatsApp, your website, Shopify and WooCommerce arrive in Nihasdesk. The AI and your team turn them into answers, hot leads, order requests and happy customers.",
+      "shopify": "Shopify",
+      "woocommerce": "WooCommerce",
+      "badge": "AI + your team",
+      "answered": "Answered 24/7",
+      "hotLeads": "Hot leads",
+      "orderRequests": "Order requests",
+      "happyCustomers": "Happy customers",
+      "points": {
+        "answers": {
+          "title": "Answers 24/7",
+          "text": "Prices and stock only from your catalog"
+        },
+        "team": {
+          "title": "Your team, in the loop",
+          "text": "The AI hands over when it’s unsure"
+        },
+        "orders": {
+          "title": "Orders you approve",
+          "text": "Nothing is confirmed without a person"
+        }
+      }
     }
   },
   "validation": {

@@ -49,14 +49,14 @@ export function MfaStep({
           registration={form.register('value')}
         />
         {verify.error && <FieldError>{authErrorMessage(verify.error, t)}</FieldError>}
-        <Button type="submit" disabled={verify.isPending}>
+        <Button type="submit" size="lg" disabled={verify.isPending}>
           {t('auth.mfa.submit')}
         </Button>
       </form>
-      <div className="flex flex-col items-center gap-2 text-[13px]">
+      <div className="flex flex-col items-center gap-2 text-sm">
         <button
           type="button"
-          className="font-medium text-info-foreground hover:underline"
+          className="font-semibold text-primary hover:underline"
           onClick={() => {
             setUseRecovery(!useRecovery);
             form.reset({ value: '' });
@@ -66,11 +66,7 @@ export function MfaStep({
           {useRecovery ? t('auth.mfa.useCode') : t('auth.mfa.useRecovery')}
         </button>
         {expired && (
-          <button
-            type="button"
-            className="font-medium text-info-foreground hover:underline"
-            onClick={onRestart}
-          >
+          <button type="button" className="font-semibold text-primary hover:underline" onClick={onRestart}>
             {t('auth.backToLogin')}
           </button>
         )}
