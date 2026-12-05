@@ -10,14 +10,18 @@ import { AuthShowcase } from './AuthShowcase';
  * Public pages (sign in, sign up, …) as a split screen (design canvas "Sign in"): the form on the
  * left, on white, and the dark showcase panel on the right on wide screens. No dashboard chrome.
  * The saved theme still applies; there is no theme switch here, as on the canvas.
+ *
+ * From 1024px the two halves grow equally (canvas: form 1 1 520px, panel 1 1 560px) and the page is
+ * exactly as tall as the screen, so it never scrolls: a form taller than the screen (sign-up on a
+ * short laptop) scrolls inside its own column. Phones scroll the page as usual.
  */
 export function AuthLayout() {
   const { t } = useTranslation();
   useDocumentSettings();
 
   return (
-    <div className="flex min-h-dvh bg-surface">
-      <div className="flex min-w-0 flex-1 flex-col px-6 py-6 sm:px-12 sm:py-8 lg:w-120 lg:flex-none xl:w-130">
+    <div className="flex min-h-dvh bg-surface lg:h-dvh">
+      <div className="flex min-w-0 flex-1 flex-col px-6 py-6 sm:px-12 sm:py-8 lg:basis-130 lg:overflow-y-auto">
         <header className="flex items-center justify-between gap-3">
           <Logo />
           <LanguageSwitcher />
