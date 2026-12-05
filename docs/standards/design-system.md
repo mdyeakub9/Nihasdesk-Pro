@@ -55,3 +55,9 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The AI's handoff note is a centred event line marked "Only your team sees this".
   - The Details tab: avatar, name and "city · speaks …", the lead and channel chips, phone / email / first seen / last active, then Products of interest, Orders, Team notes and AI or person.
   - The AI assistant tab puts the suggested reply in a brand-tinted card with its actions.
+- **Home** (design canvas "Home"): one scrolling column, at most 1040px wide (`max-w-260`).
+  - The header has the date, the greeting with the first name, and New order.
+  - **Needs you** comes first: the chats the AI handed to the team and the order requests a person must approve, newest first, at most five. Each row has a tag (Handoff or Order request), the name, one line of detail, the time and its action (Open / Review).
+  - **Today** has four number tiles (`bg-subtle`, no border): open conversations, chats the AI is handling, order requests and hot leads.
+  - **Recent orders** is a small table of the five newest orders, with "View all". Owners and admins also see **Channels** beside it (connected, Connect, or Coming soon).
+  - Numbers come only from data the dashboard already loads; anything that needs a stats API (AI answers today, hot leads this week, mentions) waits for one.

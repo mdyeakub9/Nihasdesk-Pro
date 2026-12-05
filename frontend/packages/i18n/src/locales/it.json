@@ -64,8 +64,46 @@
     "notNow": "Non ora"
   },
   "home": {
-    "title": "Benvenuto in Nihasdesk",
-    "subtitle": "La tua inbox, l'agente IA e il team in un unico posto."
+    "greeting": {
+      "morning": "Buongiorno, {{name}}",
+      "afternoon": "Buon pomeriggio, {{name}}",
+      "evening": "Buonasera, {{name}}"
+    },
+    "needs": {
+      "title": "Ti aspettano",
+      "count_one": "{{count}} cosa aspetta il team",
+      "count_other": "{{count}} cose aspettano il team",
+      "none": "Niente ti aspetta in questo momento.",
+      "handoff": "Passaggio",
+      "orderRequest": "Richiesta d'ordine",
+      "orderFromAi": "Creata dall'IA dalla chat · una persona la approva",
+      "orderWaiting": "In attesa di approvazione",
+      "open": "Apri",
+      "review": "Rivedi"
+    },
+    "today": {
+      "title": "Oggi",
+      "open": "Conversazioni aperte",
+      "openNote_one": "{{count}} in attesa del team",
+      "openNote_other": "{{count}} in attesa del team",
+      "ai": "Le gestisce l'IA",
+      "aiNote": "conversazioni aperte ora",
+      "orders": "Richieste d'ordine",
+      "ordersNote": "da approvare",
+      "hot": "Lead caldi",
+      "hotNote": "nella posta"
+    },
+    "orders": {
+      "title": "Ordini recenti",
+      "viewAll": "Vedi tutti",
+      "none": "Ancora nessun ordine.",
+      "status": "Stato"
+    },
+    "channels": {
+      "title": "Canali",
+      "connected": "Collegato",
+      "connect": "Collega"
+    }
   },
   "comingSoon": {
     "text": "Questa sezione arriverà presto.",

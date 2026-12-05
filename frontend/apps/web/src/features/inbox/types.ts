@@ -75,6 +75,8 @@ export type ConversationSummary = {
   responder: Responder;
   unread: boolean;
   assignedToMe: boolean;
+  /** For Home's hot-lead count; the details show it with its reason. */
+  leadStatus: LeadStatus;
   preview: string;
   lastMessageAt: string;
 };
@@ -118,7 +120,6 @@ export type Conversation = ConversationSummary & {
   labels: string[];
   /** Team member the conversation is assigned to; the responder chip shows their name. */
   assigneeId: string | null;
-  leadStatus: LeadStatus;
   handoffCount: number;
   /** AI allowed for this conversation at all (PRD 4.8: AI on/off per conversation). */
   aiEnabled: boolean;

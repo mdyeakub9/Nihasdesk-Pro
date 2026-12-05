@@ -64,8 +64,46 @@
     "notNow": "Not now"
   },
   "home": {
-    "title": "Welcome to Nihasdesk",
-    "subtitle": "Your inbox, AI agent and team in one place."
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "needs": {
+      "title": "Needs you",
+      "count_one": "{{count}} thing waits for the team",
+      "count_other": "{{count}} things wait for the team",
+      "none": "Nothing needs you right now.",
+      "handoff": "Handoff",
+      "orderRequest": "Order request",
+      "orderFromAi": "Created by the AI from the chat · a person approves it",
+      "orderWaiting": "Waiting for approval",
+      "open": "Open",
+      "review": "Review"
+    },
+    "today": {
+      "title": "Today",
+      "open": "Open conversations",
+      "openNote_one": "{{count}} waiting for the team",
+      "openNote_other": "{{count}} waiting for the team",
+      "ai": "The AI is handling",
+      "aiNote": "open conversations now",
+      "orders": "Order requests",
+      "ordersNote": "to approve",
+      "hot": "Hot leads",
+      "hotNote": "in the inbox"
+    },
+    "orders": {
+      "title": "Recent orders",
+      "viewAll": "View all",
+      "none": "No orders yet.",
+      "status": "Status"
+    },
+    "channels": {
+      "title": "Channels",
+      "connected": "Connected",
+      "connect": "Connect"
+    }
   },
   "comingSoon": {
     "text": "This section is coming soon.",

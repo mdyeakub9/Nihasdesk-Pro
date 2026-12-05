@@ -138,6 +138,7 @@ function toSummary(c: ApiConversationSummary): Raw<ConversationSummary> {
     responder: c.responder,
     unread: c.unread,
     assigneeId: c.assigneeId,
+    leadStatus: c.leadStatus,
     preview: c.preview,
     lastMessageAt: c.lastMessageAt,
   };
@@ -189,7 +190,6 @@ async function getConversation(id: string): Promise<Raw<Conversation> | null> {
     return {
       ...toSummary(c),
       aiEnabled: c.aiEnabled,
-      leadStatus: c.leadStatus,
       lead: toLead(detail.lead),
       contact: {
         name: detail.contact?.name ?? '',
