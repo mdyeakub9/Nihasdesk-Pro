@@ -46,6 +46,23 @@
   --channel-messenger: #0084ff;
   --channel-facebook: #1877f2;
   --channel-whatsapp: #128c7e;
+
+  /* Illustrated contact avatars (design canvas): background, shape and face ink per variant. */
+  --avatar-1-bg: #fde2d4;
+  --avatar-1-shape: #f2a37c;
+  --avatar-1-ink: #3a1c0e;
+  --avatar-2-bg: #dbe8ff;
+  --avatar-2-shape: #86a9f5;
+  --avatar-2-ink: #102a5c;
+  --avatar-3-bg: #d9f2e6;
+  --avatar-3-shape: #6fcca5;
+  --avatar-3-ink: #0b3d2a;
+  --avatar-4-bg: #ece3ff;
+  --avatar-4-shape: #b39cfb;
+  --avatar-4-ink: #2e1065;
+  --avatar-5-bg: #fff0bf;
+  --avatar-5-shape: #f3c74a;
+  --avatar-5-ink: #4a3405;
 }
 
 .dark {
@@ -123,6 +140,21 @@
   --color-channel-messenger: var(--channel-messenger);
   --color-channel-facebook: var(--channel-facebook);
   --color-channel-whatsapp: var(--channel-whatsapp);
+  --color-avatar-1-bg: var(--avatar-1-bg);
+  --color-avatar-1-shape: var(--avatar-1-shape);
+  --color-avatar-1-ink: var(--avatar-1-ink);
+  --color-avatar-2-bg: var(--avatar-2-bg);
+  --color-avatar-2-shape: var(--avatar-2-shape);
+  --color-avatar-2-ink: var(--avatar-2-ink);
+  --color-avatar-3-bg: var(--avatar-3-bg);
+  --color-avatar-3-shape: var(--avatar-3-shape);
+  --color-avatar-3-ink: var(--avatar-3-ink);
+  --color-avatar-4-bg: var(--avatar-4-bg);
+  --color-avatar-4-shape: var(--avatar-4-shape);
+  --color-avatar-4-ink: var(--avatar-4-ink);
+  --color-avatar-5-bg: var(--avatar-5-bg);
+  --color-avatar-5-shape: var(--avatar-5-shape);
+  --color-avatar-5-ink: var(--avatar-5-ink);
 }
 
 /* The app canvas: background colour with the soft brand glow (ADR 0033). Panels sit on top. */

@@ -89,8 +89,10 @@
     "viewsHeading": "Viste",
     "channelFilter": "Canale",
     "allChannels": "Tutti i canali",
+    "channelsHeading": "Canali",
     "noMatches": "Nessuna conversazione corrisponde ai filtri.",
     "showing": "{{shown}} di {{total}} conversazioni",
+    "newestFirst": "Più recenti prima",
     "views": {
       "mine": "Assegnate a me",
       "open": "Tutte aperte",
@@ -115,12 +117,18 @@
     "done": "Chiudi",
     "reopen": "Riapri",
     "aiOffHint": "L'assistenza IA è disattivata per questa conversazione.",
-    "assign": "Assegna",
-    "close": "Chiudi conversazione",
     "aiAnswering": "Risponde l'IA",
     "teamAnswering": "Risponde il team",
     "takeOver": "Subentra",
-    "returnToAi": "Ridai all'IA"
+    "returnToAi": "Ridai all'IA",
+    "details": "Dettagli",
+    "more": "Azioni della conversazione",
+    "copyLink": "Copia link",
+    "linkCopied": "Link copiato",
+    "linkCopyFailed": "Impossibile copiare il link",
+    "aiOff": "Disattiva l'IA in questa chat",
+    "aiOn": "Attiva l'IA in questa chat",
+    "assignTo": "Assegna a…"
   },
   "message": {
     "history": "Messaggi",

@@ -15,12 +15,12 @@ export function SidePanel({ conversation }: { conversation: Conversation }) {
 
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="flex flex-col">
-      <TabsList aria-label={t('sidePanel.tabs')} className="border-b px-3 py-2">
-        <TabsTrigger value="customer">
+      <TabsList aria-label={t('sidePanel.tabs')} className="flex flex-nowrap gap-5 border-b px-4">
+        <TabsTrigger value="customer" variant="underline">
           <User className="size-4" aria-hidden="true" />
           {t('sidePanel.customer')}
         </TabsTrigger>
-        <TabsTrigger value="assistant">
+        <TabsTrigger value="assistant" variant="underline">
           <Sparkles className="size-4" aria-hidden="true" />
           {t('sidePanel.assistant')}
         </TabsTrigger>
