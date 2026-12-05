@@ -13,8 +13,8 @@ export const buttonVariants = cva(
       size: {
         default: 'h-8 px-3',
         sm: 'h-7 px-2.5',
-        // Auth forms (design canvas "Sign in"): as tall as their 40px fields.
-        lg: 'h-10 px-4 font-semibold',
+        // Auth forms (design canvas "Sign in"): as tall as their 36px fields.
+        lg: 'h-9 px-4 font-semibold',
         icon: 'size-8',
       },
     },
