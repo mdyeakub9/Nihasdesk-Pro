@@ -1,4 +1,13 @@
-import { Button, Dialog, DialogContent, DialogTitle } from '@nihasdesk/ui';
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@nihasdesk/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -35,25 +44,28 @@ export function CreateOrderDialog({
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       {/* Outside clicks don't close it, so a stray click never throws away a half-filled order. */}
-      <DialogContent
-        aria-describedby={undefined}
-        className="max-w-xl"
-        onPointerDownOutside={(event) => event.preventDefault()}
-      >
-        <DialogTitle className="text-base font-semibold">{t('actions.order.title')}</DialogTitle>
+      <DialogContent size="lg" onPointerDownOutside={(event) => event.preventDefault()}>
+        <DialogHeader closeLabel={t('actions.close')}>
+          <DialogTitle>{t('actions.order.title')}</DialogTitle>
+          <DialogDescription>
+            {t(prefill.conversationId ? 'actions.order.introChat' : 'actions.order.intro')}
+          </DialogDescription>
+        </DialogHeader>
         {created ? (
-          <div role="status" className="flex flex-col gap-3 text-[13px]">
-            <p>
-              {t('actions.order.created', { number: created.number })}
-              {created.conversationId && <> {t('actions.order.summarySent')}</>}
-            </p>
-            <div className="flex justify-end gap-2">
+          <>
+            <DialogBody role="status">
+              <p>
+                {t('actions.order.created', { number: created.number })}
+                {created.conversationId && <> {t('actions.order.summarySent')}</>}
+              </p>
+            </DialogBody>
+            <DialogFooter>
               <Button asChild variant="outline">
                 <Link to={`/orders/${created.id}`}>{t('actions.order.open')}</Link>
               </Button>
               <Button onClick={onClose}>{t('actions.close')}</Button>
-            </div>
-          </div>
+            </DialogFooter>
+          </>
         ) : (
           <OrderForm
             initial={{
@@ -74,6 +86,7 @@ export function CreateOrderDialog({
             error={create.error}
             onSubmit={(input) => create.mutate(input, { onSuccess: setCreated })}
             onCancel={onClose}
+            inDialog
           />
         )}
       </DialogContent>

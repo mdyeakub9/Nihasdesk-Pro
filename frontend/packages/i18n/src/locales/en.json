@@ -20,7 +20,10 @@
   "sidebar": {
     "navigation": "Main navigation",
     "onDuty": "On duty",
-    "workspaceSettings": "Workspace settings"
+    "workspaceSettings": "Workspace settings",
+    "workspaceMenu": "Workspace menu",
+    "workspace": "Workspace",
+    "invitePeople": "Invite people"
   },
   "roles": {
     "owner": "Workspace owner",
@@ -469,7 +472,8 @@
   "account": {
     "reauth": {
       "title": "Confirm it’s you",
-      "intro": "Enter your password to continue. You won’t be asked again for 10 minutes.",
+      "intro": "Enter your password to continue.",
+      "window": "You won’t be asked again for 10 minutes.",
       "submit": "Confirm"
     },
     "reminder": {
@@ -903,6 +907,8 @@
     },
     "order": {
       "title": "Create order",
+      "intro": "A person creates it, so it’s confirmed and takes the stock.",
+      "introChat": "A person creates it, so it’s confirmed and takes the stock. The customer gets the summary in the chat.",
       "create": "Create order",
       "created": "Order #{{number}} is confirmed and the stock is updated.",
       "open": "Open order",

@@ -20,7 +20,10 @@
   "sidebar": {
     "navigation": "Navigazione principale",
     "onDuty": "In servizio",
-    "workspaceSettings": "Impostazioni del workspace"
+    "workspaceSettings": "Impostazioni del workspace",
+    "workspaceMenu": "Menu del workspace",
+    "workspace": "Workspace",
+    "invitePeople": "Invita persone"
   },
   "roles": {
     "owner": "Titolare",
@@ -469,7 +472,8 @@
   "account": {
     "reauth": {
       "title": "Conferma che sei tu",
-      "intro": "Inserisci la password per continuare. Non te la chiederemo di nuovo per 10 minuti.",
+      "intro": "Inserisci la password per continuare.",
+      "window": "Non te la chiederemo di nuovo per 10 minuti.",
       "submit": "Conferma"
     },
     "reminder": {
@@ -903,6 +907,8 @@
     },
     "order": {
       "title": "Crea ordine",
+      "intro": "Lo crea una persona, quindi è confermato e scala dal magazzino.",
+      "introChat": "Lo crea una persona, quindi è confermato e scala dal magazzino. Il cliente riceve il riepilogo in chat.",
       "create": "Crea ordine",
       "created": "L’ordine #{{number}} è confermato e il magazzino è aggiornato.",
       "open": "Apri ordine",

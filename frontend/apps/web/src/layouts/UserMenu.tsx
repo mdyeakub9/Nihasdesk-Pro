@@ -1,11 +1,9 @@
 import {
   Avatar,
-  Badge,
   cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@nihasdesk/ui';
@@ -17,8 +15,8 @@ import { useLogout, useSession } from '../features/session/useSession';
 import { useUiStore } from '../stores/ui-store';
 
 /**
- * The signed-in person's menu at the foot of the rail (ADR 0033, Intercom pattern): who you are,
- * on duty, Preferences, a quick light/dark switch and sign out. Language lives in Preferences.
+ * The signed-in person's menu at the foot of the sidebar (ADR 0033, design canvas "Dropdowns"): who
+ * you are, on duty, Preferences, a quick light/dark switch and sign out. Language lives in Preferences.
  */
 export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useTranslation();
@@ -50,17 +48,21 @@ export function UserMenu({ collapsed = false }: { collapsed?: boolean }) {
           </span>
         </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="end" className="w-64">
-        <DropdownMenuLabel className="flex items-center gap-2">
+      <DropdownMenuContent side="right" align="end">
+        {/* Who you are (design canvas "Dropdowns"): name, email, then on duty and the role. */}
+        <div className="flex items-center gap-2.5 px-2.5 pt-2 pb-1.5">
           <Avatar name={session.user.name} size="md" />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium">{session.user.name}</span>
-            <span className="text-xs text-secondary-foreground">{t(`roles.${session.role}`)}</span>
+            <span className="truncate font-bold">{session.user.name}</span>
+            <span className="truncate text-xs text-secondary-foreground">{session.user.email}</span>
           </span>
-        </DropdownMenuLabel>
-        <div className="px-2 pb-1.5">
-          <Badge tone="success">{t('sidebar.onDuty')}</Badge>
         </div>
+        <p className="flex items-center gap-1.5 px-2.5 pb-2 text-xs text-secondary-foreground">
+          <span aria-hidden="true" className="size-2 rounded-full bg-success-foreground" />
+          <span>{t('sidebar.onDuty')}</span>
+          <span aria-hidden="true">·</span>
+          <span>{t(`roles.${session.role}`)}</span>
+        </p>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link to="/settings/preferences" onClick={closeSidebar}>

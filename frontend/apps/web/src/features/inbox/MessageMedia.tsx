@@ -32,8 +32,9 @@ function ImageViewer({ attachment, onClose }: { attachment: Attachment; onClose:
     <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent
         aria-describedby={undefined}
-        overlayClassName="bg-foreground/70"
-        className="w-auto max-w-full items-end gap-2 border-0 bg-transparent p-0 shadow-none"
+        bare
+        overlayClassName="bg-overlay-strong"
+        className="max-w-full items-end gap-2.5"
       >
         <DialogTitle className="sr-only">{t('media.viewer')}</DialogTitle>
         <Button size="sm" variant="outline" onClick={onClose}>
@@ -43,7 +44,7 @@ function ImageViewer({ attachment, onClose }: { attachment: Attachment; onClose:
         <img
           src={attachment.url}
           alt={t('media.kind.image')}
-          className="max-h-[85vh] max-w-full rounded-lg bg-surface object-contain"
+          className="max-h-[85vh] max-w-full rounded-xl bg-surface object-contain shadow-dialog"
         />
       </DialogContent>
     </Dialog>

@@ -28,3 +28,15 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - Language and theme are in Settings → Preferences.
   - On phones the rail is a drawer and a slim bar opens it.
   - On the canvas, use `text-secondary-foreground` (muted fails AA there).
+- **Menus** (`DropdownMenu`, design canvas "Dropdowns"): one look everywhere.
+  - A white card (`w-68`, 12px corners, `shadow-popover`) with 34px rows and a grey icon on the left.
+  - `DropdownMenuShortcut` puts a key hint on the right, but only for keys that really work.
+  - `DropdownMenuHint` puts the reason under a disabled item; link it with `aria-describedby`.
+  - `DropdownMenuLabel` is a small uppercase group heading.
+  - Never hand-build a menu: Radix gives the keys (arrows, Enter, Escape) and focus return.
+- **Dialogs** (`Dialog`, design canvas "Modals"): a dimmed page (`bg-overlay`) and a white card with 16px corners (`shadow-dialog`).
+  - `DialogHeader` holds the title, description, an optional icon tile and the close button (`closeLabel`).
+  - `DialogBody` holds the content. `DialogFooter` puts the buttons bottom right on a light strip: Cancel is `outline`, the main action solid.
+  - Sizes: `sm` (400px) for confirmations, `md` (520px) for short forms, `lg` (640px) for orders.
+  - A form wraps body and footer with `className="contents"`.
+  - `bare` drops the card for content with its own frame (the photo viewer, `bg-overlay-strong`).
