@@ -644,7 +644,6 @@
     "handle": "Handle: {{handle}}",
     "sections": {
       "details": "Dettagli",
-      "options": "Opzioni",
       "variants_one": "{{count}} variante",
       "variants_other": "{{count}} varianti",
       "organize": "Organizzazione"
@@ -653,7 +652,6 @@
     "addOption": "Aggiungi opzione",
     "removeOption": "Rimuovi opzione {{number}}",
     "addVariant": "Aggiungi variante",
-    "removeVariant": "Rimuovi variante {{number}}",
     "variantNumber": "Variante {{number}}",
     "fields": {
       "title": "Titolo",
@@ -665,15 +663,12 @@
       "tags": "Tag (separati da virgola)",
       "optionName": "Opzione {{number}}",
       "price": "Prezzo",
-      "compareAtPrice": "Prezzo di confronto",
-      "cost": "Costo (solo team)",
       "currency": "Valuta",
       "sku": "SKU",
       "barcode": "Codice a barre (EAN/UPC)",
       "weight": "Peso (g)",
       "inventoryPolicy": "Se esaurito",
       "trackInventory": "Monitora magazzino",
-      "stock": "Disponibili",
       "requiresShipping": "Richiede spedizione",
       "photo": "Foto"
     },
@@ -774,7 +769,44 @@
       "soldOutVariants_one": "{{names}} è esaurita: l’IA propone solo le varianti disponibili.",
       "soldOutVariants_other": "{{names}} sono esaurite: l’IA propone solo le varianti disponibili."
     },
-    "savedWhen": "Salvato {{when}}"
+    "savedWhen": "Salvato {{when}}",
+    "differs": "Diverso per ogni variante",
+    "variantTable": {
+      "caption": "Varianti",
+      "standard": "Standard",
+      "columns": {
+        "variant": "Variante",
+        "stock": "Magazzino",
+        "status": "Stato",
+        "compareAt": "Prezzo di confronto",
+        "actions": "Azioni"
+      },
+      "status": {
+        "inStock": "Disponibile",
+        "outOfStock": "Esaurito",
+        "keepsSelling": "Continua a vendere",
+        "onSale": "In vendita"
+      },
+      "skuOf": "SKU di {{name}}",
+      "stockOf": "Magazzino di {{name}}",
+      "priceOf": "Prezzo di {{name}}",
+      "compareAtOf": "Prezzo di confronto di {{name}}",
+      "more": "Altro su {{name}}",
+      "details": "Dettagli di {{name}}",
+      "remove": "Rimuovi {{name}}",
+      "cost": "Costo",
+      "costHint": "Solo per il team, mai inviato all’IA.",
+      "margin": "Margine",
+      "optionPlaceholder": "Taglia o Colore",
+      "values": "Valori dell’opzione {{number}}",
+      "noValues": "Ancora nessun valore"
+    },
+    "stockShipping": {
+      "title": "Magazzino e spedizione",
+      "outOfStock": "Quando una variante è esaurita",
+      "outOfStockHint": "Con Smetti di vendere, l’IA propone solo le varianti disponibili.",
+      "shippingHint": "Disattivalo per ciò che non spedisci, come servizi o buoni regalo."
+    }
   },
   "aiSettings": {
     "title": "Assistente IA",

@@ -644,7 +644,6 @@
     "handle": "Handle: {{handle}}",
     "sections": {
       "details": "Details",
-      "options": "Options",
       "variants_one": "{{count}} variant",
       "variants_other": "{{count}} variants",
       "organize": "Organize"
@@ -653,7 +652,6 @@
     "addOption": "Add option",
     "removeOption": "Remove option {{number}}",
     "addVariant": "Add variant",
-    "removeVariant": "Remove variant {{number}}",
     "variantNumber": "Variant {{number}}",
     "fields": {
       "title": "Title",
@@ -665,15 +663,12 @@
       "tags": "Tags (comma separated)",
       "optionName": "Option {{number}}",
       "price": "Price",
-      "compareAtPrice": "Compare-at price",
-      "cost": "Cost (team only)",
       "currency": "Currency",
       "sku": "SKU",
       "barcode": "Barcode (EAN/UPC)",
       "weight": "Weight (g)",
       "inventoryPolicy": "When out of stock",
       "trackInventory": "Track stock",
-      "stock": "In stock",
       "requiresShipping": "Needs shipping",
       "photo": "Photo"
     },
@@ -774,7 +769,44 @@
       "soldOutVariants_one": "{{names}} is out of stock: the AI offers only variants in stock.",
       "soldOutVariants_other": "{{names}} are out of stock: the AI offers only variants in stock."
     },
-    "savedWhen": "Saved {{when}}"
+    "savedWhen": "Saved {{when}}",
+    "differs": "Differs per variant",
+    "variantTable": {
+      "caption": "Variants",
+      "standard": "Standard",
+      "columns": {
+        "variant": "Variant",
+        "stock": "Stock",
+        "status": "Status",
+        "compareAt": "Compare-at",
+        "actions": "Actions"
+      },
+      "status": {
+        "inStock": "In stock",
+        "outOfStock": "Out of stock",
+        "keepsSelling": "Keeps selling",
+        "onSale": "On sale"
+      },
+      "skuOf": "SKU of {{name}}",
+      "stockOf": "Stock of {{name}}",
+      "priceOf": "Price of {{name}}",
+      "compareAtOf": "Compare-at price of {{name}}",
+      "more": "More about {{name}}",
+      "details": "Details of {{name}}",
+      "remove": "Remove {{name}}",
+      "cost": "Cost",
+      "costHint": "Team only, never sent to the AI.",
+      "margin": "Margin",
+      "optionPlaceholder": "Size or Colour",
+      "values": "Values of option {{number}}",
+      "noValues": "No values yet"
+    },
+    "stockShipping": {
+      "title": "Stock and shipping",
+      "outOfStock": "When a variant is out of stock",
+      "outOfStockHint": "With Stop selling, the AI offers only variants in stock.",
+      "shippingHint": "Turn it off for things you don’t send, like services or gift cards."
+    }
   },
   "aiSettings": {
     "title": "AI assistant",

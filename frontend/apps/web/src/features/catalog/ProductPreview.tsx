@@ -1,7 +1,7 @@
 import { Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { imageSrc, type InventoryPolicy } from './api';
-import { formatMoney, parseMoney } from './money';
+import { displayMoney, parseMoney } from './money';
 
 /** What the preview needs from one variant, as typed in the form (not saved yet). */
 export type PreviewVariant = {
@@ -52,13 +52,7 @@ export function ProductPreview({
     (low, p) => (!low || p.price < low.price ? p : low),
     undefined,
   );
-  const money = (cents: number, currency: string) => {
-    try {
-      return formatMoney(cents, currency.trim().toUpperCase(), language);
-    } catch {
-      return formatMoney(cents, 'EUR', language);
-    }
-  };
+  const money = (cents: number, currency: string) => displayMoney(cents, currency, language);
   const subtitle = cheapest
     ? onSale.every((p) => p.price === cheapest.price)
       ? money(cheapest.price, cheapest.v.currency)

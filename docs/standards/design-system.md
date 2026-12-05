@@ -72,6 +72,11 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The list works like Orders: the title with its line ("The AI answers prices and stock only from here."), Import CSV and Add product, underline tabs All · Active · Draft · Archived, and the search.
   - The table has Product (photo, name, brand · category), Status, Stock (red at 0), Variants and Price. Only Active is coloured; Draft and Archived are grey pills told apart by their word.
   - The editor has a header bar: "Products / name" breadcrumb, status, "Saved … ago", Discard (back to the saved product) and Save.
-  - The main column has Photos (the main photo is a big tile, Add is the last tile), Product, Options and Variants. The side column has Customer preview, Organize and Status, and stacks below 1280px.
+  - The main column has Photos (the main photo is a big tile, Add is the last tile), Product, Variants, then Stock and shipping. The side column has Customer preview, Organize and Status, and stacks below 1280px.
+  - **Variants** starts with the options: one row each with its name, chips of the values in use and remove, then Add option (at most 3). The Track stock switch in the heading sets every variant.
+  - The variant table has Variant (photo and name), SKU, Stock, Status, Price and Compare-at. Inputs in a row are named by column and variant ("Price of Black"). A product without options has one row, "Standard".
+  - Status follows the server's rule: In stock (green), Out of stock (red), Keeps selling (amber, sold at 0) or On sale (green, not tracked). Stock says "Not tracked" when it is off.
+  - **More** opens a row under the variant with the option values, Cost ("team only, never sent to the AI"), Margin (read only), Barcode, Weight, Currency, When out of stock, Track stock, Needs shipping and the photo. A new variant opens it, and so does an error inside it. Members see every row open.
+  - **Stock and shipping** sets every variant at once: Stop selling · Keep selling (a segmented control with `aria-pressed`) and a Needs shipping switch. When variants differ it says "Differs per variant"; one variant changes under More.
   - **Customer preview** follows the server's card (RichRenderer), not the mockup. It shows the main photo, the name, then the price of the variants on sale ("from …" when they differ) or "Sold out", and the three buttons. It names variants that are out of stock.
   - Each part is a bordered section (`rounded-lg border p-4.5`) with a `text-sm font-bold` heading.
