@@ -32,9 +32,10 @@ public interface IContactDirectory
 {
     /// <summary>
     /// The contact behind a channel address, created on first contact (PRD 4.5). <paramref name="name"/>
-    /// only fills an empty name; it never overwrites what the team entered.
+    /// only fills an empty name; it never overwrites what the team entered. <paramref name="seenAt"/> is the
+    /// message's time: the lead's last activity (Issue #157 PR 2), never moved back.
     /// </summary>
-    Task<Guid> FindOrCreateAsync(string channel, string externalId, string? name, CancellationToken cancellationToken);
+    Task<Guid> FindOrCreateAsync(string channel, string externalId, string? name, DateTimeOffset seenAt, CancellationToken cancellationToken);
 
     /// <summary>The contact's address on <paramref name="channel"/> (e.g. the Messenger PSID), for sending replies.</summary>
     Task<string?> FindChannelIdAsync(Guid contactId, string channel, CancellationToken cancellationToken);

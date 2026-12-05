@@ -39,10 +39,23 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(254)")
                         .HasColumnName("email");
 
+                    b.Property<DateTimeOffset?>("FollowUpAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("follow_up_at");
+
+                    b.Property<string>("FollowUpNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("follow_up_note");
+
                     b.Property<string>("Language")
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)")
                         .HasColumnName("language");
+
+                    b.Property<DateTimeOffset>("LastActivityAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_activity_at");
 
                     b.Property<string>("LeadReason")
                         .HasMaxLength(30)
@@ -88,6 +101,10 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("notes");
 
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
@@ -111,6 +128,19 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_contacts_tenant_id");
+
+                    b.HasIndex("TenantId", "FollowUpAt")
+                        .HasDatabaseName("ix_contacts_tenant_id_follow_up_at")
+                        .HasFilter("follow_up_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "LeadStatus")
+                        .HasDatabaseName("ix_contacts_tenant_id_lead_status");
+
+                    b.HasIndex("TenantId", "OwnerId")
+                        .HasDatabaseName("ix_contacts_tenant_id_owner_id");
+
+                    b.HasIndex("TenantId", "LastActivityAt", "Id")
+                        .HasDatabaseName("ix_contacts_tenant_id_last_activity_at_id");
 
                     b.ToTable("contacts", "contacts");
                 });
@@ -161,6 +191,49 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasDatabaseName("ix_contact_identities_tenant_id_channel_external_id");
 
                     b.ToTable("contact_identities", "contacts");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.ContactTag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ContactId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contact_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tag_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contact_tags");
+
+                    b.HasIndex("ContactId")
+                        .HasDatabaseName("ix_contact_tags_contact_id");
+
+                    b.HasIndex("TagId")
+                        .HasDatabaseName("ix_contact_tags_tag_id");
+
+                    b.HasIndex("TenantId", "ContactId", "TagId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_contact_tags_tenant_id_contact_id_tag_id");
+
+                    b.ToTable("contact_tags", "contacts");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.LeadEvent", b =>
@@ -294,6 +367,47 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                     b.ToTable("product_interests", "contacts");
                 });
 
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name_key");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tags");
+
+                    b.HasIndex("TenantId", "NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tags_tenant_id_name_key");
+
+                    b.ToTable("tags", "contacts");
+                });
+
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.ContactIdentity", b =>
                 {
                     b.HasOne("Nihasdesk.Modules.Contacts.Domain.Contact", null)
@@ -302,6 +416,23 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contact_identities_contacts_contact_id");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.ContactTag", b =>
+                {
+                    b.HasOne("Nihasdesk.Modules.Contacts.Domain.Contact", null)
+                        .WithMany()
+                        .HasForeignKey("ContactId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_contact_tags_contacts_contact_id");
+
+                    b.HasOne("Nihasdesk.Modules.Contacts.Domain.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_contact_tags_tags_tag_id");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.LeadEvent", b =>

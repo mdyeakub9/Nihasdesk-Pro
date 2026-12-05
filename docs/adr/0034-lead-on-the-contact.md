@@ -43,6 +43,18 @@ A new contract `IContactLead` (in process, like `IContactInterest`, owner decisi
 
 The inbox API keeps its shape: the conversation summary's `leadStatus` is now the contact's status, `PATCH /conversations/{id}` with `leadStatus` (and the new optional `lostReason`) changes the contact, and the detail's `lead` reads the contact's reason.
 
+### 4b. Working the leads (PR 2)
+`/api/v1/leads` and `/api/v1/tags` live in the Contacts module, because a lead is a contact:
+- **Owner** (`owner_id`): the team member who follows the lead up. It is separate from the conversation assignee and the two are not synced (owner decision 3); only a current team member can be owner.
+- **Follow-up** (`follow_up_at`, note up to 500 characters): one per lead; clearing the time clears the note. The reminder notification comes in PR 5 (owner decision 2).
+- **Tags**: per workspace, up to 100, names up to 30 characters, unique ignoring case; up to 10 per lead. Any member creates and applies them, Owner and Admin rename and delete (owner decision 1).
+- **Last activity** (`last_activity_at`): the newest customer message, kept by `IContactDirectory.FindOrCreateAsync` on every inbound message; the list is sorted by it by default (also by created, or by follow-up).
+- Owner, follow-up and tag changes go on the timeline (`owner_changed`, `follow_up_changed`, `tag_added`, `tag_removed`; a tag's name is stored so the entry outlives a deleted tag).
+- **Bulk** changes take up to 100 leads; IDs of another workspace are skipped like unknown ones.
+- **CSV export**: Owner and Admin, the list's filters, at most 5000 rows (header `X-Export-Truncated` when cut), audited `leads.exported`, cells starting with `= + - @` get a leading `'` (SEC-23).
+- Product names on the lead detail come through `Contacts.Contracts.ILeadProductTitles`, implemented by Commerce, so Contacts does not reference Commerce.
+- The inbox list takes `contactId`, so the lead detail can list the person's conversations.
+
 ### 5. Moving the data: expand → migrate → contract
 - **Expand (PR 1):** additive migration `AddLeadToContacts`: new nullable columns (status with default `new`), the `lead_events` table, and a backfill in the same migration. Each contact gets the strongest status of its conversations (`customer` > `hot` > `spam` > `support` > `new`) with the reason of that conversation, and `source_channel` from its first channel identity. The backfill reads `inbox.conversations` only when it exists (Contacts migrates before Inbox; a new database has no data to move).
 - From PR 1 on, the Inbox no longer reads or writes `inbox.conversations.lead_status` and `lead_reason*`; the columns stay mapped so inserts keep working.

@@ -54,6 +54,11 @@ internal sealed class ConversationsHandler(
             var id => conversations.Where(c => c.AssigneeId == Guid.Parse(id)),
         };
 
+        if (query.ContactId is { } contactId)
+        {
+            conversations = conversations.Where(c => c.ContactId == contactId);
+        }
+
         if (PageCursor.TryDecode(query.Cursor, out var cursor))
         {
             conversations = conversations.Where(c =>

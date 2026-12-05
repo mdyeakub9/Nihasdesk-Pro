@@ -8,7 +8,7 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure;
 
 internal sealed class ContactDirectory(ContactsDbContext db, ITenantContext tenant) : IContactDirectory
 {
-    public async Task<Guid> FindOrCreateAsync(string channel, string externalId, string? name, CancellationToken cancellationToken)
+    public async Task<Guid> FindOrCreateAsync(string channel, string externalId, string? name, DateTimeOffset seenAt, CancellationToken cancellationToken)
     {
         if (!ChannelKind.All.Contains(channel))
         {
@@ -18,10 +18,14 @@ internal sealed class ContactDirectory(ContactsDbContext db, ITenantContext tena
         if (await FindAsync(channel, externalId, cancellationToken) is { } existing)
         {
             await SuggestNameAsync(existing, name, cancellationToken);
+            // One conditional update, so an older message (a late webhook) never moves it back.
+            await db.Contacts
+                .Where(c => c.Id == existing && c.LastActivityAt < seenAt)
+                .ExecuteUpdateAsync(s => s.SetProperty(c => c.LastActivityAt, seenAt), cancellationToken);
             return existing;
         }
 
-        var contact = Contact.Create(tenant.TenantId, name, channel);
+        var contact = Contact.Create(tenant.TenantId, name, channel, seenAt);
         db.Contacts.Add(contact);
         db.Identities.Add(ContactIdentity.Create(tenant.TenantId, contact.Id, channel, externalId));
         try

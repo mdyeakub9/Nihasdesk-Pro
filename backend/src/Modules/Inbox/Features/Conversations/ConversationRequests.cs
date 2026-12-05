@@ -17,6 +17,8 @@ internal sealed record ListConversationsQuery(
     // "me", "unassigned" or a member's user ID.
     [FromQuery] string? Assignee,
     [FromQuery] bool? Unread,
+    // One customer's conversations (the lead drawer, Issue #157).
+    [FromQuery] Guid? ContactId,
     [FromQuery] string? Cursor,
     [FromQuery] int? Limit);
 

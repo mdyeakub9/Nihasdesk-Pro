@@ -48,8 +48,52 @@ internal sealed class Contact : TenantEntity
     /// <summary>The channel of the first message (<see cref="ChannelKind"/>); null for contacts from before ADR 0034 without one.</summary>
     public string? SourceChannel { get; private set; }
 
-    public static Contact Create(Guid tenantId, string? name, string? sourceChannel = null) =>
-        new(tenantId, Clean(name, NameMaxLength)) { SourceChannel = sourceChannel };
+    public const int FollowUpNoteMaxLength = 500;
+
+    /// <summary>The team member who follows the lead up (Issue #157 PR 2); apart from the conversation's assignee.</summary>
+    public Guid? OwnerId { get; private set; }
+
+    /// <summary>When to get back to the lead; a time in the past is overdue.</summary>
+    public DateTimeOffset? FollowUpAt { get; private set; }
+
+    public string? FollowUpNote { get; private set; }
+
+    /// <summary>The customer's last message (or when the contact was created): the lead list's "recent" order.</summary>
+    public DateTimeOffset LastActivityAt { get; private set; }
+
+    /// <param name="seenAt">The first message's time; contacts made without one (tests) start now.</param>
+    public static Contact Create(Guid tenantId, string? name, string? sourceChannel = null, DateTimeOffset? seenAt = null) =>
+        new(tenantId, Clean(name, NameMaxLength)) { SourceChannel = sourceChannel, LastActivityAt = seenAt ?? DateTimeOffset.UtcNow };
+
+    /// <summary>Who follows the lead up; null clears it. The caller has checked the member is on this team. Null when nothing changed.</summary>
+    public LeadChange? SetOwner(Guid? ownerId)
+    {
+        if (ownerId == OwnerId)
+        {
+            return null;
+        }
+
+        var change = new LeadChange(OwnerId?.ToString(), ownerId?.ToString(), null);
+        OwnerId = ownerId;
+        return change;
+    }
+
+    /// <summary>When to get back to the lead and why; a null time clears both. Null when nothing changed.</summary>
+    public LeadChange? SetFollowUp(DateTimeOffset? at, string? note)
+    {
+        var cleanNote = at is null ? null : Clean(note, FollowUpNoteMaxLength);
+        if (at == FollowUpAt && cleanNote == FollowUpNote)
+        {
+            return null;
+        }
+
+        var change = new LeadChange(Iso(FollowUpAt), Iso(at), null);
+        FollowUpAt = at;
+        FollowUpNote = cleanNote;
+        return change;
+    }
+
+    private static string? Iso(DateTimeOffset? at) => at?.ToUniversalTime().ToString("O", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>
     /// A team member's choice wins over everything (ADR 0034 §2); the code reason explained the old status,

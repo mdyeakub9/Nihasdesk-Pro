@@ -234,7 +234,7 @@ public sealed partial class TeamTests(AuthFixture fixture)
     }
 
     /// <summary>Invites someone with <paramref name="role"/> and accepts; returns their signed-in client and user ID.</summary>
-    private async Task<(ApiClient Client, string UserId)> JoinAsync(ApiClient owner, string role)
+    internal async Task<(ApiClient Client, string UserId)> JoinAsync(ApiClient owner, string role)
     {
         var invite = await InviteAsync(owner, AuthFixture.NewEmail(), role);
         var client = Api.CreateApiClient();
@@ -243,7 +243,7 @@ public sealed partial class TeamTests(AuthFixture fixture)
         return (client, me.GetProperty("user").GetProperty("id").GetString()!);
     }
 
-    private static async Task<string> UserIdAsync(ApiClient client) =>
+    internal static async Task<string> UserIdAsync(ApiClient client) =>
         (await client.Http.GetFromJsonAsync<JsonElement>("/api/v1/me")).GetProperty("user").GetProperty("id").GetString()!;
 
     private async Task<string?> PreviewCode(string token)
