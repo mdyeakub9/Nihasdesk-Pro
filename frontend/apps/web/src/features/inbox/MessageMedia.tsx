@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatSize } from '../../lib/format';
 import type { Attachment, AttachmentFailure } from './types';
+import { VoiceNote } from './VoiceNote';
 
 /*
  * Media a customer sent (PRD 4.4, ADR 0031). Files come from the API's media endpoint, which checks
@@ -120,22 +121,12 @@ function FileAttachment({ attachment }: { attachment: Attachment }) {
 }
 
 function SavedAttachment({ attachment }: { attachment: Attachment }) {
-  const { t } = useTranslation();
   switch (attachment.kind) {
     case 'image':
     case 'sticker':
       return <ImageAttachment attachment={attachment} />;
     case 'audio':
-      // Duration comes from the player; the transcription follows with Issue #85.
-      return (
-        <audio
-          controls
-          preload="metadata"
-          src={attachment.url}
-          aria-label={t('media.kind.audio')}
-          className="max-w-72"
-        />
-      );
+      return <VoiceNote id={attachment.id} url={attachment.url ?? ''} />;
     default:
       return <FileAttachment attachment={attachment} />;
   }

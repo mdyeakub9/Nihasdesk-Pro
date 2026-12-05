@@ -195,6 +195,15 @@
       "file": "File",
       "sticker": "Sticker"
     },
+    "voice": {
+      "play": "Play voice note",
+      "pause": "Pause voice note",
+      "position": "Position",
+      "positionText": "{{current}} of {{total}}",
+      "speed": "Playback speed {{speed}}",
+      "failed": "Can't play this voice note",
+      "download": "Download"
+    },
     "loading": {
       "image": "Loading photo…",
       "audio": "Loading voice note…",

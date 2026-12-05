@@ -195,6 +195,15 @@
       "file": "File",
       "sticker": "Sticker"
     },
+    "voice": {
+      "play": "Riproduci il messaggio vocale",
+      "pause": "Metti in pausa il messaggio vocale",
+      "position": "Posizione",
+      "positionText": "{{current}} di {{total}}",
+      "speed": "Velocità {{speed}}",
+      "failed": "Impossibile riprodurre il messaggio vocale",
+      "download": "Scarica"
+    },
     "loading": {
       "image": "Caricamento foto…",
       "audio": "Caricamento messaggio vocale…",
