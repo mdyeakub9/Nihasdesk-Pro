@@ -67,6 +67,16 @@
       "afternoon": "Good afternoon, {{name}}",
       "evening": "Good evening, {{name}}"
     },
+    "summary": {
+      "chats_one": "{{count}} chat waits for the team",
+      "chats_other": "{{count}} chats wait for the team",
+      "orders_one": "{{count}} order needs approval",
+      "orders_other": "{{count}} orders need approval",
+      "waiting": "{{list}}.",
+      "calm": "All caught up: nothing waits for the team.",
+      "ai_one": "The AI is handling {{count}} chat.",
+      "ai_other": "The AI is handling {{count}} chats."
+    },
     "needs": {
       "title": "Needs you",
       "count_one": "{{count}} thing waits for the team",
@@ -77,7 +87,9 @@
       "orderFromAi": "Created by the AI from the chat · a person approves it",
       "orderWaiting": "Waiting for approval",
       "open": "Open",
-      "review": "Review"
+      "review": "Review",
+      "openInbox": "Open inbox",
+      "allDone": "All caught up"
     },
     "today": {
       "title": "Today",
@@ -95,12 +107,15 @@
       "title": "Recent orders",
       "viewAll": "View all",
       "none": "No orders yet.",
-      "status": "Status"
+      "status": "Status",
+      "byAi": "AI"
     },
     "channels": {
       "title": "Channels",
       "connected": "Connected",
-      "connect": "Connect"
+      "connect": "Connect",
+      "manage": "Manage",
+      "manageLabel": "Manage channels"
     }
   },
   "comingSoon": {

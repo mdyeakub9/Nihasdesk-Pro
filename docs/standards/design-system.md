@@ -62,11 +62,21 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The AI's handoff note is a centred event line marked "Only your team sees this".
   - The Details tab: avatar, name and "city · speaks …", the lead and channel chips, phone / email / first seen / last active, then Products of interest, Orders, Team notes and AI or person.
   - The AI assistant tab puts the suggested reply in a brand-tinted card with its actions.
-- **Home** (design canvas "Home"): one scrolling column, at most 1040px wide (`max-w-260`).
-  - The header has the date, the greeting with the first name, and New order.
-  - **Needs you** comes first: the chats the AI handed to the team and the order requests a person must approve, newest first, at most five. Each row has a tag (Handoff or Order request), the name, one line of detail, the time and its action (Open / Review).
-  - **Today** has four number tiles (`bg-subtle`, no border): open conversations, chats the AI is handling, order requests and hot leads.
-  - **Recent orders** is a small table of the five newest orders, with "View all". Owners and admins also see **Channels** beside it (connected, Connect, or Coming soon).
+- **Home** (design canvas "Home", made livelier at the owner's request): one scrolling column, at most 1040px wide (`max-w-260`).
+  - The header is a card with a soft brand glow (`hero-glow`, a background only; the button stays solid). It has the date, the greeting with the first name, one summary line, and New order.
+    - The summary line says what waits ("1 chat waits for the team and 1 order needs approval"), or "All caught up", then how many chats the AI is handling.
+    - It stays empty while the numbers load, so it never shows a wrong "All caught up".
+  - **Today** comes next: four white tiles with a border and a tinted icon (open conversations, chats the AI is handling, order requests, hot leads).
+    - The label is a link that covers the tile, so the whole tile opens the Inbox or Orders. Screen readers hear the label, the number and the note.
+    - The tile shows a ring only for keyboard focus.
+  - Each other section is a card (`HomeCard`). Its heading row is inside the border: the title, an optional count chip (with its meaning for screen readers), and a link at the end (Open inbox, View all, Manage). While a card loads it shows skeleton rows.
+  - **Needs you:** the chats the AI handed to the team and the order requests a person must approve, newest first, at most five.
+    - Each row has the customer's avatar (with the channel badge for chats), the name, a tag (Handoff or Order request), one line of detail, the time, and a small outline action (Open / Review). On phones the tag wraps under the name.
+    - When nothing waits, a green check says "All caught up".
+  - **Recent orders:** a table of the five newest orders.
+    - Under the number: how long ago the order came in, plus an "AI" chip when the AI created it from a chat.
+    - The customer has an avatar.
+  - **Channels:** owners and admins see it beside Recent orders. Messenger shows its Page names and a green dot with "Connected" (or Connect); the others get a grey "Coming soon" pill.
   - Numbers come only from data the dashboard already loads; anything that needs a stats API (AI answers today, hot leads this week, mentions) waits for one.
 - **Orders** (design canvas "Orders", "Order detail"):
   - The list fills its panel: the title with one line on what waits here, New order, then underline tabs All · Pending approval · Confirmed · Rejected, each with a count pill. All is the default.
