@@ -148,7 +148,7 @@ export function AuthShowcase() {
   const { t } = useTranslation();
 
   return (
-    <aside aria-label={t('auth.showcase.label')} className="hidden min-w-0 flex-1 p-4 lg:flex">
+    <aside aria-label={t('auth.showcase.label')} className="hidden min-w-0 flex-1 basis-140 p-4 lg:flex">
       <div className="flex flex-1 flex-col gap-11 overflow-hidden rounded-3xl px-10 pt-14 pb-12 text-white showcase-glow xl:px-15 xl:pt-16 xl:pb-13">
         <div className="flex max-w-140 flex-col gap-4">
           <span className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 bg-white/8 py-1.25 pr-3 pl-1.5 text-xs font-semibold text-white/90">
@@ -167,8 +167,9 @@ export function AuthShowcase() {
           <p className="max-w-120 text-base text-white/75">{t('auth.showcase.intro')}</p>
         </div>
 
-        {/* The picture takes the height that is left, so the panel fits the screen without scrolling. */}
-        <div className="relative hidden min-h-72 flex-1 xl:block">
+        {/* The picture takes the height that is left (none at all on a very short screen), so the panel
+            always fits the screen. */}
+        <div className="relative hidden min-h-0 flex-1 xl:block">
           <p className="sr-only">{t('auth.showcase.picture')}</p>
           <div className="absolute inset-0 flex items-center justify-center">
             <FlowPicture />
