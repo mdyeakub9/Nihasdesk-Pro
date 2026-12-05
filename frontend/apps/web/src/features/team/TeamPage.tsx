@@ -147,7 +147,6 @@ export function TeamPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <p className="text-sm text-secondary-foreground">{t('team.intro')}</p>
       {can(role, 'invite') && <InviteForm canInviteAdmin={can(role, 'inviteAdmin')} />}
       {can(role, 'invite') && <PendingInvitations />}
       <section aria-labelledby="members-heading" className="flex flex-col gap-2">

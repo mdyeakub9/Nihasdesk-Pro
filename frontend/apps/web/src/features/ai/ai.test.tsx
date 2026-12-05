@@ -247,7 +247,7 @@ describe('Settings → AI', () => {
     await renderApp('/settings/ai');
 
     expect(await screen.findByRole('note')).toHaveTextContent('Only Owners and Admins');
-    expect(screen.queryByRole('link', { name: 'AI' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'AI agent' })).not.toBeInTheDocument();
     // Members still see what the AI knows.
     expect(screen.getByRole('link', { name: 'Shop knowledge' })).toBeInTheDocument();
     expect(callsTo(fetchMock, '/api/v1/ai/questions')).toHaveLength(0);

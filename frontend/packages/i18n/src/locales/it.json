@@ -41,8 +41,6 @@
     "dark": "Scuro"
   },
   "preferences": {
-    "title": "Preferenze",
-    "intro": "Come vedi la dashboard.",
     "languageHint": "I clienti ricevono comunque le risposte nella loro lingua.",
     "themeHint": "Chiaro o scuro, per questo browser."
   },
@@ -426,10 +424,24 @@
     "team": "Team",
     "channels": "Canali",
     "security": "Sicurezza",
-    "ai": "IA",
+    "ai": "Agente IA",
     "knowledge": "Info negozio",
     "savedReplies": "Risposte salvate",
-    "preferences": "Preferenze"
+    "preferences": "Preferenze",
+    "current": "Sezione delle impostazioni: {{section}}",
+    "groups": {
+      "workspace": "Workspace",
+      "profile": "Il tuo profilo"
+    },
+    "intros": {
+      "team": "Invita le persone e scegli cosa possono fare.",
+      "channels": "Collega i canali su cui ti scrivono i clienti. I loro messaggi arrivano nella inbox.",
+      "ai": "L’IA risponde ai clienti dal tuo catalogo e dalle risposte che il team le ha insegnato.",
+      "knowledge": "Cosa dice l’IA ai clienti su spedizioni, resi, pagamento e come contattarti.",
+      "savedReplies": "Risposte pronte che il team inserisce scrivendo / nella casella di risposta. Non vengono mai inviate da sole.",
+      "security": "Password, accesso in due passaggi e dispositivi connessi.",
+      "preferences": "Come vedi la dashboard."
+    }
   },
   "policies": {
     "title": "Regole del negozio",
@@ -475,7 +487,6 @@
     }
   },
   "team": {
-    "intro": "Invita le persone che rispondono ai tuoi clienti. Titolari e Amministratori gestiscono il team; i Membri lavorano nell'inbox.",
     "role": "Ruolo",
     "roleOf": "Ruolo di {{name}}",
     "you": "tu",
@@ -566,7 +577,6 @@
   },
   "channelSettings": {
     "resultLabel": "Esito del collegamento",
-    "intro": "Collega i canali su cui ti scrivono i clienti. I loro messaggi arrivano nella inbox, dove rispondono il team e l'IA.",
     "ownersOnly": "Solo Proprietari e Admin possono collegare i canali.",
     "connectedPages": "Pagine collegate",
     "connectedOn": "Collegata il {{date}}",
@@ -800,8 +810,6 @@
     }
   },
   "aiSettings": {
-    "title": "Assistente IA",
-    "intro": "L’IA risponde ai clienti dal tuo catalogo e dalle risposte che il team le ha insegnato. Quando non sa, passa la conversazione al team.",
     "notConfigured": "L’IA non è ancora collegata su questo server (manca la chiave OpenAI). Fino ad allora risponde il team.",
     "enabled": "L’IA risponde ai clienti",
     "tone": "Tono",
@@ -930,7 +938,6 @@
   },
   "savedReplies": {
     "title": "Risposte salvate",
-    "intro": "Risposte pronte che il team inserisce scrivendo / nel campo di risposta. Vengono messe nella risposta da modificare, mai inviate da sole.",
     "add": "Aggiungi risposta salvata",
     "shortcut": "Scorciatoia",
     "titleLabel": "Titolo",

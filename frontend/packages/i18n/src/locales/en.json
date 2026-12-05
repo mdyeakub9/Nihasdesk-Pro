@@ -41,8 +41,6 @@
     "dark": "Dark"
   },
   "preferences": {
-    "title": "Preferences",
-    "intro": "How the dashboard looks for you.",
     "languageHint": "Customers still get answers in their own language.",
     "themeHint": "Light or dark, for this browser."
   },
@@ -426,10 +424,24 @@
     "team": "Team",
     "channels": "Channels",
     "security": "Security",
-    "ai": "AI",
+    "ai": "AI agent",
     "knowledge": "Shop knowledge",
     "savedReplies": "Saved replies",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "current": "Settings section: {{section}}",
+    "groups": {
+      "workspace": "Workspace",
+      "profile": "Your profile"
+    },
+    "intros": {
+      "team": "Invite people and choose what they can do.",
+      "channels": "Connect the channels your customers write on. Their messages arrive in the inbox.",
+      "ai": "The AI answers customers from your catalog and the answers your team taught it.",
+      "knowledge": "What the AI tells customers about shipping, returns, payment and how to reach you.",
+      "savedReplies": "Ready-made answers your team inserts by typing / in the reply box. Never sent by themselves.",
+      "security": "Password, two-step sign-in and signed-in devices.",
+      "preferences": "How the dashboard looks for you."
+    }
   },
   "policies": {
     "title": "Shop policies",
@@ -475,7 +487,6 @@
     }
   },
   "team": {
-    "intro": "Invite the people who answer your customers. Owners and Admins manage the team; Members work in the inbox.",
     "role": "Role",
     "roleOf": "Role of {{name}}",
     "you": "you",
@@ -566,7 +577,6 @@
   },
   "channelSettings": {
     "resultLabel": "Connection result",
-    "intro": "Connect the channels your customers write on. Their messages arrive in the inbox, and your team and the AI answer from there.",
     "ownersOnly": "Only Owners and Admins can connect channels.",
     "connectedPages": "Connected Pages",
     "connectedOn": "Connected {{date}}",
@@ -800,8 +810,6 @@
     }
   },
   "aiSettings": {
-    "title": "AI assistant",
-    "intro": "The AI answers customers from your catalog and the answers your team taught it. When it doesn’t know, it hands the conversation to your team.",
     "notConfigured": "The AI isn’t connected on this server yet (no OpenAI key). Until then your team answers everything.",
     "enabled": "AI answers customers",
     "tone": "Tone",
@@ -930,7 +938,6 @@
   },
   "savedReplies": {
     "title": "Saved replies",
-    "intro": "Ready-made answers your team inserts by typing / in the reply box. They are put in the reply to edit, never sent by themselves.",
     "add": "Add saved reply",
     "shortcut": "Shortcut",
     "titleLabel": "Title",
