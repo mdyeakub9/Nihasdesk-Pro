@@ -286,13 +286,13 @@
   },
   "notifications": {
     "title": "Notifiche",
-    "subtitle": "Sappi quando il team deve intervenire. Lascia all'IA le conversazioni di routine.",
+    "subtitle": "Sappi quando il team deve intervenire. L’IA gestisce le conversazioni di routine.",
     "openInbox": "Apri inbox",
     "summary": {
+      "title": "Riepilogo",
       "actionNeeded": "Da gestire",
       "assignedToYou": "Assegnate a te",
-      "aiReview": "Da rivedere per l'IA",
-      "hint": "Restano aperte finché il team non le risolve."
+      "aiReview": "Da rivedere per l'IA"
     },
     "view": "Stato delle notifiche",
     "views": {
@@ -302,13 +302,10 @@
     },
     "search": "Cerca clienti…",
     "typeFilter": "Tipo di notifica",
-    "type": "Tipo",
     "allTypes": "Tutti i tipi",
     "list": "Notifiche",
     "selectAll": "Seleziona tutto",
     "select": "Seleziona: {{title}}",
-    "updates_one": "{{count}} aggiornamento",
-    "updates_other": "{{count}} aggiornamenti",
     "resolveSelected": "Risolvi selezionate",
     "resolve": "Risolvi",
     "resolved": "Risolta",
@@ -316,36 +313,30 @@
     "showing": "{{shown}} di {{total}}",
     "openingHint": "Aprire una conversazione non risolve la sua notifica.",
     "assignedToYou": "Assegnata a te",
-    "unassigned": "Non assegnata",
-    "ago": "{{age}} fa",
     "types": {
       "handoff": {
         "title": "{{name}} vuole parlare con il team",
         "description": "L'IA ha sospeso le risposte dopo che il cliente ha chiesto una persona.",
         "label": "Passaggio al team",
-        "filter": "Passaggi al team",
-        "action": "Subentra"
+        "filter": "Passaggi al team"
       },
       "aiReview": {
         "title": "L'IA ha bisogno di una risposta su: {{detail}}",
         "description": "La knowledge base non copre questa domanda. Controlla prima di rispondere.",
         "label": "Revisione IA",
-        "filter": "Revisione IA",
-        "action": "Rivedi risposta"
+        "filter": "Revisione IA"
       },
       "orderRequest": {
         "title": "Nuova richiesta d'ordine da {{name}}",
         "description": "{{detail}} · pagamento alla consegna. Approvala prima che diventi un ordine.",
         "label": "Richiesta d'ordine",
-        "filter": "Richieste d'ordine",
-        "action": "Rivedi ordine"
+        "filter": "Richieste d'ordine"
       },
       "hotLead": {
         "title": "{{name}} è un lead caldo",
         "description": "L'IA ha segnato questa conversazione come probabile acquisto.",
         "label": "Lead caldo",
-        "filter": "Lead caldi",
-        "action": "Apri chat"
+        "filter": "Lead caldi"
       }
     }
   },

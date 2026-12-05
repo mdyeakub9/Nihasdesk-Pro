@@ -1,16 +1,5 @@
-import { Button, Checkbox, cn, Input, Tabs, TabsList, TabsTrigger } from '@nihasdesk/ui';
-import {
-  Bell,
-  Bot,
-  Check,
-  Flame,
-  Inbox,
-  PackageCheck,
-  Search,
-  TriangleAlert,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react';
+import { Button, Checkbox, cn, Input, NativeSelect, Tabs, TabsList, TabsTrigger } from '@nihasdesk/ui';
+import { Bell, Inbox, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -19,20 +8,22 @@ import { isOpen, useNotifications, useResolveNotifications } from './api';
 import { notificationTypes, type NotificationType, type TeamNotification } from './types';
 
 type View = 'open' | 'resolved' | 'all';
+const views: View[] = ['open', 'resolved', 'all'];
 
-const typeStyle: Record<NotificationType, { icon: LucideIcon; className: string }> = {
-  handoff: { icon: Bot, className: 'text-info-foreground' },
-  aiReview: { icon: TriangleAlert, className: 'text-warning-foreground' },
-  orderRequest: { icon: PackageCheck, className: 'text-success-foreground' },
-  hotLead: { icon: Flame, className: 'text-selected-foreground' },
+/** Type pills (design canvas "Notifications"): always the word, the colour only helps. */
+const pillClass: Record<NotificationType, string> = {
+  handoff: 'bg-warning text-warning-foreground',
+  aiReview: 'bg-selected text-selected-foreground',
+  orderRequest: 'bg-selected text-selected-foreground',
+  hotLead: 'bg-destructive/10 text-destructive',
 };
 
-/** Where each notification's main action leads. Order requests are approved on the Orders page (PRD 4.9). */
-function actionTarget(notification: TeamNotification) {
+/** Where a notification leads. Order requests are approved on the Orders page (PRD 4.9). */
+function target(notification: TeamNotification) {
   return notification.type === 'orderRequest' ? '/orders' : `/inbox/${notification.conversationId}`;
 }
 
-function NotificationRow({
+function NotificationCard({
   notification,
   selected,
   onSelect,
@@ -47,65 +38,69 @@ function NotificationRow({
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'en';
-  const { icon: Icon, className } = typeStyle[notification.type];
   const open = isOpen(notification);
   const firstName = notification.contactName.split(' ')[0] ?? notification.contactName;
   const params = { name: firstName, detail: notification.detail ?? '' };
   const title = t(`notifications.types.${notification.type}.title`, params);
+  const detail = [
+    notification.contactName,
+    t(`channels.${notification.channel}`),
+    ...(notification.assignedToMe ? [t('notifications.assignedToYou')] : []),
+    t(`notifications.types.${notification.type}.description`, params),
+  ].join(' · ');
 
   return (
-    <li className="flex gap-3 border-b px-4 py-4 last:border-b-0">
-      {open && (
+    <li
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3.5 py-3',
+        open ? 'bg-surface' : 'bg-subtle/60',
+      )}
+    >
+      {open ? (
         <Checkbox
-          className="mt-2"
           checked={selected}
           onCheckedChange={(checked) => onSelect(checked === true)}
           aria-label={t('notifications.select', { title })}
         />
+      ) : (
+        <span aria-hidden="true" className="size-4 shrink-0" />
       )}
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-subtle">
-        <Icon className={cn('size-4', className)} aria-hidden="true" />
+      <span
+        className={cn(
+          // One width from sm up, so the titles line up.
+          'shrink-0 rounded-full px-2 py-0.5 text-center text-2xs font-bold sm:w-30',
+          pillClass[notification.type],
+        )}
+      >
+        {t(`notifications.types.${notification.type}.label`)}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="text-sm font-medium">{title}</p>
-        <p className="text-[13px] text-secondary-foreground">
-          {t(`notifications.types.${notification.type}.description`, params)}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {[
-            notification.contactName,
-            t(`channels.${notification.channel}`),
-            t(`notifications.types.${notification.type}.label`),
-            t(notification.assignedToMe ? 'notifications.assignedToYou' : 'notifications.unassigned'),
-          ].join(' · ')}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-2">
-        <time dateTime={notification.createdAt} className="text-xs text-muted-foreground">
-          {t('notifications.ago', { age: formatAge(notification.createdAt, language) })}
+      <Link
+        to={target(notification)}
+        className="min-w-48 flex-1 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      >
+        <span className="block font-semibold">{title}</span>
+        <span className="block truncate text-xs text-secondary-foreground">{detail}</span>
+      </Link>
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        <time dateTime={notification.createdAt} className="text-xs whitespace-nowrap text-muted-foreground">
+          {formatAge(notification.createdAt, language)}
         </time>
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link to={actionTarget(notification)}>
-              {t(`notifications.types.${notification.type}.action`)}
-            </Link>
+        {open ? (
+          <Button size="sm" disabled={resolving} onClick={onResolve}>
+            {t('notifications.resolve')}
           </Button>
-          {open ? (
-            <Button size="sm" variant="outline" disabled={resolving} onClick={onResolve}>
-              <Check aria-hidden="true" />
-              {t('notifications.resolve')}
-            </Button>
-          ) : (
-            <span className="flex h-8 items-center text-xs text-success-foreground">
-              {t('notifications.resolved')}
-            </span>
-          )}
-        </div>
+        ) : (
+          <span className="text-xs font-semibold text-success-foreground">{t('notifications.resolved')}</span>
+        )}
       </div>
     </li>
   );
 }
 
+/**
+ * Notifications (PRD 4.10, design canvas "Notifications"): what needs a person, as one card each.
+ * A notification stays open until someone resolves it; opening the conversation doesn't.
+ */
 export function NotificationsPage() {
   const { t } = useTranslation();
   const { data: notifications = [], isPending } = useNotifications();
@@ -146,99 +141,117 @@ export function NotificationsPage() {
     });
   }
 
-  const summary = [
-    { icon: Bell, value: open.length, label: t('notifications.summary.actionNeeded') },
+  const tiles = [
     {
-      icon: UserRound,
+      key: 'actionNeeded',
+      value: open.length,
+      className: 'bg-warning/50',
+      labelClass: 'text-warning-foreground',
+    },
+    {
+      key: 'assignedToYou',
       value: open.filter((n) => n.assignedToMe).length,
-      label: t('notifications.summary.assignedToYou'),
+      className: 'bg-subtle',
+      labelClass: 'text-secondary-foreground',
     },
     {
-      icon: Bot,
+      key: 'aiReview',
       value: open.filter((n) => n.type === 'aiReview').length,
-      label: t('notifications.summary.aiReview'),
+      className: 'bg-brand-softer',
+      labelClass: 'text-selected-foreground',
     },
-  ];
+  ] as const;
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
-      <div className="flex flex-col gap-4 p-4 md:p-8">
-        <div className="flex flex-wrap items-start gap-4">
-          <div className="flex-1">
-            <h1 className="text-[28px] leading-9 font-semibold">{t('notifications.title')}</h1>
-            <p className="mt-1 text-sm text-secondary-foreground">{t('notifications.subtitle')}</p>
+      <Tabs value={view} onValueChange={(value) => setView(value as View)}>
+        <header className="flex flex-col gap-4 px-4 pt-5 md:px-7">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-60 flex-1">
+              <h1 className="text-xl font-bold tracking-tight">{t('notifications.title')}</h1>
+              <p className="mt-0.5 text-sm text-secondary-foreground">{t('notifications.subtitle')}</p>
+            </div>
+            <Button asChild variant="outline">
+              <Link to="/inbox">
+                <Inbox aria-hidden="true" />
+                {t('notifications.openInbox')}
+              </Link>
+            </Button>
           </div>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/inbox">
-              <Inbox aria-hidden="true" />
-              {t('notifications.openInbox')}
-            </Link>
-          </Button>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border bg-surface px-4 py-3">
-          {summary.map(({ icon: Icon, value, label }) => (
-            <p key={label} className="flex items-center gap-2 text-[13px] text-secondary-foreground">
-              <Icon className="size-4" aria-hidden="true" />
-              <span className="text-base font-semibold text-foreground">{value}</span>
-              {label}
-            </p>
-          ))}
-          <p className="ml-auto text-xs text-muted-foreground">{t('notifications.summary.hint')}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Tabs value={view} onValueChange={(value) => setView(value as View)}>
-            <TabsList aria-label={t('notifications.view')}>
-              {(['open', 'resolved', 'all'] as const).map((v) => (
-                <TabsTrigger key={v} value={v}>
-                  {t(`notifications.views.${v}`)}
-                  <span className="text-xs text-secondary-foreground">{counts[v]}</span>
-                </TabsTrigger>
+          <section aria-labelledby="notifications-summary">
+            <h2 id="notifications-summary" className="sr-only">
+              {t('notifications.summary.title')}
+            </h2>
+            <dl className="grid grid-cols-3 gap-2.5">
+              {tiles.map((tile) => (
+                <div
+                  key={tile.key}
+                  className={cn('flex flex-col gap-0.5 rounded-lg px-4 py-3.5', tile.className)}
+                >
+                  <dt className={cn('text-xs font-semibold', tile.labelClass)}>
+                    {t(`notifications.summary.${tile.key}`)}
+                  </dt>
+                  <dd className="text-2xl font-bold tracking-tight tabular-nums">{tile.value}</dd>
+                </div>
               ))}
-            </TabsList>
-          </Tabs>
-          <div className="relative ml-auto w-full sm:w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              aria-label={t('notifications.search')}
-              placeholder={t('notifications.search')}
-              className="pl-9"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </div>
-        </div>
+            </dl>
+          </section>
 
-        <div
-          role="group"
+          {/* The grey line is an inset shadow, as on Orders, so the row never scrolls up and down. */}
+          <TabsList
+            aria-label={t('notifications.view')}
+            className="flex flex-nowrap gap-4.5 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-border)]"
+          >
+            {views.map((value) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                variant="underline"
+                className="mb-0 h-9 font-semibold whitespace-nowrap"
+              >
+                {t(`notifications.views.${value}`)}
+                <span className="rounded-full bg-subtle px-1.5 text-2xs font-semibold text-secondary-foreground">
+                  {counts[value]}
+                </span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </header>
+      </Tabs>
+
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:px-7">
+        <div className="relative max-w-80 min-w-50 flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
+            type="search"
+            aria-label={t('notifications.search')}
+            placeholder={t('notifications.search')}
+            className="bg-subtle/50 pl-9"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </div>
+        <NativeSelect
           aria-label={t('notifications.typeFilter')}
-          className="flex flex-wrap items-center gap-2"
+          className="w-auto"
+          value={type}
+          onChange={(event) => setType(event.target.value as NotificationType | 'all')}
         >
-          <span className="text-xs text-muted-foreground uppercase">{t('notifications.type')}</span>
-          {(['all', ...notificationTypes] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={type === value}
-              onClick={() => setType(value)}
-              className={cn(
-                'h-8 rounded-md px-3 text-[13px] font-medium hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                type === value ? 'bg-selected text-selected-foreground hover:bg-selected' : 'bg-surface',
-              )}
-            >
-              {value === 'all' ? t('notifications.allTypes') : t(`notifications.types.${value}.filter`)}
-            </button>
+          <option value="all">{t('notifications.allTypes')}</option>
+          {notificationTypes.map((value) => (
+            <option key={value} value={value}>
+              {t(`notifications.types.${value}.filter`)}
+            </option>
           ))}
-        </div>
-
-        <section aria-label={t('notifications.list')} className="rounded-lg border bg-surface">
-          {selectable.length > 0 && (
-            <div className="flex items-center gap-3 border-b px-4 py-2">
+        </NativeSelect>
+        <span className="flex-1" />
+        {selectable.length > 0 && (
+          <>
+            <div className="flex items-center gap-2">
               <Checkbox
                 id="select-all-notifications"
                 checked={selectedVisible.length === selectable.length}
@@ -246,46 +259,47 @@ export function NotificationsPage() {
                   setSelected(checked === true ? new Set(selectable.map((n) => n.id)) : new Set())
                 }
               />
-              <label htmlFor="select-all-notifications" className="text-[13px] font-medium">
+              <label htmlFor="select-all-notifications" className="text-sm font-medium">
                 {t('notifications.selectAll')}
               </label>
-              <span className="text-xs text-muted-foreground">
-                {t('notifications.updates', { count: selectable.length })}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="ml-auto"
-                disabled={selectedVisible.length === 0 || resolve.isPending}
-                onClick={() => resolveIds(selectedVisible.map((n) => n.id))}
-              >
-                {t('notifications.resolveSelected')}
-              </Button>
             </div>
-          )}
-          {!isPending && visible.length === 0 ? (
-            <p className="p-8 text-center text-[13px] text-secondary-foreground">
-              {t('notifications.empty')}
-            </p>
-          ) : (
-            <ul>
-              {visible.map((notification) => (
-                <NotificationRow
-                  key={notification.id}
-                  notification={notification}
-                  selected={selected.has(notification.id)}
-                  onSelect={(checked) => toggle(notification.id, checked)}
-                  onResolve={() => resolveIds([notification.id])}
-                  resolving={resolve.isPending}
-                />
-              ))}
-            </ul>
-          )}
-          <div className="flex flex-wrap justify-between gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
-            <span>{t('notifications.showing', { shown: visible.length, total: counts[view] })}</span>
-            <span>{t('notifications.openingHint')}</span>
+            <Button
+              variant="outline"
+              disabled={selectedVisible.length === 0 || resolve.isPending}
+              onClick={() => resolveIds(selectedVisible.map((n) => n.id))}
+            >
+              {t('notifications.resolveSelected')}
+            </Button>
+          </>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2 px-4 pb-7 md:px-7">
+        {isPending ? (
+          <div aria-busy="true" className="h-40 rounded-lg border" />
+        ) : visible.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
+            <Bell className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+            <h2 className="text-base font-semibold">{t('notifications.empty')}</h2>
           </div>
-        </section>
+        ) : (
+          <ul aria-label={t('notifications.list')} className="flex flex-col gap-2">
+            {visible.map((notification) => (
+              <NotificationCard
+                key={notification.id}
+                notification={notification}
+                selected={selected.has(notification.id)}
+                onSelect={(checked) => toggle(notification.id, checked)}
+                onResolve={() => resolveIds([notification.id])}
+                resolving={resolve.isPending}
+              />
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap justify-between gap-2 px-0.5 text-xs text-muted-foreground">
+          <span>{t('notifications.showing', { shown: visible.length, total: counts[view] })}</span>
+          <span>{t('notifications.openingHint')}</span>
+        </div>
       </div>
     </div>
   );

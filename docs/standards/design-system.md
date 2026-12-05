@@ -81,3 +81,9 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - **Stock and shipping** sets every variant at once: Stop selling · Keep selling (a segmented control with `aria-pressed`) and a Needs shipping switch. When variants differ it says "Differs per variant"; one variant changes under More.
   - **Customer preview** follows the server's card (RichRenderer), not the mockup. It shows the main photo, the name, then the price of the variants on sale ("from …" when they differ) or "Sold out", and the three buttons. It names variants that are out of stock.
   - The editor page has a light tint (`bg-subtle/60`) with a white header bar. Each part is a white bordered card (`rounded-lg border bg-surface p-4.5`) with a `text-sm font-bold` heading.
+- **Notifications** (design canvas "Notifications"):
+  - The header has the title, one line and Open inbox. Under it are three tiles: Action needed (`bg-warning/50`), Assigned to you (`bg-subtle`) and AI needs review (`bg-brand-softer`). Then come underline tabs Action needed · Resolved · All, with count pills.
+  - The toolbar has the customer search, an "All types" select, then Select all and Resolve selected.
+  - Each notification is its own card (`rounded-lg border`): checkbox, type pill (one width from `sm`, so titles line up), then the title and detail as one link, the age ("12m") and a solid Resolve. Resolved cards sit on `bg-subtle/60` with a green "Resolved".
+  - Type pills: handoff amber, AI review and order request brand tint, hot lead `bg-destructive/10 text-destructive`.
+  - There is no Notifications API yet, so the page shows its empty state outside tests.
