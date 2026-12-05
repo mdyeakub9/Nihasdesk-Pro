@@ -150,9 +150,27 @@ describe('Settings → Shop knowledge → Website', () => {
     expect(await within(sites).findByText(/2 differences with your settings/)).toBeInTheDocument();
     await userEvent.click(within(sites).getByRole('button', { name: 'Use all for AI' }));
 
-    expect(await within(sites).findByText('Live')).toBeInTheDocument();
+    expect(await within(sites).findByText('Used by the AI')).toBeInTheDocument();
     expect(callsTo(fetchMock, '/api/v1/ai/sites/w-1/use')).toHaveLength(1);
     expect(within(sites).queryByRole('button', { name: 'Use all for AI' })).not.toBeInTheDocument();
+  });
+
+  it('opens the form from Add website once a site exists, and puts the focus back on Cancel', async () => {
+    const fetchMock = sitesApi(() => [site()]);
+    await renderApp('/settings/knowledge');
+
+    await list();
+    expect(screen.queryByLabelText('Website address')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add website' }));
+    expect(screen.getByLabelText('Website address')).toHaveFocus();
+
+    // Cancel never sends what was typed.
+    await userEvent.type(screen.getByLabelText('Website address'), 'other.example');
+    await userEvent.click(screen.getByLabelText(/This website is mine/));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Website address')).not.toBeInTheDocument();
+    expect(callsTo(fetchMock, '/api/v1/ai/sites').filter((c) => c.body)).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Add website' })).toHaveFocus();
   });
 
   it('explains why a site failed in plain words', async () => {

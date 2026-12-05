@@ -1,11 +1,13 @@
-import { Button, Card, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
-import { Plus, Trash2, Truck } from 'lucide-react';
-import { useId, useState, type ReactNode } from 'react';
+import { Button, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
+import type { TFunction } from 'i18next';
+import { Banknote, PackageOpen, Pencil, Phone, Plus, RotateCcw, Trash2, Truck } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage } from '../auth/errors';
 import { Answers } from '../ai/Answers';
-import { moneyInput, parseMoney } from '../catalog/money';
+import { formatMoney, moneyInput, parseMoney } from '../catalog/money';
 import { useSession } from '../session/useSession';
+import { SectionCard } from '../settings/SectionCard';
 import {
   usePolicies,
   useSavePolicies,
@@ -56,6 +58,17 @@ type ZoneRow = {
 
 let rowKey = 0;
 const newKey = () => `zone-${++rowKey}`;
+
+const emptyRow = (): ZoneRow => ({
+  key: newKey(),
+  name: '',
+  areas: '',
+  price: '',
+  freeOver: '',
+  minDays: '',
+  maxDays: '',
+  currency: 'EUR',
+});
 
 const toRow = (zone: ShippingZone): ZoneRow => ({
   key: zone.id,
@@ -108,6 +121,76 @@ function toInput(rows: ZoneRow[]): { zones: ZoneInput[] } | { invalid: string } 
   return { zones };
 }
 
+/** "2–4 days", "3 days", "From 2 days", "Up to 5 days", or null when no days are set. */
+function deliveryText({ minDays: min, maxDays: max }: ShippingZone, t: TFunction): string | null {
+  if (min !== null && max !== null) {
+    return min === max
+      ? t('policies.zones.days', { count: min })
+      : t('policies.zones.dayRange', { min, max });
+  }
+  if (min !== null) return t('policies.zones.daysFrom', { count: min });
+  if (max !== null) return t('policies.zones.daysUpTo', { count: max });
+  return null;
+}
+
+/** The zones as a table (design canvas "Shop knowledge"): zone, delivery time and cost. */
+function ZoneTable({ zones, labelledBy }: { zones: ShippingZone[]; labelledBy: string }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? 'en';
+
+  return (
+    <div className="overflow-x-auto border-t">
+      <table aria-labelledby={labelledBy} className="w-full text-left text-sm">
+        <thead className="border-b bg-subtle/50 text-xs text-secondary-foreground">
+          <tr>
+            <th scope="col" className="px-4 py-2 font-semibold">
+              {t('policies.zones.name')}
+            </th>
+            <th scope="col" className="px-4 py-2 font-semibold">
+              {t('policies.zones.delivery')}
+            </th>
+            <th scope="col" className="px-4 py-2 text-right font-semibold">
+              {t('policies.zones.cost')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {zones.map((zone) => {
+            const delivery = deliveryText(zone, t);
+            return (
+              <tr key={zone.id} className="border-b align-top last:border-b-0">
+                <td className="px-4 py-2.5">
+                  <p className="font-semibold break-words">{zone.name}</p>
+                  {zone.areas && (
+                    <p className="text-xs break-words text-secondary-foreground">{zone.areas}</p>
+                  )}
+                </td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-secondary-foreground">
+                  {delivery ?? <span className="text-muted-foreground">{t('policies.zones.noDays')}</span>}
+                </td>
+                <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                  <p className="font-medium tabular-nums">
+                    {zone.price === 0
+                      ? t('policies.zones.free')
+                      : formatMoney(zone.price, zone.currency, language)}
+                  </p>
+                  {zone.freeOver !== null && zone.price > 0 && (
+                    <p className="text-xs text-secondary-foreground">
+                      {t('policies.zones.freeFrom', {
+                        amount: formatMoney(zone.freeOver, zone.currency, language),
+                      })}
+                    </p>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function ZoneEditor({
   row,
   invalid,
@@ -124,8 +207,8 @@ function ZoneEditor({
     onChange({ ...row, [field]: e.target.value });
 
   return (
-    <li className="flex flex-col gap-3 border-b px-4 py-4 last:border-b-0">
-      <div className="grid gap-3 md:grid-cols-2">
+    <li data-zone={row.key} className="flex flex-col gap-3 border-b px-4 py-4">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t('policies.zones.name')}>
           {(id) => (
             <Input
@@ -149,7 +232,7 @@ function ZoneEditor({
           )}
         </Field>
       </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Field label={t('policies.zones.price', { currency: row.currency })}>
           {(id) => <Input id={id} inputMode="decimal" value={row.price} onChange={set('price')} />}
         </Field>
@@ -174,91 +257,155 @@ function ZoneEditor({
   );
 }
 
+type Opener = 'edit' | 'add';
+
+/**
+ * Shipping zones: a table for everyone. Owner and Admin press "Edit zones" (or "Add a zone" when there
+ * are none) to change them all at once; the focus goes into the first field, and back to the button
+ * after Save or Cancel.
+ */
 function ShippingZones({ zones, canEdit }: { zones: ShippingZone[]; canEdit: boolean }) {
   const { t } = useTranslation();
   const save = useSaveShippingZones();
-  const [rows, setRows] = useState(() => zones.map(toRow));
+  const headingId = useId();
+  // null while the table shows; the rows being edited otherwise.
+  const [rows, setRows] = useState<ZoneRow[] | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  // Which button gets the focus back when the editor closes: "Edit zones", or "Add a zone" when none
+  // are left. After a save the new list arrives a moment later, so it waits for that button.
+  const returnFocus = useRef<Opener | null>(null);
+  const editing = rows !== null;
+  const openerKind: Opener = zones.length > 0 ? 'edit' : 'add';
+
+  useEffect(() => {
+    if (editing) {
+      editor.current?.querySelector('input')?.focus();
+    } else if (returnFocus.current === openerKind) {
+      returnFocus.current = null;
+      opener.current?.focus();
+    }
+  }, [editing, openerKind]);
+
+  useEffect(() => {
+    if (focusKey) editor.current?.querySelector<HTMLInputElement>(`[data-zone="${focusKey}"] input`)?.focus();
+  }, [focusKey]);
+
+  function open(withNewRow: boolean) {
+    save.reset();
+    setInvalid(null);
+    setRows([...zones.map(toRow), ...(withNewRow ? [emptyRow()] : [])]);
+  }
+
+  function close(next: Opener = openerKind) {
+    returnFocus.current = next;
+    setInvalid(null);
+    setFocusKey(null);
+    setRows(null);
+  }
+
+  function addRow() {
+    const row = emptyRow();
+    setRows((current) => [...(current ?? []), row]);
+    setFocusKey(row.key);
+  }
 
   function submit() {
+    if (!rows) return;
     const result = toInput(rows);
     if ('invalid' in result) {
       setInvalid(result.invalid);
       return;
     }
     setInvalid(null);
-    save.mutate(result.zones, { onSuccess: (saved) => setRows(saved.map(toRow)) });
+    save.mutate(result.zones, { onSuccess: (saved) => close(saved.length > 0 ? 'edit' : 'add') });
   }
 
+  const showEdit = canEdit && !editing && zones.length > 0;
+  const showSaved = !editing && save.isSuccess;
+
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex items-start gap-3">
-        <Truck className="mt-0.5 size-5 text-secondary-foreground" aria-hidden="true" />
-        <div className="flex flex-1 flex-col gap-1">
-          <h2 className="text-base font-semibold">{t('policies.zones.title')}</h2>
-          <p className="text-[13px] text-secondary-foreground">{t('policies.zones.intro')}</p>
-        </div>
-      </div>
-      <fieldset disabled={!canEdit} className="flex flex-col gap-3">
-        {rows.length === 0 ? (
-          <p className="rounded-lg border bg-subtle px-4 py-6 text-center text-[13px] text-secondary-foreground">
-            {t('policies.zones.empty')}
-          </p>
-        ) : (
-          <ul aria-label={t('policies.zones.title')} className="rounded-lg border">
-            {rows.map((row) => (
-              <ZoneEditor
-                key={row.key}
-                row={row}
-                invalid={invalid === row.key}
-                onChange={(next) => setRows((current) => current.map((r) => (r.key === row.key ? next : r)))}
-                onRemove={() => setRows((current) => current.filter((r) => r.key !== row.key))}
-              />
-            ))}
-          </ul>
-        )}
-        {canEdit && (
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={rows.length >= maxZones}
-              onClick={() =>
-                setRows((current) => [
-                  ...current,
-                  {
-                    key: newKey(),
-                    name: '',
-                    areas: '',
-                    price: '',
-                    freeOver: '',
-                    minDays: '',
-                    maxDays: '',
-                    currency: 'EUR',
-                  },
-                ])
-              }
-            >
+    <SectionCard
+      id={headingId}
+      icon={<Truck />}
+      title={t('policies.zones.title')}
+      intro={t('policies.zones.intro')}
+      action={
+        showEdit || showSaved ? (
+          <>
+            {showSaved && <span className="text-sm text-success-foreground">{t('aiSettings.saved')}</span>}
+            {showEdit && (
+              <Button ref={opener} size="sm" variant="outline" onClick={() => open(false)}>
+                <Pencil aria-hidden="true" />
+                {t('policies.zones.edit')}
+              </Button>
+            )}
+          </>
+        ) : null
+      }
+    >
+      {editing ? (
+        <div ref={editor} className="flex flex-col border-t">
+          {rows.length === 0 ? (
+            <p className="border-b px-4 py-4 text-sm text-secondary-foreground">
+              {t('policies.zones.empty')}
+            </p>
+          ) : (
+            <ul aria-label={t('policies.zones.title')}>
+              {rows.map((row) => (
+                <ZoneEditor
+                  key={row.key}
+                  row={row}
+                  invalid={invalid === row.key}
+                  onChange={(next) =>
+                    setRows((current) => current?.map((r) => (r.key === row.key ? next : r)) ?? null)
+                  }
+                  onRemove={() => setRows((current) => current?.filter((r) => r.key !== row.key) ?? null)}
+                />
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+            <Button variant="outline" size="sm" disabled={rows.length >= maxZones} onClick={addRow}>
               <Plus aria-hidden="true" />
               {t('policies.zones.add')}
+            </Button>
+            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => close()}>
+              {t('team.cancel')}
             </Button>
             <Button size="sm" disabled={save.isPending} onClick={submit}>
               {t('policies.zones.save')}
             </Button>
-            {save.isSuccess && (
-              <span className="text-[13px] text-success-foreground">{t('aiSettings.saved')}</span>
-            )}
           </div>
-        )}
-        {save.error && <FieldError>{authErrorMessage(save.error, t)}</FieldError>}
-      </fieldset>
-    </Card>
+          {save.error && <FieldError className="px-4 pb-3">{authErrorMessage(save.error, t)}</FieldError>}
+        </div>
+      ) : zones.length === 0 ? (
+        <div className="flex flex-col items-start gap-3 border-t px-4 py-4">
+          <p className="text-sm text-secondary-foreground">{t('policies.zones.empty')}</p>
+          {canEdit && (
+            <Button ref={opener} size="sm" variant="outline" onClick={() => open(true)}>
+              <Plus aria-hidden="true" />
+              {t('policies.zones.add')}
+            </Button>
+          )}
+        </div>
+      ) : (
+        <ZoneTable zones={zones} labelledBy={headingId} />
+      )}
+    </SectionCard>
   );
 }
 
+/**
+ * The shop's policies as cards (design canvas "Shop knowledge"): shipping notes, then returns and
+ * payment side by side, then contact. One form and one Save, as the API takes them together.
+ */
 function PoliciesForm({ policies, canEdit }: { policies: ShopPolicies; canEdit: boolean }) {
   const { t } = useTranslation();
   const save = useSavePolicies();
+  const ids = { shipping: useId(), returns: useId(), payment: useId(), contact: useId() };
   const [values, setValues] = useState({
     shippingNotes: policies.shippingNotes ?? '',
     returnDays: policies.returnDays === null ? '' : String(policies.returnDays),
@@ -275,33 +422,29 @@ function PoliciesForm({ policies, canEdit }: { policies: ShopPolicies; canEdit: 
   const text = (value: string) => value.trim() || null;
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">{t('policies.title')}</h2>
-        <p className="text-[13px] text-secondary-foreground">{t('policies.intro')}</p>
-      </div>
-      <form
-        noValidate
-        onSubmit={(event) => {
-          event.preventDefault();
-          const returnDays = days(values.returnDays);
-          setDaysInvalid(returnDays === undefined);
-          if (returnDays === undefined) return;
-          save.mutate({
-            shippingNotes: text(values.shippingNotes),
-            returnDays,
-            returnPolicy: text(values.returnPolicy),
-            paymentNotes: text(values.paymentNotes),
-            contactPhone: text(values.contactPhone),
-            contactEmail: text(values.contactEmail),
-            contactAddress: text(values.contactAddress),
-            openingHours: text(values.openingHours),
-          });
-        }}
-      >
-        <fieldset disabled={!canEdit} className="flex flex-col gap-6">
-          <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold">{t('policies.shipping')}</h3>
+    <form
+      noValidate
+      aria-label={t('policies.title')}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const returnDays = days(values.returnDays);
+        setDaysInvalid(returnDays === undefined);
+        if (returnDays === undefined) return;
+        save.mutate({
+          shippingNotes: text(values.shippingNotes),
+          returnDays,
+          returnPolicy: text(values.returnPolicy),
+          paymentNotes: text(values.paymentNotes),
+          contactPhone: text(values.contactPhone),
+          contactEmail: text(values.contactEmail),
+          contactAddress: text(values.contactAddress),
+          openingHours: text(values.openingHours),
+        });
+      }}
+    >
+      <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
+        <SectionCard id={ids.shipping} icon={<PackageOpen />} title={t('policies.shipping')}>
+          <div className="px-4 pb-4">
             <Field label={t('policies.shippingNotes')} hint={t('policies.shippingNotesHint')}>
               {(id) => (
                 <Textarea
@@ -313,57 +456,70 @@ function PoliciesForm({ policies, canEdit }: { policies: ShopPolicies; canEdit: 
                 />
               )}
             </Field>
-          </section>
-          <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold">{t('policies.returns')}</h3>
-            <Field label={t('policies.returnDays')}>
-              {(id) => (
-                <Input
-                  id={id}
-                  className="md:w-40"
-                  inputMode="numeric"
-                  aria-invalid={daysInvalid || undefined}
-                  value={values.returnDays}
-                  onChange={set('returnDays')}
-                />
-              )}
-            </Field>
-            {daysInvalid && <FieldError>{t('policies.returnDaysInvalid')}</FieldError>}
-            <Field label={t('policies.returnPolicy')}>
-              {(id) => (
-                <Textarea
-                  id={id}
-                  rows={3}
-                  maxLength={2000}
-                  placeholder={t('policies.returnPolicyPlaceholder')}
-                  value={values.returnPolicy}
-                  onChange={set('returnPolicy')}
-                />
-              )}
-            </Field>
-          </section>
-          <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold">{t('policies.payment')}</h3>
-            <p className="text-[13px]">
-              {policies.paymentMethods.map((m) => t(`policies.methods.${m}`, { defaultValue: m })).join(', ')}
-              <span className="text-secondary-foreground"> · {t('policies.paymentFixed')}</span>
-            </p>
-            <Field label={t('policies.paymentNotes')}>
-              {(id) => (
-                <Textarea
-                  id={id}
-                  rows={2}
-                  maxLength={1000}
-                  value={values.paymentNotes}
-                  onChange={set('paymentNotes')}
-                />
-              )}
-            </Field>
-          </section>
-          <section className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold">{t('policies.contact')}</h3>
-            <p className="text-[13px] text-secondary-foreground">{t('policies.contactIntro')}</p>
-            <div className="grid gap-3 md:grid-cols-2">
+          </div>
+        </SectionCard>
+        <div className="grid gap-4 @2xl:grid-cols-2">
+          <SectionCard id={ids.returns} icon={<RotateCcw />} title={t('policies.returns')}>
+            <div className="flex flex-col gap-3 px-4 pb-4">
+              <Field label={t('policies.returnDays')}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    className="max-w-40"
+                    inputMode="numeric"
+                    aria-invalid={daysInvalid || undefined}
+                    value={values.returnDays}
+                    onChange={set('returnDays')}
+                  />
+                )}
+              </Field>
+              {daysInvalid && <FieldError>{t('policies.returnDaysInvalid')}</FieldError>}
+              <Field label={t('policies.returnPolicy')}>
+                {(id) => (
+                  <Textarea
+                    id={id}
+                    rows={3}
+                    maxLength={2000}
+                    placeholder={t('policies.returnPolicyPlaceholder')}
+                    value={values.returnPolicy}
+                    onChange={set('returnPolicy')}
+                  />
+                )}
+              </Field>
+            </div>
+          </SectionCard>
+          <SectionCard id={ids.payment} icon={<Banknote />} title={t('policies.payment')}>
+            <div className="flex flex-col gap-3 px-4 pb-4">
+              <p className="text-sm">
+                <span className="font-semibold">
+                  {policies.paymentMethods
+                    .map((m) => t(`policies.methods.${m}`, { defaultValue: m }))
+                    .join(', ')}
+                </span>
+                <span className="text-secondary-foreground"> · {t('policies.paymentFixed')}</span>
+              </p>
+              <Field label={t('policies.paymentNotes')}>
+                {(id) => (
+                  <Textarea
+                    id={id}
+                    rows={3}
+                    maxLength={1000}
+                    value={values.paymentNotes}
+                    onChange={set('paymentNotes')}
+                  />
+                )}
+              </Field>
+            </div>
+          </SectionCard>
+        </div>
+        <SectionCard
+          id={ids.contact}
+          icon={<Phone />}
+          title={t('policies.contact')}
+          intro={t('policies.contactIntro')}
+        >
+          <div className="flex flex-col gap-3 px-4 pb-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('policies.phone')}>
                 {(id) => (
                   <Input
@@ -409,27 +565,28 @@ function PoliciesForm({ policies, canEdit }: { policies: ShopPolicies; canEdit: 
                 />
               )}
             </Field>
-          </section>
-          {canEdit && (
-            <div className="flex items-center gap-3">
-              <Button type="submit" disabled={save.isPending}>
-                {t('aiSettings.save')}
-              </Button>
-              {save.isSuccess && (
-                <span className="text-[13px] text-success-foreground">{t('aiSettings.saved')}</span>
-              )}
-            </div>
-          )}
-          {save.error && <FieldError>{authErrorMessage(save.error, t)}</FieldError>}
-        </fieldset>
-      </form>
-    </Card>
+          </div>
+        </SectionCard>
+        {canEdit && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Button type="submit" disabled={save.isPending}>
+              {t('aiSettings.save')}
+            </Button>
+            {save.isSuccess && (
+              <span className="text-sm text-success-foreground">{t('aiSettings.saved')}</span>
+            )}
+            <p className="text-xs text-secondary-foreground">{t('policies.emptyHint')}</p>
+          </div>
+        )}
+        {save.error && <FieldError>{authErrorMessage(save.error, t)}</FieldError>}
+      </fieldset>
+    </form>
   );
 }
 
 /**
- * Settings → Shop knowledge (PRD 4.7, ADR 0020): shipping zones, policies and the FAQ — what the
- * AI may tell customers. Everyone sees it; Owner and Admin change it.
+ * Settings → Shop knowledge (PRD 4.7, ADR 0020): shipping zones, policies, the FAQ, the website and
+ * documents — what the AI may tell customers. Everyone sees it; Owner and Admin change it.
  */
 export function PoliciesPage() {
   const { t } = useTranslation();
@@ -439,7 +596,8 @@ export function PoliciesPage() {
   const canEdit = canManage(session?.role);
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    // A container, so Returns and Payment sit side by side only when the content is wide enough.
+    <div className="@container flex flex-col gap-4">
       {!canEdit && (
         <p role="note" className="text-sm text-secondary-foreground">
           {t('policies.readOnly')}

@@ -75,6 +75,8 @@ describe('Settings → Shop knowledge', () => {
         ],
       }),
     );
+    expect(await screen.findByRole('table', { name: 'Shipping zones' })).toHaveTextContent('Italia');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Edit zones' })).toHaveFocus());
   });
 
   it('keeps zone ids, removes zones and refuses an invalid one', async () => {
@@ -87,7 +89,9 @@ describe('Settings → Shop knowledge', () => {
     });
     await renderApp('/settings/knowledge');
 
-    const zones = await screen.findByRole('list', { name: 'Shipping zones' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit zones' }));
+    const zones = screen.getByRole('list', { name: 'Shipping zones' });
+    expect(within(zones).getAllByLabelText('Zone')[0]).toHaveFocus();
     const isole = within(zones).getAllByRole('listitem')[1] as HTMLElement;
     await userEvent.click(within(isole).getByRole('button', { name: 'Remove' }));
     const cost = within(zones).getByLabelText('Cost (EUR)');
@@ -207,7 +211,11 @@ describe('Settings → Shop knowledge', () => {
     await renderApp('/settings/knowledge');
 
     expect(await screen.findByRole('note')).toHaveTextContent('Only Owners and Admins');
-    expect(await screen.findByDisplayValue('Italia')).toBeDisabled();
+    const table = await screen.findByRole('table', { name: 'Shipping zones' });
+    expect(within(table).getByRole('row', { name: /Italia/ })).toHaveTextContent(
+      /2–4 days.*€5.90.*Free from €50.00/,
+    );
+    expect(screen.queryByRole('button', { name: 'Edit zones' })).not.toBeInTheDocument();
     expect(screen.getByDisplayValue('14')).toBeDisabled();
     expect(screen.queryByRole('button', { name: 'Save zones' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();

@@ -1,7 +1,9 @@
-import { Badge, Button, Card, FieldError, Label, Switch, Textarea } from '@nihasdesk/ui';
+import { Badge, Button, FieldError, Label, Switch, Textarea } from '@nihasdesk/ui';
+import { MessagesSquare } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage } from '../auth/errors';
+import { SectionCard } from '../settings/SectionCard';
 import { useAddAnswer, useTaughtAnswers, useUpdateAnswer, type TaughtAnswer } from './api';
 
 function AnswerItem({ item, canEdit }: { item: TaughtAnswer; canEdit: boolean }) {
@@ -51,7 +53,7 @@ function AnswerItem({ item, canEdit }: { item: TaughtAnswer; canEdit: boolean })
               {t(`aiSettings.answers.sources.${item.source}`)}
             </Badge>
           </div>
-          <p className="text-[13px] whitespace-pre-line text-secondary-foreground">{item.answer}</p>
+          <p className="text-sm whitespace-pre-line text-secondary-foreground">{item.answer}</p>
           {canEdit ? (
             <div className="flex flex-wrap items-center gap-3">
               <Switch
@@ -85,26 +87,27 @@ export function Answers({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation();
   const { data: answers = [] } = useTaughtAnswers();
   const add = useAddAnswer();
-  const ids = { question: useId(), answer: useId() };
+  const ids = { heading: useId(), question: useId(), answer: useId() };
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
 
   return (
-    <section aria-labelledby="answers-heading" className="flex flex-col gap-2">
-      <h2 id="answers-heading" className="text-base font-semibold">
-        {t('aiSettings.answers.title', { count: answers.length })}
-      </h2>
-      <p className="text-[13px] text-secondary-foreground">{t('aiSettings.answers.intro')}</p>
+    <SectionCard
+      id={ids.heading}
+      icon={<MessagesSquare />}
+      title={t('aiSettings.answers.title', { count: answers.length })}
+      intro={t('aiSettings.answers.intro')}
+    >
       {answers.length > 0 && (
-        <ul aria-label={t('aiSettings.answers.list')} className="rounded-lg border bg-surface">
+        <ul aria-label={t('aiSettings.answers.list')} className="border-t">
           {answers.map((item) => (
             <AnswerItem key={item.id} item={item} canEdit={canEdit} />
           ))}
         </ul>
       )}
       {canEdit && (
-        <Card className="flex flex-col gap-2 p-4">
-          <h3 className="text-[13px] font-semibold">{t('aiSettings.answers.add')}</h3>
+        <div className="flex flex-col gap-2 border-t p-4">
+          <h4 className="text-sm font-semibold">{t('aiSettings.answers.add')}</h4>
           <Label htmlFor={ids.question}>{t('aiSettings.answers.question')}</Label>
           <Textarea
             id={ids.question}
@@ -141,8 +144,8 @@ export function Answers({ canEdit }: { canEdit: boolean }) {
             </Button>
           </div>
           {add.error && <FieldError>{authErrorMessage(add.error, t)}</FieldError>}
-        </Card>
+        </div>
       )}
-    </section>
+    </SectionCard>
   );
 }

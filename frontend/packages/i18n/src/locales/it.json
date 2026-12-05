@@ -503,7 +503,7 @@
   },
   "policies": {
     "title": "Regole del negozio",
-    "intro": "Cosa dice l’IA ai clienti su resi, pagamento e come contattarti. Se lasci vuoto un campo, l’IA passa quelle domande al tuo team.",
+    "emptyHint": "Se lasci vuoto un campo, l’IA passa quelle domande al tuo team.",
     "readOnly": "Solo Proprietari e Admin possono modificare le info del negozio.",
     "shipping": "Spedizione",
     "shippingNotes": "Note sulla spedizione",
@@ -541,7 +541,20 @@
       "invalid": "Controlla questa zona: servono un nome e un costo come 5,90; i giorni sono numeri interi e il massimo non è sotto il minimo.",
       "add": "Aggiungi una zona",
       "remove": "Rimuovi",
-      "save": "Salva le zone"
+      "save": "Salva le zone",
+      "edit": "Modifica le zone",
+      "delivery": "Consegna",
+      "cost": "Costo",
+      "days_one": "{{count}} giorno",
+      "days_other": "{{count}} giorni",
+      "dayRange": "{{min}}–{{max}} giorni",
+      "daysFrom_one": "Da {{count}} giorno",
+      "daysFrom_other": "Da {{count}} giorni",
+      "daysUpTo_one": "Fino a {{count}} giorno",
+      "daysUpTo_other": "Fino a {{count}} giorni",
+      "noDays": "Non indicata",
+      "free": "Gratis",
+      "freeFrom": "Gratis da {{amount}}"
     }
   },
   "team": {
@@ -1228,6 +1241,7 @@
     "sites": {
       "title": "Il tuo sito",
       "intro": "Indica solo l’indirizzo del tuo sito. Troviamo le pagine principali, come spedizioni, resi e contatti, e tu confermi l’elenco. I prodotti vengono dal tuo catalogo, non da qui.",
+      "add": "Aggiungi il sito",
       "domain": "Indirizzo del sito",
       "domainPlaceholder": "iltuonegozio.it",
       "confirm": "Questo sito è mio, o ho il permesso di usarlo.",
@@ -1279,7 +1293,7 @@
     "status": {
       "reading": "Lettura…",
       "review": "Da rivedere",
-      "live": "Attiva",
+      "live": "Usata dall’IA",
       "failed": "Non riuscita",
       "archived": "Archiviata"
     },

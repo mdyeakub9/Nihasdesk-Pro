@@ -1,9 +1,10 @@
-import { Badge, Button, Card, FieldError, Input, Label } from '@nihasdesk/ui';
+import { Badge, Button, FieldError, Input, Label } from '@nihasdesk/ui';
 import { FileText, Globe, Trash2 } from 'lucide-react';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { authErrorMessage } from '../auth/errors';
+import { SectionCard } from '../settings/SectionCard';
 import { useAddWebPage, useDeleteSource, useSources, useUploadSource, type KnowledgeSource } from './api';
 import { statusTone, useWarningText } from './sourceDisplay';
 
@@ -46,19 +47,19 @@ function SourceItem({ source, canEdit }: { source: KnowledgeSource; canEdit: boo
         <p className="text-xs break-all text-muted-foreground">{source.origin}</p>
       )}
       {source.failureReason && (
-        <p className="text-[13px] text-destructive">
+        <p className="text-sm text-destructive">
           {t(`sources.failures.${source.failureReason}`, { defaultValue: t('sources.failures.read_failed') })}
         </p>
       )}
       {source.warnings.map((warning) => (
-        <p key={warning} className="text-[13px] text-warning-foreground">
+        <p key={warning} className="text-sm text-warning-foreground">
           {warningText(warning)}
         </p>
       ))}
       {canEdit &&
         (confirming ? (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[13px]">{t('sources.deleteConfirm')}</p>
+            <p className="text-sm">{t('sources.deleteConfirm')}</p>
             <Button
               size="sm"
               variant="destructive"
@@ -120,7 +121,7 @@ function AddSource() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 px-4 pb-4">
       <div className="flex flex-col gap-1">
         <Label htmlFor={fileId}>{t('sources.file')}</Label>
         <input
@@ -129,7 +130,7 @@ function AddSource() {
           type="file"
           accept=".pdf,.docx,.txt"
           disabled={upload.isPending}
-          className="text-[13px]"
+          className="text-sm"
           onChange={(event) => choose(event.target.files?.[0])}
         />
         {upload.isPending && <p className="text-xs text-muted-foreground">{t('sources.uploading')}</p>}
@@ -163,26 +164,27 @@ function AddSource() {
 export function Sources({ canEdit }: { canEdit: boolean }) {
   const { t } = useTranslation();
   const { data: sources = [], isPending } = useSources();
+  const headingId = useId();
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold">{t('sources.title')}</h2>
-        <p className="text-[13px] text-secondary-foreground">{t('sources.intro')}</p>
-        <p className="text-[13px] text-secondary-foreground">{t('sources.notUsedYet')}</p>
-      </div>
+    <SectionCard
+      id={headingId}
+      icon={<FileText />}
+      title={t('sources.title')}
+      intro={[t('sources.intro'), t('sources.notUsedYet')]}
+    >
       {canEdit && <AddSource />}
       {!isPending && sources.length === 0 ? (
-        <p className="rounded-lg border px-4 py-6 text-center text-[13px] text-secondary-foreground">
+        <p className="border-t px-4 py-6 text-center text-sm text-secondary-foreground">
           {t('sources.empty')}
         </p>
       ) : (
-        <ul aria-busy={isPending} aria-label={t('sources.list')} className="rounded-lg border">
+        <ul aria-busy={isPending} aria-label={t('sources.list')} className="border-t">
           {sources.map((source) => (
             <SourceItem key={source.id} source={source} canEdit={canEdit} />
           ))}
         </ul>
       )}
-    </Card>
+    </SectionCard>
   );
 }

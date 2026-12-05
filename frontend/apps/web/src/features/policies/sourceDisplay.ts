@@ -4,9 +4,9 @@ import type { SourceStatus } from './api';
 
 export const statusTone: Record<SourceStatus, BadgeProps['tone']> = {
   reading: 'neutral',
-  review: 'info',
+  review: 'warning',
   live: 'success',
-  failed: 'warning',
+  failed: 'destructive',
   archived: 'neutral',
 };
 

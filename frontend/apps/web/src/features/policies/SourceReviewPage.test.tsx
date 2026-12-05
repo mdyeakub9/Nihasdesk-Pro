@@ -87,7 +87,7 @@ describe('Reviewing a source', () => {
     );
     await open();
 
-    expect(await screen.findByRole('heading', { name: 'Guida.pdf', level: 1 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Guida.pdf', level: 2 })).toBeInTheDocument();
     expect(screen.getByText(/No text found on pages 3/)).toBeInTheDocument();
     expect(screen.getByText(/looks like a price list/)).toBeInTheDocument();
     expect(
@@ -390,7 +390,7 @@ describe('Reviewing a source', () => {
     );
     await open();
 
-    await screen.findByRole('heading', { name: 'Guida.pdf', level: 1 });
+    await screen.findByRole('heading', { name: 'Guida.pdf', level: 2 });
     expect(screen.queryByRole('button', { name: 'Use for AI' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Customer’s question')).not.toBeInTheDocument();
   });
