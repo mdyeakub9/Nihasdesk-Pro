@@ -855,6 +855,7 @@
   "aiSettings": {
     "notConfigured": "L’IA non è ancora collegata su questo server (manca la chiave OpenAI). Fino ad allora risponde il team.",
     "enabled": "L’IA risponde ai clienti",
+    "enabledHint": "Quando non sa rispondere, passa la conversazione al tuo team.",
     "tone": "Tono",
     "tones": {
       "friendly": "Amichevole e informale",
@@ -908,8 +909,9 @@
     }
   },
   "aiTest": {
-    "title": "Chat di prova",
-    "intro": "Scrivi come un cliente. Niente viene salvato o inviato a nessuno.",
+    "open": "Prova l’IA",
+    "title": "Prova l’IA",
+    "intro": "Scrivi come un cliente. L’IA risponde con le impostazioni salvate. Niente viene salvato o inviato a nessuno.",
     "messages": "Conversazione di prova",
     "input": "Messaggio di prova",
     "placeholder": "es. Avete la borsa nera disponibile?",

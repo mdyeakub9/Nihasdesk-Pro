@@ -60,6 +60,12 @@ const reply = (over: Partial<TestReply> = {}): TestReply => ({
   ...over,
 });
 
+/** The test chat opens in a dialog from "Test the AI" (design canvas). */
+async function openTestChat() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Test the AI' }));
+  return screen.findByRole('dialog', { name: 'Test the AI' });
+}
+
 describe('Settings → AI', () => {
   it('saves tone, guidance and the first message', async () => {
     const fetchMock = aiApi('owner', {
@@ -95,7 +101,8 @@ describe('Settings → AI', () => {
     await renderApp('/settings/ai');
 
     expect(await screen.findByRole('note')).toHaveTextContent('no OpenAI key');
-    expect(screen.getByLabelText('Test message')).toBeDisabled();
+    const dialog = await openTestChat();
+    expect(within(dialog).getByLabelText('Test message')).toBeDisabled();
   });
 
   it('teaches the AI from an unanswered question', async () => {
@@ -174,6 +181,7 @@ describe('Settings → AI', () => {
     });
     await renderApp('/settings/ai');
 
+    await openTestChat();
     const input = await screen.findByLabelText('Test message');
     // Enabled once the settings say the AI is connected.
     await waitFor(() => expect(input).toBeEnabled());
@@ -199,12 +207,35 @@ describe('Settings → AI', () => {
     });
   });
 
+  it('keeps the test conversation when the dialog is closed and opened again', async () => {
+    aiApi('owner', { post: { '/api/v1/ai/test': () => json(reply({ reply: 'Sì, ce l’abbiamo.' })) } });
+    await renderApp('/settings/ai');
+
+    let dialog = await openTestChat();
+    const input = within(dialog).getByLabelText('Test message');
+    // The message box gets the focus, so the owner can type straight away.
+    await waitFor(() => expect(input).toHaveFocus());
+    await userEvent.type(input, 'Avete la borsa nera?{Enter}');
+    expect(await within(dialog).findByText('Sì, ce l’abbiamo.')).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // Focus goes back to the button that opened it.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Test the AI' })).toHaveFocus());
+
+    dialog = await openTestChat();
+    expect(within(dialog).getByText('Sì, ce l’abbiamo.')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Start over' }));
+    expect(within(dialog).queryByText('Sì, ce l’abbiamo.')).not.toBeInTheDocument();
+  });
+
   it('explains why the AI provider failed', async () => {
     aiApi('owner', {
       post: { '/api/v1/ai/test': () => json(reply({ handoff: 'ai_unavailable', failed: 'http_401' })) },
     });
     await renderApp('/settings/ai');
 
+    await openTestChat();
     const input = await screen.findByLabelText('Test message');
     await waitFor(() => expect(input).toBeEnabled());
     await userEvent.type(input, 'Ciao{Enter}');
