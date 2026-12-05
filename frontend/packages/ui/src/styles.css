@@ -67,6 +67,17 @@
   /* Scrollbars: only the bar, no arrows (Issue 134). */
   --scrollbar: #d6d3cd;
   --scrollbar-hover: #a8a29e;
+
+  /* The dark panel beside the sign-in form (design canvas "Sign in"); the same in both themes. */
+  --showcase: #110e1a;
+  --showcase-glow: rgba(124, 58, 237, 0.55);
+  --showcase-glow-2: rgba(192, 38, 211, 0.35);
+  --showcase-accent: #c4b5fd;
+  --showcase-brand: #7c3aed;
+  --showcase-brand-soft: #f4eeff;
+  --showcase-hot: #fca5a5;
+  --showcase-order: #fcd34d;
+  --showcase-happy: #6ee7b7;
 }
 
 .dark {
@@ -161,6 +172,13 @@
   --color-avatar-5-bg: var(--avatar-5-bg);
   --color-avatar-5-shape: var(--avatar-5-shape);
   --color-avatar-5-ink: var(--avatar-5-ink);
+  --color-showcase: var(--showcase);
+  --color-showcase-accent: var(--showcase-accent);
+  --color-showcase-brand: var(--showcase-brand);
+  --color-showcase-brand-soft: var(--showcase-brand-soft);
+  --color-showcase-hot: var(--showcase-hot);
+  --color-showcase-order: var(--showcase-order);
+  --color-showcase-happy: var(--showcase-happy);
 }
 
 /* The app canvas: background colour with the soft brand glow (ADR 0033). Panels sit on top. */
@@ -168,6 +186,15 @@
   background:
     radial-gradient(1100px 620px at 0% 0%, var(--glow) 0%, transparent 70%),
     radial-gradient(1000px 640px at 100% 100%, var(--glow-2) 0%, transparent 70%), var(--background);
+}
+
+/* The sign-in panel: a faint dot grid and a stronger glow on the dark showcase colour. */
+@utility showcase-glow {
+  background:
+    radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.2px) 0 0 / 22px 22px,
+    radial-gradient(900px 640px at 10% -5%, var(--showcase-glow) 0%, transparent 60%),
+    radial-gradient(760px 620px at 105% 105%, var(--showcase-glow-2) 0%, transparent 60%),
+    var(--showcase);
 }
 
 @layer base {

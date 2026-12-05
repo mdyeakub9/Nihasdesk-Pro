@@ -342,18 +342,20 @@
     "logout": "Esci",
     "email": "Email",
     "password": "Password",
+    "showPassword": "Mostra password",
     "name": "Il tuo nome",
     "businessName": "Nome dell'attività",
-    "rememberMe": "Ricordami",
+    "rememberMe": "Mantieni l’accesso su questo dispositivo",
     "passwordHint": "Almeno 12 caratteri. Qualche parola insieme è facile da ricordare e difficile da indovinare.",
     "backToLogin": "Torna all'accesso",
     "login": {
-      "title": "Accedi",
-      "intro": "Bentornato nella tua inbox.",
+      "title": "Felici di rivederti",
+      "intro": "Accedi al tuo spazio di lavoro.",
       "submit": "Accedi",
       "forgot": "Password dimenticata?",
-      "noAccount": "Nuovo su Nihasdesk?",
-      "signupLink": "Crea un account"
+      "noAccount": "Prima volta su Nihasdesk?",
+      "signupLink": "Crea un account",
+      "twoStepHint": "Se hai attivato l’accesso in due passaggi, ti chiederemo il codice subito dopo."
     },
     "signup": {
       "title": "Crea la tua area di lavoro",
@@ -398,6 +400,38 @@
       "submit": "Continua",
       "useRecovery": "Usa un codice di recupero",
       "useCode": "Usa l'app di autenticazione"
+    },
+    "layout": {
+      "euData": "Dati dei clienti conservati nell’UE"
+    },
+    "showcase": {
+      "label": "Informazioni su Nihasdesk",
+      "pill": "Tutti i tuoi canali di vendita, in un unico posto",
+      "headline": "Ogni chat ha una risposta,",
+      "headlineAccent": "anche quando sei offline.",
+      "intro": "L’IA risponde dal tuo catalogo e dalle regole del negozio. Il tuo team interviene quando serve, e ogni ordine aspetta l’approvazione di una persona.",
+      "picture": "I messaggi da Messenger, Instagram, WhatsApp, dal tuo sito, da Shopify e WooCommerce arrivano in Nihasdesk. L’IA e il tuo team li trasformano in risposte, lead caldi, richieste d’ordine e clienti felici.",
+      "shopify": "Shopify",
+      "woocommerce": "WooCommerce",
+      "badge": "IA + il tuo team",
+      "answered": "Risposte 24/7",
+      "hotLeads": "Lead caldi",
+      "orderRequests": "Richieste d’ordine",
+      "happyCustomers": "Clienti felici",
+      "points": {
+        "answers": {
+          "title": "Risposte 24/7",
+          "text": "Prezzi e disponibilità solo dal tuo catalogo"
+        },
+        "team": {
+          "title": "Il tuo team, sempre informato",
+          "text": "L’IA passa la conversazione quando non è sicura"
+        },
+        "orders": {
+          "title": "Ordini che approvi tu",
+          "text": "Niente è confermato senza una persona"
+        }
+      }
     }
   },
   "validation": {

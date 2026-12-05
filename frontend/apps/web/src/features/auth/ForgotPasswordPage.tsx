@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { z } from 'zod';
 import { apiPost } from '../../lib/api';
-import { AuthCard } from './AuthLayout';
+import { AuthCard, AuthFooter, authLinkClass } from './AuthLayout';
 import { authErrorMessage } from './errors';
 import { Field } from './Field';
 import { emailField } from './schemas';
@@ -24,7 +24,7 @@ export function ForgotPasswordPage() {
     <AuthCard title={t('auth.forgot.title')} intro={request.isSuccess ? undefined : t('auth.forgot.intro')}>
       {request.isSuccess ? (
         // Same message whether or not the account exists (SEC-26).
-        <p role="status" className="rounded-md bg-success px-3 py-2 text-[13px] text-success-foreground">
+        <p role="status" className="rounded-md bg-success px-3 py-2 text-sm text-success-foreground">
           {t('auth.forgot.sent')}
         </p>
       ) : (
@@ -41,14 +41,16 @@ export function ForgotPasswordPage() {
             error={form.formState.errors.email?.message}
           />
           {request.error && <FieldError>{authErrorMessage(request.error, t)}</FieldError>}
-          <Button type="submit" disabled={request.isPending}>
+          <Button type="submit" size="lg" disabled={request.isPending}>
             {t('auth.forgot.submit')}
           </Button>
         </form>
       )}
-      <Link to="/login" className="text-center text-[13px] font-medium text-info-foreground hover:underline">
-        {t('auth.backToLogin')}
-      </Link>
+      <AuthFooter>
+        <Link to="/login" className={authLinkClass}>
+          {t('auth.backToLogin')}
+        </Link>
+      </AuthFooter>
     </AuthCard>
   );
 }

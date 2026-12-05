@@ -1,41 +1,49 @@
-import { Card } from '@nihasdesk/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
-import { ThemeToggle } from '../../components/ThemeToggle';
+import { Logo } from '../../components/Logo';
 import { useDocumentSettings } from '../../components/useDocumentSettings';
+import { AuthShowcase } from './AuthShowcase';
 
-/** Public pages (sign in, sign up, …): one centered card, no dashboard chrome. */
+/**
+ * Public pages (sign in, sign up, …) as a split screen (design canvas "Sign in"): the form on the
+ * left, on white, and the dark showcase panel on the right on wide screens. No dashboard chrome.
+ * The saved theme still applies; there is no theme switch here, as on the canvas.
+ */
 export function AuthLayout() {
   const { t } = useTranslation();
   useDocumentSettings();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <header className="flex items-center justify-end gap-3 p-4">
-        <LanguageSwitcher />
-        <ThemeToggle />
-      </header>
-      <main className="flex flex-1 items-start justify-center px-4 pb-12 sm:items-center">
-        <div className="flex w-full max-w-sm flex-col gap-6">
-          <div className="flex items-center justify-center gap-3">
-            <span
-              aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-lg bg-primary text-base font-semibold text-primary-foreground"
-            >
-              N
-            </span>
-            <span className="text-lg font-semibold">{t('app.name')}</span>
+    <div className="flex min-h-dvh bg-surface">
+      <div className="flex min-w-0 flex-1 flex-col px-6 py-6 sm:px-12 sm:py-8 lg:w-120 lg:flex-none xl:w-130">
+        <header className="flex items-center justify-between gap-3">
+          <Logo />
+          <LanguageSwitcher />
+        </header>
+        {/* Auth forms use 40px fields (the canvas), taller than the dashboard's 32px. */}
+        <main className="flex flex-1 items-center justify-center py-12 [&_input:not([type=checkbox])]:h-10">
+          <div className="flex w-full max-w-95 flex-col">
+            <Outlet />
           </div>
-          <Outlet />
-        </div>
-      </main>
+        </main>
+        <footer className="text-xs text-secondary-foreground">{t('auth.layout.euData')}</footer>
+      </div>
+      <AuthShowcase />
     </div>
   );
 }
 
-/** Card with a heading and optional intro text, shared by all auth pages. */
+/** Links on auth pages: brand colour, as on the canvas (AA on white and on the dark surface). */
+export const authLinkClass = 'font-semibold text-primary hover:underline';
+
+/** The line under a form, e.g. "New to Nihasdesk? Create an account", behind a thin rule. */
+export function AuthFooter({ children }: { children: ReactNode }) {
+  return <p className="border-t pt-4.5 text-sm text-secondary-foreground">{children}</p>;
+}
+
+/** The page's heading, an optional intro and its content, shared by all auth pages. */
 export function AuthCard({
   title,
   intro,
@@ -46,12 +54,12 @@ export function AuthCard({
   children: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5.5">
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {intro && <p className="text-[13px] text-secondary-foreground">{intro}</p>}
+        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+        {intro && <p className="text-sm text-secondary-foreground">{intro}</p>}
       </div>
       {children}
-    </Card>
+    </div>
   );
 }

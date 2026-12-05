@@ -10,7 +10,7 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
 ## Look (ADR 0033)
 
 - **Colour:** Iris brand (`primary` `#7c3aed`, dark mode `#a78bfa`) on warm stone neutrals. Selected items use `bg-selected text-selected-foreground` (brand tint). Status colours (`success`, `info`, `warning`, `destructive`) and channel colours are separate tokens. Status is always text plus colour, never colour alone.
-- **Gradient:** only the soft glow in the canvas background (`canvas-glow`). Buttons, badges and panels are one solid colour.
+- **Gradient:** only the soft glow in the canvas background (`canvas-glow`) and the dark showcase panel beside the sign-in form (`showcase-glow`). Buttons, badges and panels are one solid colour.
 - **Type:** Plus Jakarta Sans. Use the scale, never arbitrary sizes:
   | Class              | Size / line      | Use                           |
   | ------------------ | ---------------- | ----------------------------- |
@@ -100,3 +100,8 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - **Channels:** one card per channel: the 32px logo, the name and one line, then a green "Connected" pill, Connect, or a grey "Coming soon". Messenger's connected Pages are listed in its card, each with Disconnect.
   - **Saved replies:** Add saved reply, then one list. Each row has the shortcut as a grey code chip, the title, and each text on one line (marked with its language), then Edit and Delete.
   - **Theme** is a segmented control: a grey track (`bg-subtle`) with the chosen side as a white card. Each button is `aria-pressed` and always shows its word.
+- **Sign in and other public pages** (design canvas "Sign in"):
+  - A split screen on white. On the left (480px from 1024px, 520px from 1280px; the whole width on smaller screens): the logo and language at the top, the form in the middle (at most 380px), and "Customer data stored in the EU" at the foot. There is no theme switch here, and no Privacy / Terms / Help links until those pages exist.
+  - On the right, from 1024px, a dark showcase panel (`showcase-glow`, `rounded-3xl`): a pill with the channel logos, the headline, one line, and three points at the foot. From 1280px it also shows a picture of channels → Nihasdesk → outcomes, drawn as one SVG. The picture is hidden from screen readers; one hidden sentence tells the same story. Its colours are the `showcase-*` tokens and stay the same in dark mode. Shopify and WooCommerce get a plain icon, not their logos.
+  - Every public page uses `AuthCard`: the title (`text-3xl font-bold`), one line, then the form. Fields are 40px (`h-10`) and the main button is the `lg` size (40px, full width). Links are brand-coloured (`authLinkClass`). The line under a form ("New to Nihasdesk? Create an account", "Back to sign in") sits behind a thin rule (`AuthFooter`).
+  - Password fields (`PasswordField`) have an eye button that shows what was typed. It keeps one name, "Show password", and says whether it is on with `aria-pressed`. On sign-in, "Forgot password?" sits at the end of the label row, and a line under the button says the two-step code comes next.
