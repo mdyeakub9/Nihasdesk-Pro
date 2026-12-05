@@ -18,6 +18,7 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   | `text-xs`          | 12 / 16          | secondary text, badges        |
   | `text-sm`          | 13 / 18          | body copy, controls (default) |
   | `text-base` and up | Tailwind default | headings                      |
+- **Scrollbars:** only a thin rounded bar on a clear track (`--scrollbar`, darker `--scrollbar-hover` on hover), with no arrow buttons. They are set once in `packages/ui/src/styles.css`; don't style scrollbars per page.
 - **Density: compact.** Controls are 32px (`h-8`), small 28px; list rows 32–36px. Cards inside a panel have a border and no shadow, with `p-5`. The radius is 8px (`rounded-lg`), 6px for controls, and 12px (`rounded-xl`) for page panels.
 - **Layout: floating panels, no top bar.**
   - The canvas (`canvas-glow`: warm grey with a soft brand glow) holds the sidebar and page menus directly, with no white panel behind them. The sidebar is 232px with a border on its right and icon + label rows. It collapses to 56px icons only, with tooltips and screen-reader labels.
