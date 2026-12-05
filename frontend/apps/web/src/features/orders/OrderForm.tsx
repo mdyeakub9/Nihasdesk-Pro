@@ -86,7 +86,7 @@ function AddProduct({ onAdd }: { onAdd: (line: Omit<DraftLine, 'quantity'>) => v
             <button
               type="button"
               aria-expanded={open === p.id}
-              className="w-full rounded px-2 py-1.5 text-left text-[13px] font-medium hover:bg-subtle"
+              className="w-full rounded px-2 py-1.5 text-left text-sm font-medium hover:bg-subtle"
               onClick={() => setOpen(open === p.id ? null : p.id)}
             >
               {p.title}
@@ -102,7 +102,7 @@ function AddProduct({ onAdd }: { onAdd: (line: Omit<DraftLine, 'quantity'>) => v
                     const name = [v.option1, v.option2, v.option3].filter(Boolean).join(' / ');
                     const label = name ? `${p.title} — ${name}` : p.title;
                     return (
-                      <li key={v.id} className="flex items-center gap-2 text-[13px]">
+                      <li key={v.id} className="flex items-center gap-2 text-sm">
                         <span className="flex-1">
                           {name || t('orders.form.standard')} · {formatMoney(v.price, v.currency, language)}
                         </span>
@@ -201,7 +201,7 @@ export function OrderForm({
         {lines.length > 0 && (
           <ul aria-label={t('orders.form.lines')} className="flex flex-col gap-1">
             {lines.map((line) => (
-              <li key={line.variantId} className="flex items-center gap-2 text-[13px]">
+              <li key={line.variantId} className="flex items-center gap-2 text-sm">
                 <span className="flex-1">{line.label}</span>
                 <label className="sr-only" htmlFor={`${id}-qty-${line.variantId}`}>
                   {t('orders.form.quantity', { name: line.label })}
@@ -293,7 +293,7 @@ export function OrderForm({
       <section
         aria-label={t('orders.form.summary')}
         aria-live="polite"
-        className="rounded-md bg-subtle px-3 py-2 text-[13px]"
+        className="rounded-md bg-subtle px-3 py-2 text-sm"
       >
         {quote.data ? (
           <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">

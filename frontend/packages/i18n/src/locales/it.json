@@ -979,14 +979,16 @@
     "empty": {
       "pending": "Nessuna richiesta d’ordine da approvare.",
       "confirmed": "Ancora nessun ordine confermato.",
-      "rejected": "Nessun ordine rifiutato."
+      "rejected": "Nessun ordine rifiutato.",
+      "all": "Ancora nessun ordine."
     },
     "columns": {
       "order": "Ordine",
       "customer": "Cliente",
       "items": "Articoli",
       "total": "Totale",
-      "created": "Creato"
+      "created": "Creato",
+      "status": "Stato"
     },
     "byAi": "Dall’IA",
     "ago": "{{age}} fa",
@@ -1032,7 +1034,8 @@
       "rejectedBecause": "Rifiutato: {{reason}}",
       "openChat": "Apri chat",
       "address": "Indirizzo di consegna",
-      "created": "Creato {{day}}, {{time}}"
+      "created": "Creato {{day}}, {{time}}",
+      "title": "Ordine #{{number}}"
     },
     "errors": {
       "product_not_available": "Non c’è abbastanza disponibilità per uno dei prodotti. Cambia quantità o prodotto.",
@@ -1046,7 +1049,30 @@
       "open": "Apri",
       "dismiss": "Chiudi"
     },
-    "new": "Nuovo ordine"
+    "new": "Nuovo ordine",
+    "intro": "Le richieste d’ordine dell’IA aspettano qui finché una persona non le approva.",
+    "all": "Tutti",
+    "itemCount_one": "{{count}} articolo",
+    "itemCount_other": "{{count}} articoli",
+    "showing_one": "{{shown}} di {{count}} ordine",
+    "showing_other": "{{shown}} di {{count}} ordini",
+    "when": {
+      "today": "Oggi, {{time}}",
+      "yesterday": "Ieri, {{time}}"
+    },
+    "reject": {
+      "title": "Rifiutare questa richiesta d’ordine?",
+      "description": "La richiesta viene chiusa e la merce non viene scalata. Scrivi il motivo, così il team lo saprà."
+    },
+    "history": {
+      "title": "Cronologia",
+      "createdByAi": "Creato dall’IA dalla chat",
+      "createdByTeam": "Creato dal team",
+      "waiting": "In attesa dell’approvazione di una persona",
+      "stockAfterApproval": "La merce viene scalata solo dopo l’approvazione",
+      "approved": "Approvato",
+      "rejected": "Rifiutato"
+    }
   },
   "trace": {
     "why": "Perché questa risposta",

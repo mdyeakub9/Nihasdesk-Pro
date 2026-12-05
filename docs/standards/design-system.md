@@ -61,3 +61,10 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - **Today** has four number tiles (`bg-subtle`, no border): open conversations, chats the AI is handling, order requests and hot leads.
   - **Recent orders** is a small table of the five newest orders, with "View all". Owners and admins also see **Channels** beside it (connected, Connect, or Coming soon).
   - Numbers come only from data the dashboard already loads; anything that needs a stats API (AI answers today, hot leads this week, mentions) waits for one.
+- **Orders** (design canvas "Orders", "Order detail"):
+  - The list fills its panel: the title with one line on what waits here, New order, then underline tabs All · Pending approval · Confirmed · Rejected, each with a count pill. All is the default.
+  - The table has Order (with a "From the AI" badge), Customer, Items, Status, Created ("Today, 09:14", "Yesterday, …", then the day) and Total, then "Showing X of Y orders" and Load more.
+  - A status is a round pill (`StatusPill`), always a word. AI requests carry the small uppercase `AiOrderBadge`.
+  - The detail page has a header bar: back, "Order #N", the pills and the created time. A pending request has Reject (outline, red text), Edit (outline) and Approve (solid) on the right. Reject asks for the reason in a small dialog.
+  - Under it: the AI hint (brand-tinted box) for a pending AI request, then the order lines with their totals on the left. On the right are cards for Customer (Open chat), Delivery address, Notes and History. The cards stack below 1280px.
+  - Order lines have a neutral tile where the product photo will go once lines carry one.

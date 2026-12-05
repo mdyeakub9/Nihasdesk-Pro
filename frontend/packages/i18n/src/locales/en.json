@@ -979,14 +979,16 @@
     "empty": {
       "pending": "No order requests waiting for approval.",
       "confirmed": "No confirmed orders yet.",
-      "rejected": "No rejected orders."
+      "rejected": "No rejected orders.",
+      "all": "No orders yet."
     },
     "columns": {
       "order": "Order",
       "customer": "Customer",
       "items": "Items",
       "total": "Total",
-      "created": "Created"
+      "created": "Created",
+      "status": "Status"
     },
     "byAi": "From the AI",
     "ago": "{{age}} ago",
@@ -1032,7 +1034,8 @@
       "rejectedBecause": "Rejected: {{reason}}",
       "openChat": "Open chat",
       "address": "Delivery address",
-      "created": "Created {{day}}, {{time}}"
+      "created": "Created {{day}}, {{time}}",
+      "title": "Order #{{number}}"
     },
     "errors": {
       "product_not_available": "Not enough stock for one of the products. Change the quantity or the product.",
@@ -1046,7 +1049,30 @@
       "open": "Open",
       "dismiss": "Dismiss"
     },
-    "new": "New order"
+    "new": "New order",
+    "intro": "Order requests from the AI wait here until a person approves them.",
+    "all": "All",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items",
+    "showing_one": "Showing {{shown}} of {{count}} order",
+    "showing_other": "Showing {{shown}} of {{count}} orders",
+    "when": {
+      "today": "Today, {{time}}",
+      "yesterday": "Yesterday, {{time}}"
+    },
+    "reject": {
+      "title": "Reject this order request?",
+      "description": "The request is closed and no stock is taken. Write why, so the team knows later."
+    },
+    "history": {
+      "title": "History",
+      "createdByAi": "Created by the AI from the chat",
+      "createdByTeam": "Created by the team",
+      "waiting": "Waiting for a person to approve",
+      "stockAfterApproval": "Stock is taken only after approval",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
   },
   "trace": {
     "why": "Why this answer",

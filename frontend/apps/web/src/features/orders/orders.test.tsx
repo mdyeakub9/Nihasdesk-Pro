@@ -60,11 +60,11 @@ function fakeOrders(options: { approve?: () => Response } = {}) {
   let order = { ...request };
   const fetchMock = fakeApi({
     routes: {
-      'GET /api/v1/orders': (_body, url) =>
-        json({
-          items: url.searchParams.get('status') === order.status ? [summary(order)] : [],
-          nextCursor: null,
-        }),
+      // No status means every order (the All tab).
+      'GET /api/v1/orders': (_body, url) => {
+        const status = url.searchParams.get('status');
+        return json({ items: !status || status === order.status ? [summary(order)] : [], nextCursor: null });
+      },
       'GET /api/v1/orders/counts': () =>
         json({
           pending: order.status === 'pending' ? 1 : 0,
@@ -114,23 +114,28 @@ function fakeOrders(options: { approve?: () => Response } = {}) {
 }
 
 describe('Orders', () => {
-  it('lists pending AI requests with counts and switches tabs', async () => {
+  it('lists every order by default, counts each status and switches tabs', async () => {
     fakeOrders();
     await renderApp('/orders');
 
     expect(await screen.findByRole('heading', { name: 'Orders', level: 1 })).toBeInTheDocument();
-    const tabs = screen.getByRole('group', { name: 'Order status' });
-    expect(within(tabs).getByRole('button', { name: /Pending approval/ })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    expect(await within(tabs).findByRole('button', { name: /Pending approval\s*1/ })).toBeInTheDocument();
+    const tabs = screen.getByRole('tablist', { name: 'Order status' });
+    expect(within(tabs).getByRole('tab', { name: /^All/ })).toHaveAttribute('aria-selected', 'true');
+    expect(await within(tabs).findByRole('tab', { name: /^All\s*1$/ })).toBeInTheDocument();
+    expect(within(tabs).getByRole('tab', { name: /Pending approval\s*1/ })).toBeInTheDocument();
+    expect(within(tabs).getByRole('tab', { name: /Confirmed\s*0/ })).toBeInTheDocument();
+
     const row = (await screen.findByRole('link', { name: '#1001' })).closest('tr') as HTMLElement;
     expect(row).toHaveTextContent('From the AI');
     expect(row).toHaveTextContent('Giulia Rossi');
+    expect(row).toHaveTextContent('2 items');
+    expect(row).toHaveTextContent('Pending approval');
     expect(row).toHaveTextContent('€185.00');
+    expect(screen.getByText('Showing 1 of 1 order')).toBeInTheDocument();
 
-    await userEvent.click(within(tabs).getByRole('button', { name: /Confirmed/ }));
+    await userEvent.click(within(tabs).getByRole('tab', { name: /Pending approval/ }));
+    expect(await screen.findByRole('link', { name: '#1001' })).toBeInTheDocument();
+    await userEvent.click(within(tabs).getByRole('tab', { name: /Confirmed/ }));
     expect(await screen.findByText('No confirmed orders yet.')).toBeInTheDocument();
   });
 
@@ -138,14 +143,25 @@ describe('Orders', () => {
     const fetchMock = fakeOrders();
     await renderApp('/orders/o-1');
 
-    expect(await screen.findByRole('heading', { name: '#1001' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Order #1001', level: 1 })).toBeInTheDocument();
+    const hint = 'The AI created this order request. Check it, then approve, edit or reject it.';
+    expect(screen.getByText(hint)).toBeInTheDocument();
     expect(screen.getByText('2 × €89.00')).toBeInTheDocument();
     expect(screen.getByText('Total, cash on delivery').nextSibling).toHaveTextContent('€185.00');
     expect(screen.getByRole('link', { name: 'Open chat' })).toHaveAttribute('href', '/inbox/c-giulia');
+    expect(screen.getByRole('region', { name: 'Delivery address' })).toHaveTextContent(
+      'Via Roma 1207100 Sassari (SS)Italy',
+    );
+    const history = () => screen.getByRole('region', { name: 'History' });
+    expect(history()).toHaveTextContent('Created by the AI from the chat');
+    expect(history()).toHaveTextContent('Waiting for a person to approve');
 
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
     expect(await screen.findByText('Confirmed')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
+    expect(screen.queryByText(hint)).not.toBeInTheDocument();
+    expect(history()).toHaveTextContent('Approved');
+    expect(history()).not.toHaveTextContent('Waiting for a person');
     expect(callsTo(fetchMock, '/api/v1/orders/o-1/approve')).toHaveLength(1);
   });
 
@@ -162,12 +178,18 @@ describe('Orders', () => {
     await renderApp('/orders/o-1');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Reject' }));
-    const confirm = screen.getByRole('button', { name: 'Reject request' });
+    const dialog = await screen.findByRole('dialog', { name: 'Reject this order request?' });
+    const confirm = within(dialog).getByRole('button', { name: 'Reject request' });
     expect(confirm).toBeDisabled();
-    await userEvent.type(screen.getByRole('textbox', { name: 'Reason (the team sees it)' }), 'Fuori zona');
+    await userEvent.type(
+      within(dialog).getByRole('textbox', { name: 'Reason (the team sees it)' }),
+      'Fuori zona',
+    );
     await userEvent.click(confirm);
 
     expect(await screen.findByRole('note')).toHaveTextContent('Rejected: Fuori zona');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent('Rejected');
     expect(callsTo(fetchMock, '/api/v1/orders/o-1/reject')[0]?.body).toEqual({ reason: 'Fuori zona' });
   });
 
@@ -217,7 +239,7 @@ describe('Order request alert', () => {
     const text = await screen.findByText('New order request from the AI, waiting for approval.');
     const alert = text.closest('[role="status"]') as HTMLElement;
     await userEvent.click(within(alert).getByRole('link', { name: 'Open' }));
-    expect(await screen.findByRole('heading', { name: '#1001' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Order #1001' })).toBeInTheDocument();
     expect(
       screen.queryByText('New order request from the AI, waiting for approval.'),
     ).not.toBeInTheDocument();

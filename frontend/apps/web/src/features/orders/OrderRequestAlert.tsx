@@ -13,7 +13,7 @@ export function OrderRequestAlert() {
   return (
     <div role="status" aria-live="polite" className="fixed right-4 bottom-20 z-50">
       {latest && (
-        <div className="flex items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-[13px] shadow-lg">
+        <div className="flex items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm shadow-lg">
           <ShoppingBag className="size-4 shrink-0 text-secondary-foreground" aria-hidden="true" />
           <span>{t('orders.alert.text')}</span>
           <Button asChild size="sm" variant="outline" onClick={dismiss}>
