@@ -13,11 +13,14 @@
     "analytics": "Statistiche",
     "settings": "Impostazioni",
     "toggleSidebar": "Apri navigazione",
-    "closeSidebar": "Chiudi navigazione"
+    "closeSidebar": "Chiudi navigazione",
+    "collapse": "Comprimi la barra laterale",
+    "expand": "Espandi la barra laterale"
   },
   "sidebar": {
     "navigation": "Navigazione principale",
-    "onDuty": "In servizio"
+    "onDuty": "In servizio",
+    "workspaceSettings": "Impostazioni del workspace"
   },
   "roles": {
     "owner": "Titolare",
@@ -34,11 +37,23 @@
     "light": "Chiaro",
     "dark": "Scuro"
   },
+  "preferences": {
+    "title": "Preferenze",
+    "intro": "Come vedi la dashboard.",
+    "languageHint": "I clienti ricevono comunque le risposte nella loro lingua.",
+    "themeHint": "Chiaro o scuro, per questo browser."
+  },
+  "userMenu": {
+    "open": "Menu account",
+    "darkMode": "Tema scuro",
+    "lightMode": "Tema chiaro"
+  },
   "apiStatus": {
     "checking": "Verifica…",
     "online": "Sistema online",
     "offline": "Sistema offline",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "offlineBanner": "Nihasdesk non riesce a raggiungere il server. I nuovi messaggi potrebbero non comparire finché non torna."
   },
   "notificationBanner": {
     "text": "Resta aggiornato. Attiva le notifiche per passaggi al team, richieste d'ordine e lead caldi.",
@@ -365,7 +380,8 @@
     "security": "Sicurezza",
     "ai": "IA",
     "knowledge": "Info negozio",
-    "savedReplies": "Risposte salvate"
+    "savedReplies": "Risposte salvate",
+    "preferences": "Preferenze"
   },
   "policies": {
     "title": "Regole del negozio",

@@ -1,26 +1,35 @@
 import { cn } from '@nihasdesk/ui';
 import { useTranslation } from 'react-i18next';
-import { Outlet } from 'react-router';
+import { Outlet, useMatches } from 'react-router';
 import { NotificationPermissionBanner } from '../components/NotificationPermissionBanner';
 import { useDocumentSettings } from '../components/useDocumentSettings';
 import { MfaReminder } from '../features/account/MfaReminder';
+import { OfflineBanner } from '../features/health/ApiStatus';
 import { ReauthDialog } from '../features/account/ReauthDialog';
 import { MentionAlert } from '../features/inbox/MentionAlert';
 import { useInboxRealtime } from '../features/inbox/realtime';
 import { OrderRequestAlert } from '../features/orders/OrderRequestAlert';
 import { useUiStore } from '../stores/ui-store';
+import { MobileBar } from './MobileBar';
 import { NavRail } from './NavRail';
-import { TopBar } from './TopBar';
 
+/** Routes whose page lays out its own panels on the canvas (the inbox); others get one panel. */
+type ShellHandle = { panels?: boolean };
+
+/**
+ * The dashboard frame (ADR 0033): a warm grey canvas with a soft brand glow, the sidebar straight on
+ * it, and the page in white rounded panels. No top bar; banners sit above the page as rounded strips.
+ */
 export function AppShell() {
   useInboxRealtime();
   const { t } = useTranslation();
+  const panels = useMatches().some((match) => (match.handle as ShellHandle | undefined)?.panels);
   const sidebarOpen = useUiStore((state) => state.sidebarOpen);
   const closeSidebar = useUiStore((state) => state.closeSidebar);
   useDocumentSettings();
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div className="canvas-glow flex h-dvh overflow-hidden">
       {sidebarOpen && (
         <button
           type="button"
@@ -32,18 +41,27 @@ export function AppShell() {
       <aside
         id="app-sidebar"
         className={cn(
-          'fixed inset-y-0 left-0 z-40 shrink-0 md:static md:block',
+          'fixed inset-y-0 left-0 z-40 shrink-0 bg-background md:static md:block md:bg-transparent',
           sidebarOpen ? 'block' : 'hidden',
         )}
       >
         <NavRail />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar />
-        <MfaReminder />
-        <NotificationPermissionBanner />
-        <main className="flex min-h-0 flex-1 flex-col">
-          <Outlet />
+        <MobileBar />
+        <div className="flex flex-col gap-2 px-2 pt-2 empty:hidden">
+          <OfflineBanner />
+          <MfaReminder />
+          <NotificationPermissionBanner />
+        </div>
+        <main className="flex min-h-0 flex-1 flex-col p-2">
+          {panels ? (
+            <Outlet />
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-surface shadow-sm">
+              <Outlet />
+            </div>
+          )}
         </main>
       </div>
       <ReauthDialog />

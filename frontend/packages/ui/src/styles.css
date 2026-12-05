@@ -1,36 +1,43 @@
 /*
  * Design tokens (docs/standards/design-system.md, ADR 0033), mapped to shadcn/ui names so components
- * stay library-standard. Brand is indigo on slate; dark values come from the same scales.
- * Components use tokens only, never raw colors.
+ * stay library-standard. Values come from the approved design canvas: Iris brand on warm stone
+ * neutrals, a soft brand glow on the canvas only. Components use tokens only, never raw colors.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --radius: 0.5rem; /* nd-radius-8 */
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.5rem;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-  --background: #f8fafc; /* nd-bg-canvas */
-  --surface: #ffffff; /* nd-bg-surface */
-  --subtle: #f1f5f9; /* nd-bg-subtle */
-  --foreground: #0f172a; /* nd-text-primary */
-  --secondary-foreground: #475569; /* nd-text-secondary */
-  --muted-foreground: #64748b; /* nd-text-muted */
-  --disabled-foreground: #94a3b8; /* nd-text-disabled */
-  --border: #e2e8f0; /* nd-border-default */
-  --ring: #4f46e5;
+  /* Canvas behind the panels. Muted text fails AA on it: use secondary there. */
+  --background: #f3f2ef;
+  --surface: #ffffff;
+  --subtle: #f5f4f1;
+  --foreground: #1c1b19;
+  --secondary-foreground: #57544e;
+  --muted-foreground: #76726b;
+  --disabled-foreground: #a8a29e;
+  --border: #e6e4df;
+  --ring: #7c3aed;
 
-  --primary: #4f46e5; /* indigo-600 */
+  /* Iris: solid brand for buttons and accents; selected = brand tint with dark brand text. */
+  --primary: #7c3aed;
   --primary-foreground: #ffffff;
-  --selected: #eef2ff; /* indigo-50 */
-  --selected-foreground: #3730a3; /* indigo-800 */
+  --selected: #f4eeff;
+  --selected-foreground: #5b21b6;
+  --brand-soft-border: #e6d9ff;
+  --brand-softer: #faf7ff;
+  /* The only gradient: a soft glow in the canvas background. */
+  --glow: rgba(167, 139, 250, 0.22);
+  --glow-2: rgba(232, 121, 249, 0.14);
 
-  --success: #ecfdf5; /* nd-success-bg */
-  --success-foreground: #047857; /* nd-success-text */
-  --info: #eff6ff; /* nd-info-bg */
-  --info-foreground: #1d4ed8; /* nd-info-text */
-  --warning: #fffbeb;
-  --warning-foreground: #b45309; /* nd-warning-text */
-  --destructive: #dc2626;
+  --success: #ecfdf5;
+  --success-foreground: #047857;
+  --info: #eff6ff;
+  --info-foreground: #1d4ed8;
+  --warning: #fef3c7;
+  --warning-foreground: #92400e;
+  --destructive: #b42318;
   --destructive-foreground: #ffffff;
 
   --channel-messenger: #0084ff;
@@ -39,20 +46,24 @@
 }
 
 .dark {
-  --background: #020617;
-  --surface: #0f172a;
-  --subtle: #1e293b;
-  --foreground: #f8fafc;
-  --secondary-foreground: #cbd5e1;
-  --muted-foreground: #94a3b8;
-  --disabled-foreground: #64748b;
-  --border: #1e293b;
-  --ring: #818cf8;
+  --background: #0f0d14;
+  --surface: #18161e;
+  --subtle: #221f29;
+  --foreground: #f5f4f1;
+  --secondary-foreground: #cfcac2;
+  --muted-foreground: #a39e96;
+  --disabled-foreground: #6f6a63;
+  --border: #2c2933;
+  --ring: #a78bfa;
 
-  --primary: #818cf8; /* indigo-400 */
-  --primary-foreground: #1e1b4b;
-  --selected: #1e1b4b; /* indigo-950 */
-  --selected-foreground: #c7d2fe; /* indigo-200 */
+  --primary: #a78bfa;
+  --primary-foreground: #1c1033;
+  --selected: #2a1f45;
+  --selected-foreground: #ddd6fe;
+  --brand-soft-border: #3b2d63;
+  --brand-softer: #1e1830;
+  --glow: rgba(124, 58, 237, 0.22);
+  --glow-2: rgba(192, 38, 211, 0.12);
 
   --success: #022c22;
   --success-foreground: #6ee7b7;
@@ -61,7 +72,7 @@
   --warning: #451a03;
   --warning-foreground: #fcd34d;
   --destructive: #f87171;
-  --destructive-foreground: #0f172a;
+  --destructive-foreground: #1c1b19;
 }
 
 @theme inline {
@@ -89,6 +100,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-selected: var(--selected);
   --color-selected-foreground: var(--selected-foreground);
+  --color-brand-soft-border: var(--brand-soft-border);
+  --color-brand-softer: var(--brand-softer);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);
@@ -100,6 +113,13 @@
   --color-channel-messenger: var(--channel-messenger);
   --color-channel-facebook: var(--channel-facebook);
   --color-channel-whatsapp: var(--channel-whatsapp);
+}
+
+/* The app canvas: background colour with the soft brand glow (ADR 0033). Panels sit on top. */
+@utility canvas-glow {
+  background:
+    radial-gradient(1100px 620px at 0% 0%, var(--glow) 0%, transparent 70%),
+    radial-gradient(1000px 640px at 100% 100%, var(--glow-2) 0%, transparent 70%), var(--background);
 }
 
 @layer base {

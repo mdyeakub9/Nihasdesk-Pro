@@ -5,8 +5,18 @@ export { buttonVariants } from './components/button-variants';
 export { Card, FieldError, Label } from './components/card';
 export { Checkbox } from './components/checkbox';
 export { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/dialog';
+export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './components/dropdown-menu';
 export { Input, NativeSelect, Textarea } from './components/input';
 export { Switch } from './components/switch';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs';
+export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip';
 export { cn } from './lib/cn';
 export { initials } from './lib/initials';

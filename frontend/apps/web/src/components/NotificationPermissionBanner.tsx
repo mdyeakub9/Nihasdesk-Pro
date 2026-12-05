@@ -23,7 +23,7 @@ export function NotificationPermissionBanner() {
   }
 
   return (
-    <div className="flex min-h-14 flex-wrap items-center gap-3 border-b bg-background px-6 py-2 text-[13px] text-secondary-foreground">
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-surface px-4 py-2 text-sm text-secondary-foreground">
       <Bell className="size-4 shrink-0" aria-hidden="true" />
       <p className="flex-1">{t('notificationBanner.text')}</p>
       <Button variant="outline" size="sm" onClick={() => void enable()}>

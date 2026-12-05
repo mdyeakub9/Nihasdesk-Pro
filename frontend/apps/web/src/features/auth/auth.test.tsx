@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { callsTo, fakeApi, json, problem, testSession } from '../../test/fake-api';
@@ -215,9 +215,12 @@ describe('Session', () => {
     const fetchMock = fakeApi();
     await renderApp('/inbox');
 
-    expect(await screen.findByText('Md Yeakub')).toBeInTheDocument();
-    expect(screen.getByText('Workspace owner')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    // Who you are and sign out live in the account menu at the foot of the rail (ADR 0033).
+    await userEvent.click(await screen.findByRole('button', { name: /Account menu/ }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText('Md Yeakub')).toBeInTheDocument();
+    expect(within(menu).getByText('Workspace owner')).toBeInTheDocument();
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Sign out' }));
 
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     await waitFor(() => expect(callsTo(fetchMock, '/api/v1/auth/logout')).toHaveLength(1));

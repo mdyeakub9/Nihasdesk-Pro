@@ -13,11 +13,14 @@
     "analytics": "Analytics",
     "settings": "Settings",
     "toggleSidebar": "Open navigation",
-    "closeSidebar": "Close navigation"
+    "closeSidebar": "Close navigation",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   },
   "sidebar": {
     "navigation": "Main navigation",
-    "onDuty": "On duty"
+    "onDuty": "On duty",
+    "workspaceSettings": "Workspace settings"
   },
   "roles": {
     "owner": "Workspace owner",
@@ -34,11 +37,23 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "preferences": {
+    "title": "Preferences",
+    "intro": "How the dashboard looks for you.",
+    "languageHint": "Customers still get answers in their own language.",
+    "themeHint": "Light or dark, for this browser."
+  },
+  "userMenu": {
+    "open": "Account menu",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode"
+  },
   "apiStatus": {
     "checking": "Checking…",
     "online": "System online",
     "offline": "System offline",
-    "retry": "Retry"
+    "retry": "Retry",
+    "offlineBanner": "Nihasdesk can't reach the server right now. New messages may not show until it's back."
   },
   "notificationBanner": {
     "text": "Stay in the loop. Turn on notifications for handoffs, order requests and hot leads.",
@@ -365,7 +380,8 @@
     "security": "Security",
     "ai": "AI",
     "knowledge": "Shop knowledge",
-    "savedReplies": "Saved replies"
+    "savedReplies": "Saved replies",
+    "preferences": "Preferences"
   },
   "policies": {
     "title": "Shop policies",
