@@ -79,4 +79,4 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - **More** opens a row under the variant with the option values, Cost ("team only, never sent to the AI"), Margin (read only), Barcode, Weight, Currency, When out of stock, Track stock, Needs shipping and the photo. A new variant opens it, and so does an error inside it. Members see every row open.
   - **Stock and shipping** sets every variant at once: Stop selling · Keep selling (a segmented control with `aria-pressed`) and a Needs shipping switch. When variants differ it says "Differs per variant"; one variant changes under More.
   - **Customer preview** follows the server's card (RichRenderer), not the mockup. It shows the main photo, the name, then the price of the variants on sale ("from …" when they differ) or "Sold out", and the three buttons. It names variants that are out of stock.
-  - Each part is a bordered section (`rounded-lg border p-4.5`) with a `text-sm font-bold` heading.
+  - The editor page has a light tint (`bg-subtle/60`) with a white header bar. Each part is a white bordered card (`rounded-lg border bg-surface p-4.5`) with a `text-sm font-bold` heading.

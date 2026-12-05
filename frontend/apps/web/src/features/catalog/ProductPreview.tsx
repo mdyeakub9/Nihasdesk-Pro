@@ -67,7 +67,10 @@ export function ProductPreview({
       : [];
 
   return (
-    <section aria-labelledby="product-preview" className="flex flex-col gap-3 rounded-lg border p-4.5">
+    <section
+      aria-labelledby="product-preview"
+      className="flex flex-col gap-3 rounded-lg border bg-surface p-4.5"
+    >
       <div>
         <h2 id="product-preview" className="text-sm font-bold">
           {t('products.preview.title')}

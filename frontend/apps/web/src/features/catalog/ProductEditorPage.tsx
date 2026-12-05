@@ -215,9 +215,10 @@ function ProductForm({ product }: { product: Product | undefined }) {
   );
   const serverErrors = fieldErrors(save.error);
 
+  // Design canvas: a light page with a white header bar and white section cards.
   return (
-    <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-3 md:px-7">
+    <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col bg-subtle/60">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-surface px-4 py-3 md:px-7">
         {/* At least 14rem, so on phones Saved and the buttons wrap to their own line instead of overlapping. */}
         <div className="flex min-w-56 flex-1 items-center gap-2">
           <nav aria-label={t('products.breadcrumb')} className="shrink-0">

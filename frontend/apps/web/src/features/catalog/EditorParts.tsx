@@ -77,7 +77,7 @@ export function Section({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg border p-4.5">
+    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg border bg-surface p-4.5">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id={id} className="flex-1 text-sm font-bold">
           {title}

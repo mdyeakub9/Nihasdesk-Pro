@@ -25,7 +25,7 @@ export function StockAndShipping({ form }: { form: UseFormReturn<FormValues> }) 
   const shippingDiffersId = useId();
 
   return (
-    <section aria-labelledby="product-stock" className="flex flex-col rounded-lg border">
+    <section aria-labelledby="product-stock" className="flex flex-col rounded-lg border bg-surface">
       <h2 id="product-stock" className="px-4.5 pt-4.5 pb-1.5 text-sm font-bold">
         {t('products.stockShipping.title')}
       </h2>

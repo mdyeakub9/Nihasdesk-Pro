@@ -97,7 +97,10 @@ export function ProductImages({
   };
 
   return (
-    <section aria-labelledby="product-photos" className="flex flex-col gap-3 rounded-lg border p-4.5">
+    <section
+      aria-labelledby="product-photos"
+      className="flex flex-col gap-3 rounded-lg border bg-surface p-4.5"
+    >
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id="product-photos" className="text-sm font-bold">
           {t('products.images.title', { count: images.length, max: maxImages })}
