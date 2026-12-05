@@ -20,3 +20,12 @@ export function moneyInput(cents: number | null | undefined): string {
 export function formatMoney(cents: number, currency: string, language: string): string {
   return new Intl.NumberFormat(language, { style: 'currency', currency }).format(cents / 100);
 }
+
+/** Like formatMoney, but a currency still being typed ("EU") falls back to euros instead of throwing. */
+export function displayMoney(cents: number, currency: string, language: string): string {
+  try {
+    return formatMoney(cents, currency.trim().toUpperCase(), language);
+  } catch {
+    return formatMoney(cents, 'EUR', language);
+  }
+}

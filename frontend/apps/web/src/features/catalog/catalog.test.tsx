@@ -120,8 +120,8 @@ describe('Products', () => {
     await renderApp('/products/new');
 
     await userEvent.type(await screen.findByLabelText('Title'), 'Silk Scarf');
-    await userEvent.type(screen.getByLabelText('Price'), '35,50');
-    await userEvent.type(screen.getByLabelText('SKU'), 'SCARF-01');
+    await userEvent.type(screen.getByLabelText('Price of Standard'), '35,50');
+    await userEvent.type(screen.getByLabelText('SKU of Standard'), 'SCARF-01');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(callsTo(fetchMock, '/api/v1/products').length).toBeGreaterThan(0));
@@ -142,14 +142,14 @@ describe('Products', () => {
     const fetchMock = catalogApi('admin', { routes: { 'PUT /api/v1/products/p-1': () => json(bag) } });
     await renderApp('/products/p-1');
 
-    const price = await screen.findByLabelText('Price');
+    const price = await screen.findByLabelText('Price of Black');
     expect(price).toHaveValue('89.00');
     await userEvent.clear(price);
     await userEvent.type(price, '95');
     await userEvent.click(screen.getByRole('button', { name: 'Add variant' }));
-    const second = screen.getByRole('listitem', { name: 'Variant 2' });
+    const second = screen.getByRole('group', { name: 'Details of Variant 2' });
     await userEvent.type(within(second).getByLabelText('Colour'), 'Brown');
-    await userEvent.type(within(second).getByLabelText('Price'), '95');
+    await userEvent.type(screen.getByLabelText('Price of Brown'), '95');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(callsTo(fetchMock, '/api/v1/products/p-1').some((c) => c.body)).toBe(true));
@@ -171,13 +171,13 @@ describe('Products', () => {
     await renderApp('/products/new');
 
     await userEvent.type(await screen.findByLabelText('Title'), 'Bag');
-    await userEvent.type(screen.getByLabelText('Price'), 'ten');
+    await userEvent.type(screen.getByLabelText('Price of Standard'), 'ten');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Use an amount like 89.00.')).toBeInTheDocument();
     expect(callsTo(fetchMock, '/api/v1/products').filter((c) => c.body)).toHaveLength(0);
 
-    await userEvent.clear(screen.getByLabelText('Price'));
-    await userEvent.type(screen.getByLabelText('Price'), '10');
+    await userEvent.clear(screen.getByLabelText('Price of Standard'));
+    await userEvent.type(screen.getByLabelText('Price of Standard'), '10');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('already used by another product');
   });
@@ -213,18 +213,112 @@ describe('Products', () => {
 
     // A second colour at another price: the card says "from" the lowest price on sale.
     await userEvent.click(screen.getByRole('button', { name: 'Add variant' }));
-    const second = screen.getByRole('listitem', { name: 'Variant 2' });
+    const second = screen.getByRole('group', { name: 'Details of Variant 2' });
     await userEvent.type(within(second).getByLabelText('Colour'), 'Brown');
-    await userEvent.type(within(second).getByLabelText('Price'), '79');
+    await userEvent.type(screen.getByLabelText('Price of Brown'), '79');
     expect(preview).toHaveTextContent('from €79.00');
 
     // Black runs out (stock is tracked, selling stops): it drops out of the offer.
-    const first = screen.getByRole('listitem', { name: 'Variant 1' });
-    await userEvent.clear(within(first).getByLabelText('In stock'));
-    await userEvent.type(within(first).getByLabelText('In stock'), '0');
+    await userEvent.clear(screen.getByLabelText('Stock of Black'));
+    await userEvent.type(screen.getByLabelText('Stock of Black'), '0');
     expect(preview).toHaveTextContent('€79.00');
     expect(preview).not.toHaveTextContent('from');
     expect(preview).toHaveTextContent('Black is out of stock: the AI offers only variants in stock.');
+  });
+
+  it("shows each variant's stock status, and its cost and margin under More", async () => {
+    catalogApi('owner');
+    await renderApp('/products/p-1');
+
+    const table = await screen.findByRole('table', { name: 'Variants' });
+    const row = within(table).getByLabelText('Price of Black').closest('tr') as HTMLElement;
+    expect(row).toHaveTextContent('In stock');
+    expect(screen.queryByRole('group', { name: 'Details of Black' })).not.toBeInTheDocument();
+
+    await userEvent.clear(within(row).getByLabelText('Stock of Black'));
+    await userEvent.type(within(row).getByLabelText('Stock of Black'), '0');
+    expect(row).toHaveTextContent('Out of stock');
+
+    const more = within(row).getByRole('button', { name: 'More about Black' });
+    await userEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    const details = screen.getByRole('group', { name: 'Details of Black' });
+    expect(within(details).getByLabelText('Cost')).toHaveValue('45.00');
+    expect(within(details).getByText('Team only, never sent to the AI.')).toBeInTheDocument();
+    expect(within(details).getByLabelText('Margin')).toHaveValue('€44.00 · 49%');
+
+    await userEvent.selectOptions(within(details).getByLabelText('When out of stock'), 'Keep selling');
+    expect(row).toHaveTextContent('Keeps selling');
+  });
+
+  it('turns stock tracking on or off for every variant at once', async () => {
+    const fetchMock = catalogApi('owner', { routes: { 'PUT /api/v1/products/p-1': () => json(bag) } });
+    await renderApp('/products/p-1');
+
+    const track = await screen.findByRole('switch', { name: 'Track stock' });
+    expect(track).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Add variant' }));
+    const second = screen.getByRole('group', { name: 'Details of Variant 2' });
+    await userEvent.type(within(second).getByLabelText('Colour'), 'Brown');
+    await userEvent.type(screen.getByLabelText('Price of Brown'), '79');
+
+    // The new variant is not tracked yet: the variants differ.
+    expect(track).not.toBeChecked();
+    expect(screen.getByText('Differs per variant')).toBeInTheDocument();
+    await userEvent.click(track);
+    expect(track).toBeChecked();
+    expect(screen.getByLabelText('Stock of Brown')).toBeInTheDocument();
+
+    await userEvent.click(track);
+    expect(within(screen.getByRole('table', { name: 'Variants' })).getAllByText('Not tracked')).toHaveLength(
+      2,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(callsTo(fetchMock, '/api/v1/products/p-1').some((c) => c.body)).toBe(true));
+    const body = callsTo(fetchMock, '/api/v1/products/p-1').find((c) => c.body)?.body as {
+      variants: { trackInventory: boolean; stock: number | null }[];
+    };
+    expect(body.variants).toEqual([
+      expect.objectContaining({ trackInventory: false, stock: null }),
+      expect.objectContaining({ trackInventory: false, stock: null }),
+    ]);
+  });
+
+  it('sets selling when out of stock and shipping for every variant, and says when they differ', async () => {
+    const fetchMock = catalogApi('owner', { routes: { 'PUT /api/v1/products/p-1': () => json(bag) } });
+    await renderApp('/products/p-1');
+
+    const section = await screen.findByRole('region', { name: 'Stock and shipping' });
+    const policy = within(section).getByRole('group', { name: 'When out of stock' });
+    const stop = within(policy).getByRole('button', { name: 'Stop selling' });
+    const keep = within(policy).getByRole('button', { name: 'Keep selling' });
+    expect(stop).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add variant' }));
+    const second = screen.getByRole('group', { name: 'Details of Variant 2' });
+    await userEvent.type(within(second).getByLabelText('Colour'), 'Brown');
+    await userEvent.type(screen.getByLabelText('Price of Brown'), '79');
+    await userEvent.click(keep);
+    expect(keep).toHaveAttribute('aria-pressed', 'true');
+
+    // One variant goes back to Stop selling under More: the section shows that they differ.
+    await userEvent.selectOptions(within(second).getByLabelText('When out of stock'), 'Stop selling');
+    expect(within(section).getByText('Differs per variant')).toBeInTheDocument();
+    expect(keep).toHaveAttribute('aria-pressed', 'false');
+    expect(stop).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(within(section).getByRole('switch', { name: 'Needs shipping' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(callsTo(fetchMock, '/api/v1/products/p-1').some((c) => c.body)).toBe(true));
+    const body = callsTo(fetchMock, '/api/v1/products/p-1').find((c) => c.body)?.body as {
+      variants: { inventoryPolicy: string; requiresShipping: boolean }[];
+    };
+    expect(body.variants).toEqual([
+      expect.objectContaining({ id: 'v-1', inventoryPolicy: 'continue', requiresShipping: false }),
+      expect.objectContaining({ option1: 'Brown', inventoryPolicy: 'deny', requiresShipping: false }),
+    ]);
   });
 });
 
@@ -410,7 +504,8 @@ describe('Product photos', () => {
     });
     await renderApp('/products/p-1');
 
-    await userEvent.selectOptions(await screen.findByLabelText('Photo'), 'Photo 2');
+    await userEvent.click(await screen.findByRole('button', { name: 'More about Black' }));
+    await userEvent.selectOptions(screen.getByLabelText('Photo'), 'Photo 2');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     await waitFor(() => expect(callsTo(fetchMock, '/api/v1/products/p-1').some((c) => c.body)).toBe(true));
