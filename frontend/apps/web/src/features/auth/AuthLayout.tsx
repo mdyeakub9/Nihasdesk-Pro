@@ -26,8 +26,8 @@ export function AuthLayout() {
           <Logo />
           <LanguageSwitcher />
         </header>
-        {/* Auth forms use 40px fields (the canvas), taller than the dashboard's 32px. */}
-        <main className="flex flex-1 items-center justify-center py-12 [&_input:not([type=checkbox])]:h-10">
+        {/* Auth forms use 36px fields: a little taller than the dashboard's 32px, so the form reads easily. */}
+        <main className="flex flex-1 items-center justify-center py-12 [&_input:not([type=checkbox])]:h-9">
           <div className="flex w-full max-w-95 flex-col">
             <Outlet />
           </div>

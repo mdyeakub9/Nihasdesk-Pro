@@ -48,7 +48,7 @@ export function PasswordField({ label, registration, error, hint, aside, ...inpu
           aria-label={t('auth.showPassword')}
           aria-pressed={shown}
           onClick={() => setShown((value) => !value)}
-          className="absolute top-1/2 right-1 -translate-y-1/2 text-secondary-foreground"
+          className="absolute top-1/2 right-1 size-7 -translate-y-1/2 text-secondary-foreground"
         >
           {shown ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
         </Button>
