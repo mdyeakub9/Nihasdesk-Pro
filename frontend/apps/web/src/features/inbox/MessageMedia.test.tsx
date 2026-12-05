@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { callsTo } from '../../test/fake-api';
 import {
   attachment,
@@ -25,6 +25,49 @@ function withMedia(attachments: FakeAttachment[], preview = '[image]') {
 }
 
 const messages = () => screen.findByRole('list', { name: 'Messages' });
+
+/**
+ * jsdom can't play sound: play() and pause() only fire their events here, and every file is
+ * `seconds` long. Enough to drive the voice note's own controls.
+ */
+function fakeAudio(seconds = 34) {
+  const playing = new WeakSet<HTMLMediaElement>();
+  const position = new WeakMap<HTMLMediaElement, number>();
+  const proto = HTMLMediaElement.prototype;
+  vi.spyOn(proto, 'duration', 'get').mockReturnValue(seconds);
+  vi.spyOn(proto, 'paused', 'get').mockImplementation(function (this: HTMLMediaElement) {
+    return !playing.has(this);
+  });
+  vi.spyOn(proto, 'currentTime', 'get').mockImplementation(function (this: HTMLMediaElement) {
+    return position.get(this) ?? 0;
+  });
+  vi.spyOn(proto, 'currentTime', 'set').mockImplementation(function (this: HTMLMediaElement, value: number) {
+    position.set(this, value);
+  });
+  vi.spyOn(proto, 'play').mockImplementation(function (this: HTMLMediaElement) {
+    playing.add(this);
+    this.dispatchEvent(new Event('play'));
+    return Promise.resolve();
+  });
+  vi.spyOn(proto, 'pause').mockImplementation(function (this: HTMLMediaElement) {
+    if (!playing.delete(this)) return;
+    this.dispatchEvent(new Event('pause'));
+  });
+}
+
+/** The voice note players in the chat, once the files' length is known. */
+async function voiceNotes(count: number) {
+  const list = await messages();
+  const groups = await within(list).findAllByRole('group', { name: 'Voice note' });
+  expect(groups).toHaveLength(count);
+  for (const group of groups)
+    fireEvent(group.querySelector('audio') as HTMLAudioElement, new Event('loadedmetadata'));
+  return groups;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('Customer media in the inbox', () => {
   it('shows a photo as a thumbnail that opens full size, and the list says "Photo"', async () => {
@@ -70,9 +113,10 @@ describe('Customer media in the inbox', () => {
     await renderApp('/inbox/c-giulia');
 
     const list = await messages();
-    const voice = await within(list).findByLabelText('Voice note');
-    expect(voice.tagName).toBe('AUDIO');
-    expect(voice).toHaveAttribute('src', '/api/v1/media/a-voice');
+    // Our own player (not the browser's): a Play button over the saved file.
+    const voice = await within(list).findByRole('group', { name: 'Voice note' });
+    expect(within(voice).getByRole('button', { name: 'Play voice note' })).toBeInTheDocument();
+    expect(voice.querySelector('audio')).toHaveAttribute('src', '/api/v1/media/a-voice');
 
     const video = within(list).getByRole('link', { name: 'Download Video' });
     expect(video).toHaveAttribute('href', '/api/v1/media/a-video');
@@ -87,6 +131,66 @@ describe('Customer media in the inbox', () => {
     expect(
       within(screen.getByRole('list', { name: 'Conversations' })).getByText('🎤 Voice note'),
     ).toBeInTheDocument();
+  });
+
+  it('plays a voice note with its own controls: play and pause, one at a time, speed and seeking', async () => {
+    fakeAudio(34);
+    const { conversations } = withMedia(
+      [attachment('a-voice-1', 'audio'), attachment('a-voice-2', 'audio')],
+      '[audio]',
+    );
+    fakeInboxApi({ conversations });
+    await renderApp('/inbox/c-giulia');
+
+    const [first, second] = (await voiceNotes(2)) as [HTMLElement, HTMLElement];
+    const slider = within(first).getByRole('slider', { name: 'Position' });
+    await waitFor(() => expect(slider).toHaveAttribute('aria-valuetext', '0:00 of 0:34'));
+    expect(first).toHaveTextContent('0:34');
+
+    await userEvent.click(within(first).getByRole('button', { name: 'Play voice note' }));
+    expect(within(first).getByRole('button', { name: 'Pause voice note' })).toBeInTheDocument();
+
+    // Starting the second one pauses the first.
+    await userEvent.click(within(second).getByRole('button', { name: 'Play voice note' }));
+    expect(within(second).getByRole('button', { name: 'Pause voice note' })).toBeInTheDocument();
+    expect(within(first).getByRole('button', { name: 'Play voice note' })).toBeInTheDocument();
+    await userEvent.click(within(second).getByRole('button', { name: 'Pause voice note' }));
+    expect(within(second).getByRole('button', { name: 'Play voice note' })).toBeInTheDocument();
+
+    // The speed chip goes 1× → 1.5× → 2× → 1×.
+    const speed = within(first).getByRole('button', { name: 'Playback speed 1×' });
+    await userEvent.click(speed);
+    expect(speed).toHaveAccessibleName('Playback speed 1.5×');
+    await userEvent.click(speed);
+    expect(speed).toHaveAccessibleName('Playback speed 2×');
+    await userEvent.click(speed);
+    expect(speed).toHaveAccessibleName('Playback speed 1×');
+
+    // Arrow keys move 5 seconds; Home and End jump to the start and the end.
+    slider.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(slider).toHaveAttribute('aria-valuetext', '0:05 of 0:34');
+    await userEvent.keyboard('{End}');
+    expect(slider).toHaveAttribute('aria-valuetext', '0:34 of 0:34');
+    await userEvent.keyboard('{Home}');
+    expect(slider).toHaveAttribute('aria-valuetext', '0:00 of 0:34');
+  });
+
+  it("says when a voice note can't play and offers the file instead", async () => {
+    fakeAudio();
+    const { conversations } = withMedia([attachment('a-voice', 'audio')], '[audio]');
+    fakeInboxApi({ conversations });
+    await renderApp('/inbox/c-giulia');
+
+    const [voice] = (await voiceNotes(1)) as [HTMLElement];
+    fireEvent(voice.querySelector('audio') as HTMLAudioElement, new Event('error'));
+
+    const list = await messages();
+    expect(await within(list).findByText("Can't play this voice note")).toBeInTheDocument();
+    expect(within(list).getByRole('link', { name: 'Download Voice note' })).toHaveAttribute(
+      'href',
+      '/api/v1/media/a-voice',
+    );
   });
 
   it('says why media could not be loaded, so the team can ask again', async () => {

@@ -59,6 +59,11 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
     - the AI agent on the right: sparkle avatar, "Nihas AI" with an "AI agent" badge, white bubble with a brand border, "answered automatically";
     - a team member on the right: initials, name with a "Team" badge, brand-tinted bubble, delivery status.
   - Bubbles are at most three quarters of the chat's width. Days are a small centred pill.
+  - **Voice notes** use our own player (`VoiceNote`), never the browser's `<audio controls>`, which looks different in every browser:
+    - a round brand Play / Pause button (named "Play voice note" / "Pause voice note");
+    - 28 bars that fill with the brand colour as it plays. The bars are a slider: click or drag to seek, arrow keys move 5 seconds, Home / End jump. Screen readers hear "0:12 of 0:34". The bars are decoration, the same pattern for the same file, not the real sound shape;
+    - the time (the length, then "0:12 / 0:34" once started) and a speed chip, 1× → 1.5× → 2× (brand-tinted when not 1×).
+    - Only one voice note plays at a time. When a file can't play, the player says so and offers the download.
   - The AI's handoff note is a centred event line marked "Only your team sees this".
   - The Details tab: avatar, name and "city · speaks …", the lead and channel chips, phone / email / first seen / last active, then Products of interest, Orders, Team notes and AI or person.
   - The AI assistant tab puts the suggested reply in a brand-tinted card with its actions.
