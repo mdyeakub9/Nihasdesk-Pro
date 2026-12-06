@@ -1,4 +1,4 @@
-import { Badge, Switch } from '@nihasdesk/ui';
+import { Badge, cn, Switch } from '@nihasdesk/ui';
 import { ShoppingBag } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,15 +8,8 @@ import { formatAge, formatDay, formatTime } from '../../lib/format';
 import { useUpdateConversation } from './api';
 import { ConversationOrderCount, ConversationOrders } from './ConversationOrders';
 import { NoteCount, TeamNotes } from './TeamNotes';
-import type { Conversation, LeadInfo, LeadStatus } from './types';
-
-const leadTone: Record<LeadStatus, 'ai' | 'success' | 'info' | 'neutral' | 'warning'> = {
-  new: 'info',
-  hot: 'ai',
-  customer: 'success',
-  support: 'neutral',
-  spam: 'warning',
-};
+import { leadPill } from '../leads/status';
+import type { Conversation, LeadInfo } from './types';
 
 /** One block of the details under a thin line (design canvas): a bold heading, a count on the right. */
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -117,7 +110,7 @@ export function CustomerPanel({ conversation }: { conversation: Conversation }) 
 
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap gap-1.5">
-          <Badge tone={leadTone[conversation.leadStatus]} className="rounded-full font-semibold">
+          <Badge className={cn('rounded-full font-semibold', leadPill[conversation.leadStatus])}>
             {t(`leadStatus.${conversation.leadStatus}`)}
           </Badge>
           <Badge className="rounded-full font-semibold">

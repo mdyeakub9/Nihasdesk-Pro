@@ -301,10 +301,105 @@
   },
   "leadStatus": {
     "new": "New lead",
+    "warm": "Warm lead",
     "hot": "Hot lead",
     "customer": "Customer",
+    "lost": "Lost",
     "support": "Support",
     "spam": "Spam"
+  },
+  "leads": {
+    "menu": "Lead views",
+    "viewsHeading": "Views",
+    "views": {
+      "all": "All leads",
+      "mine": "Mine",
+      "unassigned": "Unassigned",
+      "today": "Follow-up today"
+    },
+    "statusHeading": "Status",
+    "tagsHeading": "Tags",
+    "statusTitle": "{{status}} leads",
+    "tagTitle": "Tagged {{tag}}",
+    "intro": "Every person who wrote to you, with their status, owner and next follow-up.",
+    "statuses": {
+      "new": "New",
+      "warm": "Warm",
+      "hot": "Hot",
+      "customer": "Customer",
+      "lost": "Lost",
+      "support": "Support",
+      "spam": "Spam"
+    },
+    "lostReasons": {
+      "price": "Price",
+      "no_stock": "No stock",
+      "no_reply": "No reply",
+      "bought_elsewhere": "Bought elsewhere",
+      "other": "Other"
+    },
+    "lostBecause": "Lost, because…",
+    "lostWith": "Lost · {{reason}}",
+    "current": "current",
+    "you": "{{name}} (you)",
+    "unassigned": "Unassigned",
+    "noOwner": "No owner",
+    "newTag": "New tag",
+    "tagName": "Tag name",
+    "createTag": "Create tag",
+    "tagErrors": {
+      "exists": "A tag with this name already exists.",
+      "limit": "This workspace already has 100 tags."
+    },
+    "search": "Search leads",
+    "searchPlaceholder": "Search name, phone or email",
+    "channel": "Channel",
+    "allChannels": "Channel: all",
+    "sortLabel": "Sort",
+    "sort": {
+      "recent": "Recent activity",
+      "newest": "Newest",
+      "follow_up": "Follow-up first"
+    },
+    "export": "Export CSV",
+    "exportTruncated": "Only the first 5,000 leads were exported. Narrow the filters to export the rest.",
+    "columns": {
+      "customer": "Customer",
+      "status": "Status",
+      "owner": "Owner",
+      "tags": "Tags",
+      "followUp": "Follow-up",
+      "lastActivity": "Last activity"
+    },
+    "select": "Select {{name}}",
+    "selectAll": "Select all leads on screen",
+    "changeStatus": "Status of {{name}}: {{status}}. Change",
+    "changeOwner": "Owner of {{name}}: {{owner}}. Change",
+    "when": {
+      "today": "Today, {{time}}",
+      "tomorrow": "Tomorrow, {{time}}",
+      "date": "{{date}}, {{time}}",
+      "overdue": "Overdue · {{when}}"
+    },
+    "ago": "{{age}} ago",
+    "showing_one": "Showing {{count}} lead",
+    "showing_other": "Showing {{count}} leads",
+    "more": "Load more",
+    "noMatch": "No leads match these filters.",
+    "empty": {
+      "title": "No leads yet",
+      "text": "Everyone who writes to you on a connected channel shows up here as a lead."
+    },
+    "bulk": {
+      "label": "Change the selected leads",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "status": "Status",
+      "owner": "Owner",
+      "addTag": "Add tag",
+      "removeTag": "Remove tag",
+      "clear": "Clear selection"
+    }
   },
   "notifications": {
     "title": "Notifications",
