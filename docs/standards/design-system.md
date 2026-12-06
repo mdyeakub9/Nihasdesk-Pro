@@ -83,6 +83,13 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
     - The customer has an avatar.
   - **Channels:** owners and admins see it beside Recent orders. Messenger shows its Page names and a green dot with "Connected" (or Connect); the others get a grey "Coming soon" pill.
   - Numbers come only from data the dashboard already loads; anything that needs a stats API (AI answers today, hot leads this week, mentions) waits for one.
+- **Tables** (redesign K, chosen by the owner): `Table`, `TableHeader`, `TableHead`, `TableRow` and `TableCell` from `packages/ui`.
+  - No box around the table, and a thin line between rows (none under the last).
+  - The column names are small capitals on a soft grey band with rounded ends: 11px, semibold, wide spacing, muted, like the menu group headings.
+  - A row gets a soft tint under the pointer, and a chosen row (a checkbox list) is tinted.
+  - The table sits on a white surface. Inside a card it gets 8px of room, and its cells are 8px narrower, so the text lines up with the card's heading.
+  - **Lists with a toolbar** (Orders, Products, Leads): the title and the tabs, search and filters stay put, and only the rows scroll. The column names stay at the top of the rows (`TableHeader sticky`). Once the rows have moved, the bar floats with a soft shadow (`shadow-float`, `useScrolled`); another tab starts flat again. "Showing …" and Load more come after the last row. On phones a wide table scrolls sideways inside the same box.
+  - Not for forms laid out as a grid, such as the product editor's variant table.
 - **Orders** (design canvas "Orders", "Order detail"):
   - The list fills its panel: the title with one line on what waits here, New order, then underline tabs All · Pending approval · Confirmed · Rejected, each with a count pill. All is the default.
   - The table has Order (with a "From the AI" badge), Customer, Items, Status, Created ("Today, 09:14", "Yesterday, …", then the day) and Total, then "Showing X of Y orders" and Load more.
@@ -124,7 +131,7 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - **AI agent:** one card. The first row is "AI answers customers" with a line and the switch on the right. Under it come Tone, the guidance, and the first message (one line), then Save and "Test the AI".
     - "Test the AI" opens the test chat in a dialog. The focus goes to the message box, and back to the button when the dialog closes. The conversation is kept while the page is open, and "Start over" clears it.
     - Below the card, "Questions the AI couldn't answer" (with a count) and "Replies your team disliked" are cards with an icon and an `h3`. Each question is a row with Teach and Dismiss.
-  - **Section cards** (`features/settings/SectionCard`): an icon, the `h3`, an optional count, one or two lines on what the card is for, and an optional button on the right. What the card holds goes under it: fields with 16px padding, or rows and tables after a thin rule.
+  - **Section cards** (`features/settings/SectionCard`): an icon, the `h3`, an optional count, one or two lines on what the card is for, and an optional button on the right. What the card holds goes under it: fields with 16px padding, rows after a thin rule, or a table (see Tables).
   - **Shop knowledge** (design canvas "Shop knowledge"): every part is a section card.
     - **Shipping zones** is a table: Zone (with what it covers), Delivery ("2–4 days") and Cost on the right (with "Free from …"). Owner and Admin press "Edit zones" (or "Add a zone" when there are none) to change all the zones at once. The focus goes into the first field, and back to the button after Save or Cancel. Members see only the table.
     - **The policies** are one form with one Save, split into cards: Shipping, then Returns and Payment side by side once the content is wide enough (a container query, not the screen width), then Contact.

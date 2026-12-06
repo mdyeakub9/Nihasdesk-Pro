@@ -1,4 +1,4 @@
-import { Button, Input, Select } from '@nihasdesk/ui';
+import { Button, cn, Input, Select, useScrolled } from '@nihasdesk/ui';
 import { Download, Search, Users } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -58,6 +58,7 @@ export function LeadsPage() {
     params.get('view') === 'today' ? { ...defaultLeadFilters, scope: { kind: 'today' } } : defaultLeadFilters,
   );
   const [search, setSearch] = useState('');
+  const { scrolled, onScroll } = useScrolled();
   const query = useDeferredValue(search.trim());
   const shown = { ...filters, query };
   const leads = useLeads(shown);
@@ -137,8 +138,9 @@ export function LeadsPage() {
         />
       </nav>
 
+      {/* The title, search and filters stay put; only the rows scroll, under the column names (redesign K). */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border bg-surface shadow-sm">
-        <div className="min-h-0 flex-1 overflow-y-auto pb-24">
+        <div className={cn('relative z-20 bg-surface transition-shadow', scrolled && 'shadow-float')}>
           <header className="flex flex-wrap items-center gap-3 px-4 pt-5 md:px-6">
             <div className="min-w-55 flex-1">
               <h1 className="text-xl font-bold tracking-tight">{title}</h1>
@@ -217,10 +219,12 @@ export function LeadsPage() {
               )}
             </div>
           )}
+        </div>
 
-          <div className="px-4 md:px-6">
+        <div className="min-h-0 flex-1 overflow-auto px-4 pb-24 md:px-6" onScroll={onScroll}>
+          <div>
             {leads.isPending ? (
-              <div aria-busy="true" className="h-40 rounded-lg border" />
+              <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />
             ) : items.length === 0 ? (
               <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
                 <Users className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />

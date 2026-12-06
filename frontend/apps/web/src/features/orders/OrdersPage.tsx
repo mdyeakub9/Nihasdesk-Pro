@@ -1,4 +1,17 @@
-import { Button, Tabs, TabsContent, TabsList, TabsTrigger } from '@nihasdesk/ui';
+import {
+  Button,
+  cn,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  useScrolled,
+} from '@nihasdesk/ui';
 import { Plus, ShoppingBag } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +35,8 @@ function OrdersTable({ filter, total }: { filter: OrderFilter; total: number | u
   const orders = useOrders(filter);
   const items = orders.data?.pages.flatMap((page) => page.items) ?? [];
 
-  if (orders.isPending) return <div aria-busy="true" className="h-40 rounded-lg border" />;
+  if (orders.isPending)
+    return <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />;
   if (items.length === 0)
     return (
       <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
@@ -33,62 +47,48 @@ function OrdersTable({ filter, total }: { filter: OrderFilter; total: number | u
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-190 text-left text-sm">
-          <caption className="sr-only">
-            {filter === 'all' ? t('nav.orders') : t(`orders.statuses.${filter}`)}
-          </caption>
-          <thead className="border-b bg-subtle/50 text-xs text-secondary-foreground">
-            <tr>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('orders.columns.order')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('orders.columns.customer')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('orders.columns.items')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('orders.columns.status')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('orders.columns.created')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">
-                {t('orders.columns.total')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((order) => (
-              <tr key={order.id} className="border-b last:border-b-0 hover:bg-subtle/50">
-                <td className="px-3.5 py-3">
-                  <span className="flex items-center gap-2">
-                    <Link to={`/orders/${order.id}`} className="font-semibold text-primary hover:underline">
-                      #{order.number}
-                    </Link>
-                    {order.source === 'ai' && <AiOrderBadge />}
-                  </span>
-                </td>
-                <td className="max-w-56 truncate px-3.5 py-3 font-medium">{order.customerName}</td>
-                <td className="px-3.5 py-3 text-secondary-foreground">
-                  {t('orders.itemCount', { count: order.itemCount })}
-                </td>
-                <td className="px-3.5 py-3">
-                  <StatusPill status={order.status} />
-                </td>
-                <td className="px-3.5 py-3 whitespace-nowrap text-secondary-foreground">
-                  <time dateTime={order.createdAt}>{orderWhen(order.createdAt, language, t)}</time>
-                </td>
-                <td className="px-3.5 py-3 text-right tabular-nums">
-                  {formatMoney(order.total, order.currency, language)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table className="min-w-190">
+        <caption className="sr-only">
+          {filter === 'all' ? t('nav.orders') : t(`orders.statuses.${filter}`)}
+        </caption>
+        <TableHeader sticky>
+          <tr>
+            <TableHead>{t('orders.columns.order')}</TableHead>
+            <TableHead>{t('orders.columns.customer')}</TableHead>
+            <TableHead>{t('orders.columns.items')}</TableHead>
+            <TableHead>{t('orders.columns.status')}</TableHead>
+            <TableHead>{t('orders.columns.created')}</TableHead>
+            <TableHead className="text-right">{t('orders.columns.total')}</TableHead>
+          </tr>
+        </TableHeader>
+        <tbody>
+          {items.map((order) => (
+            <TableRow key={order.id}>
+              <TableCell className="py-3">
+                <span className="flex items-center gap-2">
+                  <Link to={`/orders/${order.id}`} className="font-semibold text-primary hover:underline">
+                    #{order.number}
+                  </Link>
+                  {order.source === 'ai' && <AiOrderBadge />}
+                </span>
+              </TableCell>
+              <TableCell className="max-w-56 truncate py-3 font-medium">{order.customerName}</TableCell>
+              <TableCell className="py-3 text-secondary-foreground">
+                {t('orders.itemCount', { count: order.itemCount })}
+              </TableCell>
+              <TableCell className="py-3">
+                <StatusPill status={order.status} />
+              </TableCell>
+              <TableCell className="py-3 whitespace-nowrap text-secondary-foreground">
+                <time dateTime={order.createdAt}>{orderWhen(order.createdAt, language, t)}</time>
+              </TableCell>
+              <TableCell className="py-3 text-right tabular-nums">
+                {formatMoney(order.total, order.currency, language)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
       <div className="mt-2.5 flex flex-wrap items-center gap-3">
         {total !== undefined && (
           <p className="flex-1 px-0.5 text-xs text-muted-foreground">
@@ -116,10 +116,19 @@ export function OrdersPage() {
   const [filter, setFilter] = useState<OrderFilter>('all');
   const [creating, setCreating] = useState(false);
   const { data: counts } = useOrderCounts();
+  const { scrolled, onScroll, reset } = useScrolled();
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <Tabs value={filter} onValueChange={(value) => setFilter(value as OrderFilter)}>
+    // The title and the tabs stay put; only the rows scroll, under the column names (redesign K).
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Tabs
+        className="flex min-h-0 flex-1 flex-col"
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(value as OrderFilter);
+          reset();
+        }}
+      >
         <header className="flex flex-col gap-3.5 px-4 pt-5 md:px-6">
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-55 flex-1">
@@ -131,6 +140,13 @@ export function OrdersPage() {
               {t('orders.new')}
             </Button>
           </div>
+        </header>
+        <div
+          className={cn(
+            'relative z-20 bg-surface px-4 pt-3.5 pb-3 transition-shadow md:px-6',
+            scrolled && 'shadow-float',
+          )}
+        >
           {/* Scrolls sideways on phones. The grey line is an inset shadow, so the chosen tab's line can
               cover it without the -1px overlap that would make the row scroll up and down. */}
           <TabsList
@@ -153,11 +169,16 @@ export function OrdersPage() {
               </TabsTrigger>
             ))}
           </TabsList>
-        </header>
+        </div>
         {creating && <CreateOrderDialog onClose={() => setCreating(false)} />}
 
         {filters.map((value) => (
-          <TabsContent key={value} value={value} className="px-4 pt-4 pb-6 md:px-6">
+          <TabsContent
+            key={value}
+            value={value}
+            className="min-h-0 flex-1 overflow-auto px-4 pb-6 md:px-6"
+            onScroll={onScroll}
+          >
             <OrdersTable filter={value} total={counts && countFor(value, counts)} />
           </TabsContent>
         ))}
