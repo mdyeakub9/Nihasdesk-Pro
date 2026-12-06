@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { callsTo, fakeApi, json, problem } from '../../test/fake-api';
@@ -115,6 +115,24 @@ function fakeOrders(options: { approve?: () => Response } = {}) {
 }
 
 describe('Orders', () => {
+  it('keeps the tabs on top and lets them float once the rows scroll', async () => {
+    fakeOrders();
+    await renderApp('/orders');
+
+    await screen.findByRole('link', { name: '#1001' });
+    const bar = screen.getByRole('tablist', { name: 'Order status' }).parentElement as HTMLElement;
+    const rows = screen.getByRole('tabpanel');
+    expect(bar).not.toHaveClass('shadow-float');
+
+    rows.scrollTop = 120;
+    fireEvent.scroll(rows);
+    expect(bar).toHaveClass('shadow-float');
+
+    // Another tab starts at the top again, so the bar sits flat.
+    await userEvent.click(screen.getByRole('tab', { name: /Pending approval/ }));
+    expect(bar).not.toHaveClass('shadow-float');
+  });
+
   it('lists every order by default, counts each status and switches tabs', async () => {
     fakeOrders();
     await renderApp('/orders');

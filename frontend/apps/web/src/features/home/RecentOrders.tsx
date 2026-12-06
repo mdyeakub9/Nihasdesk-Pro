@@ -1,4 +1,4 @@
-import { Badge } from '@nihasdesk/ui';
+import { Badge, Table, TableCell, TableHead, TableHeader, TableRow } from '@nihasdesk/ui';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -29,29 +29,22 @@ export function RecentOrders() {
       ) : orders.length === 0 ? (
         <p className="px-4 py-5 text-sm text-secondary-foreground">{t('home.orders.none')}</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        // Inside the card the cells are 8px narrower, so the text lines up with the card's heading.
+        <div className="overflow-x-auto p-2">
+          <Table className="[&_td]:px-2 [&_th]:px-2">
             <caption className="sr-only">{t('home.orders.title')}</caption>
-            <thead className="border-b bg-subtle/50 text-xs text-secondary-foreground">
+            <TableHeader>
               <tr>
-                <th scope="col" className="px-4 py-2 font-semibold">
-                  {t('orders.columns.order')}
-                </th>
-                <th scope="col" className="px-4 py-2 font-semibold">
-                  {t('orders.columns.customer')}
-                </th>
-                <th scope="col" className="px-4 py-2 font-semibold">
-                  {t('home.orders.status')}
-                </th>
-                <th scope="col" className="px-4 py-2 text-right font-semibold">
-                  {t('orders.columns.total')}
-                </th>
+                <TableHead>{t('orders.columns.order')}</TableHead>
+                <TableHead>{t('orders.columns.customer')}</TableHead>
+                <TableHead>{t('home.orders.status')}</TableHead>
+                <TableHead className="text-right">{t('orders.columns.total')}</TableHead>
               </tr>
-            </thead>
+            </TableHeader>
             <tbody>
               {orders.map((order) => (
-                <tr key={order.id} className="border-b last:border-b-0 hover:bg-subtle/50">
-                  <td className="px-4 py-2.5 whitespace-nowrap">
+                <TableRow key={order.id}>
+                  <TableCell className="whitespace-nowrap">
                     <Link to={`/orders/${order.id}`} className="font-semibold hover:underline">
                       #{order.number}
                     </Link>
@@ -64,25 +57,25 @@ export function RecentOrders() {
                         </span>
                       )}
                     </span>
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </TableCell>
+                  <TableCell>
                     <span className="flex min-w-0 items-center gap-2.5">
                       <ContactAvatar name={order.customerName} size="xs" />
                       <span className="max-w-40 truncate font-medium">{order.customerName}</span>
                     </span>
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </TableCell>
+                  <TableCell>
                     <Badge tone={statusTone[order.status]} className="rounded-full font-semibold">
                       {t(`orders.statuses.${order.status}`)}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-right font-medium tabular-nums">
+                  </TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">
                     {formatMoney(order.total, order.currency, language)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
       )}
     </HomeCard>

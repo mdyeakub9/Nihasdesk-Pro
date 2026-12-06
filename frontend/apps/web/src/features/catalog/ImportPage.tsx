@@ -1,4 +1,4 @@
-import { Button, Card, FieldError } from '@nihasdesk/ui';
+import { Button, Card, FieldError, Table, TableCell, TableHead, TableHeader, TableRow } from '@nihasdesk/ui';
 import { ArrowLeft, Download, FileUp } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -109,29 +109,26 @@ export function ImportPage() {
                 <p className="text-sm text-warning-foreground">
                   {t('products.import.issues', { count: report.issues.length })}
                 </p>
-                <div className="overflow-x-auto rounded-lg border">
-                  <table className="w-full text-left text-sm">
+                <div className="overflow-x-auto">
+                  <Table>
                     <caption className="sr-only">{t('products.import.issuesTable')}</caption>
-                    <thead className="border-b text-xs text-secondary-foreground">
+                    <TableHeader>
                       <tr>
-                        <th className="px-3 py-2 font-medium">{t('products.import.line')}</th>
-                        <th className="px-3 py-2 font-medium">{t('products.import.column')}</th>
-                        <th className="px-3 py-2 font-medium">{t('products.import.problem')}</th>
+                        <TableHead>{t('products.import.line')}</TableHead>
+                        <TableHead>{t('products.import.column')}</TableHead>
+                        <TableHead>{t('products.import.problem')}</TableHead>
                       </tr>
-                    </thead>
+                    </TableHeader>
                     <tbody>
                       {report.issues.map((issue, index) => (
-                        <tr
-                          key={`${issue.line}-${issue.column}-${index}`}
-                          className="border-b last:border-b-0"
-                        >
-                          <td className="px-3 py-2">{issue.line}</td>
-                          <td className="px-3 py-2">{issue.column ?? '—'}</td>
-                          <td className="px-3 py-2">{issue.message}</td>
-                        </tr>
+                        <TableRow key={`${issue.line}-${issue.column}-${index}`}>
+                          <TableCell>{issue.line}</TableCell>
+                          <TableCell>{issue.column ?? '—'}</TableCell>
+                          <TableCell>{issue.message}</TableCell>
+                        </TableRow>
                       ))}
                     </tbody>
-                  </table>
+                  </Table>
                 </div>
               </>
             ) : report.applied ? (

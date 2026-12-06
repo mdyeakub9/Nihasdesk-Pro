@@ -27,7 +27,9 @@ export {
 export { Input, Textarea } from './components/input';
 export { Select, type SelectOption } from './components/select';
 export { Switch } from './components/switch';
+export { Table, TableCell, TableHead, TableHeader, TableRow } from './components/table';
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs';
 export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/tooltip';
 export { cn } from './lib/cn';
 export { initials } from './lib/initials';
+export { useScrolled } from './lib/useScrolled';

@@ -1,4 +1,15 @@
-import { Button, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
+import {
+  Button,
+  FieldError,
+  Input,
+  Label,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Textarea,
+} from '@nihasdesk/ui';
 import type { TFunction } from 'i18next';
 import { Banknote, PackageOpen, Pencil, Phone, Plus, RotateCcw, Trash2, Truck } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -139,36 +150,31 @@ function ZoneTable({ zones, labelledBy }: { zones: ShippingZone[]; labelledBy: s
   const language = i18n.resolvedLanguage ?? 'en';
 
   return (
-    <div className="overflow-x-auto border-t">
-      <table aria-labelledby={labelledBy} className="w-full text-left text-sm">
-        <thead className="border-b bg-subtle/50 text-xs text-secondary-foreground">
+    // Inside the card the cells are 8px narrower, so the text lines up with the card's heading.
+    <div className="overflow-x-auto px-2 pb-2">
+      <Table aria-labelledby={labelledBy} className="[&_td]:px-2 [&_th]:px-2">
+        <TableHeader>
           <tr>
-            <th scope="col" className="px-4 py-2 font-semibold">
-              {t('policies.zones.name')}
-            </th>
-            <th scope="col" className="px-4 py-2 font-semibold">
-              {t('policies.zones.delivery')}
-            </th>
-            <th scope="col" className="px-4 py-2 text-right font-semibold">
-              {t('policies.zones.cost')}
-            </th>
+            <TableHead>{t('policies.zones.name')}</TableHead>
+            <TableHead>{t('policies.zones.delivery')}</TableHead>
+            <TableHead className="text-right">{t('policies.zones.cost')}</TableHead>
           </tr>
-        </thead>
+        </TableHeader>
         <tbody>
           {zones.map((zone) => {
             const delivery = deliveryText(zone, t);
             return (
-              <tr key={zone.id} className="border-b align-top last:border-b-0">
-                <td className="px-4 py-2.5">
+              <TableRow key={zone.id}>
+                <TableCell className="align-top">
                   <p className="font-semibold break-words">{zone.name}</p>
                   {zone.areas && (
                     <p className="text-xs break-words text-secondary-foreground">{zone.areas}</p>
                   )}
-                </td>
-                <td className="px-4 py-2.5 whitespace-nowrap text-secondary-foreground">
+                </TableCell>
+                <TableCell className="align-top whitespace-nowrap text-secondary-foreground">
                   {delivery ?? <span className="text-muted-foreground">{t('policies.zones.noDays')}</span>}
-                </td>
-                <td className="px-4 py-2.5 text-right whitespace-nowrap">
+                </TableCell>
+                <TableCell className="text-right align-top whitespace-nowrap">
                   <p className="font-medium tabular-nums">
                     {zone.price === 0
                       ? t('policies.zones.free')
@@ -181,12 +187,12 @@ function ZoneTable({ zones, labelledBy }: { zones: ShippingZone[]; labelledBy: s
                       })}
                     </p>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             );
           })}
         </tbody>
-      </table>
+      </Table>
     </div>
   );
 }
