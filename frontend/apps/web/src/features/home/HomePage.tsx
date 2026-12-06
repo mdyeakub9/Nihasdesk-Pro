@@ -63,7 +63,7 @@ export function HomePage() {
   const managesChannels = session?.role === 'owner' || session?.role === 'admin';
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="relative min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-260 flex-col gap-6 px-4 py-6 md:px-8 md:pt-7 md:pb-10">
         <header className="flex flex-wrap items-end gap-4 rounded-xl border border-brand-soft-border px-5 py-5 hero-glow md:px-6">
           <div className="flex min-w-60 flex-1 flex-col gap-1">

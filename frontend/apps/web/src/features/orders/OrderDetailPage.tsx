@@ -140,7 +140,7 @@ export function OrderDetailPage() {
       </header>
       {rejecting && <RejectOrderDialog orderId={order.id} onClose={() => setRejecting(false)} />}
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="relative min-h-0 flex-1 overflow-y-auto">
         <div className="flex max-w-295 flex-col gap-4.5 px-4 pt-6 pb-10 md:px-7">
           {approve.error && (
             <FieldError className="text-sm">{orderErrorMessage(approve.error, t)}</FieldError>

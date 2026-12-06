@@ -178,7 +178,7 @@ export function OrdersPage() {
           <TabsContent
             key={value}
             value={value}
-            className="min-h-0 flex-1 overflow-auto px-4 pb-6 md:px-6"
+            className="relative min-h-0 flex-1 overflow-auto px-4 pb-6 md:px-6"
             onScroll={onScroll}
           >
             <OrdersTable filter={value} total={counts && countFor(value, counts)} />

@@ -221,7 +221,7 @@ export function LeadsPage() {
           )}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-auto px-4 pb-24 md:px-6" onScroll={onScroll}>
+        <div className="relative min-h-0 flex-1 overflow-auto px-4 pb-24 md:px-6" onScroll={onScroll}>
           <div>
             {leads.isPending ? (
               <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />

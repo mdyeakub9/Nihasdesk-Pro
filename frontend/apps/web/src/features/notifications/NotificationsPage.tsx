@@ -163,7 +163,7 @@ export function NotificationsPage() {
   ] as const;
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="relative min-h-0 flex-1 overflow-y-auto">
       <Tabs value={view} onValueChange={(value) => setView(value as View)}>
         <header className="flex flex-col gap-4 px-4 pt-5 md:px-7">
           <div className="flex flex-wrap items-center gap-3">

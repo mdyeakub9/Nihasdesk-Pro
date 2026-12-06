@@ -58,7 +58,10 @@ export function AppShell() {
           {panels ? (
             <Outlet />
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-surface shadow-sm">
+            /* `relative` keeps absolute children (sr-only text, hidden inputs) inside this scroll panel.
+               Without it they are placed against the page, and the whole window scrolls (Issue 166).
+               A page with its own scroll box makes that box `relative` too. */
+            <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto rounded-xl border bg-surface shadow-sm">
               <Outlet />
             </div>
           )}
