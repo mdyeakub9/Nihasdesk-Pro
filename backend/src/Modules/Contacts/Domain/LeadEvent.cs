@@ -24,6 +24,9 @@ internal static class LeadEventKind
 
     /// <summary>From: the tag's name.</summary>
     public const string TagRemoved = "tag_removed";
+
+    /// <summary>From: the merged contact's name (ADR 0035); its own timeline entries moved here too.</summary>
+    public const string Merged = "merged";
 }
 
 /// <summary>

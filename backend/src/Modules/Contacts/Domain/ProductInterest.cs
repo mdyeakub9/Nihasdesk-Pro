@@ -60,6 +60,23 @@ internal sealed class ProductInterest : TenantEntity
         }
     }
 
+    /// <summary>The same product's row of a merged contact (ADR 0035 §3): taps add up, "wants it" stays, the newest action wins.</summary>
+    public void Absorb(ProductInterest other)
+    {
+        Wanted |= other.Wanted;
+        Taps = (int)Math.Min((long)Taps + other.Taps, int.MaxValue);
+        if (other.LastAt > LastAt)
+        {
+            LastAt = other.LastAt;
+            LastAction = other.LastAction;
+        }
+
+        if (other.FirstAt < FirstAt)
+        {
+            FirstAt = other.FirstAt;
+        }
+    }
+
     private static string Check(string action) =>
         InterestAction.All.Contains(action) ? action : throw new ArgumentException($"Unknown interest action '{action}'.", nameof(action));
 }

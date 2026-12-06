@@ -19,6 +19,7 @@ The API checks every permission on the server, reading the member's **current** 
 | `leads.export` — download leads as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
 | Customers — list customers with their order totals, filter and search (Issue #168) | ✅ | ✅ | ✅ |
 | `customers.export` — download customers as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
+| Merge contacts — see duplicate suggestions, dismiss them, merge two contacts of one person (ADR 0035; no undo, audited) | ✅ | ✅ | ❌ |
 | `channels.manage` — connect and disconnect channels (Facebook Pages) | ✅ | ✅ | ❌ |
 | `catalog.view` — see products, variants, prices, stock and photos | ✅ | ✅ | ✅ |
 | `catalog.manage` — create and edit products and their photos, CSV import (ADR 0018, 0031) | ✅ | ✅ | ❌ |

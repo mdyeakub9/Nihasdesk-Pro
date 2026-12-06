@@ -38,6 +38,9 @@ public sealed class ContactsModule : IModule
 
         services.AddScoped<CustomersHandler>();
         services.AddScoped<IValidator<ListCustomersQuery>, ListCustomersValidator>();
+        services.AddScoped<ContactMergeHandler>();
+        services.AddScoped<IValidator<MergeContactRequest>, MergeContactValidator>();
+        services.AddScoped<IValidator<DismissDuplicateRequest>, DismissDuplicateValidator>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)

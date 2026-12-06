@@ -182,6 +182,81 @@ internal sealed class Contact : TenantEntity
         Name ??= Clean(name, NameMaxLength);
     }
 
+    /// <summary>The email without case, for duplicate suggestions (ADR 0035 §2); set with the email.</summary>
+    public string? EmailKey { get; private set; }
+
+    /// <summary>The phone's last 9 digits when it has at least 9, for duplicate suggestions; set with the phone.</summary>
+    public string? PhoneKey { get; private set; }
+
+    /// <summary>The strongest status wins a merge (ADR 0035 §3); higher is stronger.</summary>
+    private static int Strength(string status) => status switch
+    {
+        LeadStatuses.Customer => 7,
+        LeadStatuses.Hot => 6,
+        LeadStatuses.Warm => 5,
+        LeadStatuses.Support => 4,
+        LeadStatuses.Lost => 3,
+        LeadStatuses.Spam => 2,
+        _ => 1,
+    };
+
+    /// <summary>
+    /// Takes in what the other contact of the same person knows (ADR 0035 §3): the stronger lead status with its
+    /// reason, missing facts, owner and follow-up when this contact has none, joined notes, the earliest first
+    /// channel and the latest activity. Order totals are counted again by Commerce. Returns the status change, if any.
+    /// </summary>
+    public LeadChange? Absorb(Contact other, DateTimeOffset now)
+    {
+        Name ??= other.Name;
+        Phone ??= other.Phone;
+        Email ??= other.Email;
+        Language ??= other.Language;
+        SetKeys();
+        Notes = (Notes, other.Notes) switch
+        {
+            (null, var theirs) => theirs,
+            (var mine, null) => mine,
+            var (mine, theirs) => Clean(mine + "\n\n" + theirs, NotesMaxLength),
+        };
+
+        if (OwnerId is null && other.OwnerId is not null)
+        {
+            OwnerId = other.OwnerId;
+        }
+
+        if (FollowUpAt is null && other.FollowUpAt is not null)
+        {
+            FollowUpAt = other.FollowUpAt;
+            FollowUpNote = other.FollowUpNote;
+        }
+
+        if (other.CreatedAt < CreatedAt && other.SourceChannel is not null)
+        {
+            SourceChannel = other.SourceChannel;
+        }
+
+        SourceChannel ??= other.SourceChannel;
+        if (other.LastActivityAt > LastActivityAt)
+        {
+            LastActivityAt = other.LastActivityAt;
+        }
+
+        if (Strength(other.LeadStatus) <= Strength(LeadStatus))
+        {
+            return null;
+        }
+
+        var change = new LeadChange(LeadStatus, other.LeadStatus, other.LeadReason ?? other.LostReason);
+        LeadStatus = other.LeadStatus;
+        LeadReason = other.LeadReason;
+        LeadReasonProductId = other.LeadReasonProductId;
+        LeadReasonOrderId = other.LeadReasonOrderId;
+        LeadReasonAt = other.LeadReasonAt;
+        LostReason = other.LostReason;
+        LeadStatusChangedAt = now;
+        return change;
+    }
+
     /// <summary>Replaces the order totals with the ones Commerce counted. False when nothing changed.</summary>
     public bool SetOrderStats(CustomerOrderStats stats)
     {
@@ -215,6 +290,17 @@ internal sealed class Contact : TenantEntity
         Email = Clean(email, EmailMaxLength);
         Language = Clean(language, LanguageMaxLength);
         Notes = Clean(notes, NotesMaxLength);
+        SetKeys();
+    }
+
+    public const int PhoneKeyLength = 9;
+
+    /// <summary>Keeps the duplicate keys in step with phone and email (ADR 0035 §2); the migration filled old rows the same way.</summary>
+    private void SetKeys()
+    {
+        EmailKey = Email?.ToLowerInvariant();
+        var digits = Phone is null ? string.Empty : string.Concat(Phone.Where(char.IsAsciiDigit));
+        PhoneKey = digits.Length >= PhoneKeyLength ? digits[^PhoneKeyLength..] : null;
     }
 
     private static string? Clean(string? value, int maxLength)

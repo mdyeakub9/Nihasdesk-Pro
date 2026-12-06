@@ -39,6 +39,11 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(254)")
                         .HasColumnName("email");
 
+                    b.Property<string>("EmailKey")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email_key");
+
                     b.Property<DateTimeOffset?>("FollowUpAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("follow_up_at");
@@ -120,6 +125,11 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("phone");
 
+                    b.Property<string>("PhoneKey")
+                        .HasMaxLength(9)
+                        .HasColumnType("character varying(9)")
+                        .HasColumnName("phone_key");
+
                     b.Property<string>("SourceChannel")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
@@ -150,6 +160,10 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_contacts_tenant_id");
 
+                    b.HasIndex("TenantId", "EmailKey")
+                        .HasDatabaseName("ix_contacts_tenant_id_email_key")
+                        .HasFilter("email_key IS NOT NULL");
+
                     b.HasIndex("TenantId", "FollowUpAt")
                         .HasDatabaseName("ix_contacts_tenant_id_follow_up_at")
                         .HasFilter("follow_up_at IS NOT NULL");
@@ -159,6 +173,10 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "OwnerId")
                         .HasDatabaseName("ix_contacts_tenant_id_owner_id");
+
+                    b.HasIndex("TenantId", "PhoneKey")
+                        .HasDatabaseName("ix_contacts_tenant_id_phone_key")
+                        .HasFilter("phone_key IS NOT NULL");
 
                     b.HasIndex("TenantId", "LastActivityAt", "Id")
                         .HasDatabaseName("ix_contacts_tenant_id_last_activity_at_id");
@@ -265,6 +283,53 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasDatabaseName("ix_contact_tags_tenant_id_contact_id_tag_id");
 
                     b.ToTable("contact_tags", "contacts");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.DuplicateDismissal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FirstContactId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("first_contact_id");
+
+                    b.Property<Guid>("SecondContactId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("second_contact_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_duplicate_dismissals");
+
+                    b.HasIndex("FirstContactId")
+                        .HasDatabaseName("ix_duplicate_dismissals_first_contact_id");
+
+                    b.HasIndex("SecondContactId")
+                        .HasDatabaseName("ix_duplicate_dismissals_second_contact_id");
+
+                    b.HasIndex("TenantId", "FirstContactId", "SecondContactId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_duplicate_dismissals_tenant_id_first_contact_id_second_cont");
+
+                    b.ToTable("duplicate_dismissals", "contacts");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.LeadEvent", b =>
@@ -464,6 +529,23 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_contact_tags_tags_tag_id");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.DuplicateDismissal", b =>
+                {
+                    b.HasOne("Nihasdesk.Modules.Contacts.Domain.Contact", null)
+                        .WithMany()
+                        .HasForeignKey("FirstContactId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_duplicate_dismissals_contacts_first_contact_id");
+
+                    b.HasOne("Nihasdesk.Modules.Contacts.Domain.Contact", null)
+                        .WithMany()
+                        .HasForeignKey("SecondContactId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_duplicate_dismissals_contacts_second_contact_id");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.LeadEvent", b =>

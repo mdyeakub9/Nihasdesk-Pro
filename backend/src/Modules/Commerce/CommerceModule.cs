@@ -11,6 +11,7 @@ using Nihasdesk.Modules.Commerce.Features.Import;
 using Nihasdesk.Modules.Commerce.Features.Orders;
 using Nihasdesk.Modules.Commerce.Features.Products;
 using Nihasdesk.Modules.Commerce.Infrastructure;
+using Nihasdesk.Modules.Contacts.Contracts;
 
 namespace Nihasdesk.Modules.Commerce;
 
@@ -27,6 +28,8 @@ public sealed class CommerceModule : IModule
         services.AddScoped<IValidator<ProductRequest>, ProductValidator>();
         services.AddScoped<OrderPricer>();
         services.AddScoped<OrdersHandler>();
+        services.AddScoped<CustomerOrderCounter>();
+        services.AddScoped<IContactMergeStep, CommerceContactMerge>();
         services.AddScoped<IOrderRequests, OrderRequestsService>();
         services.AddScoped<IOrderDetailsCheck, OrderRequestsService>();
         services.AddScoped<IContactOrders, ContactOrdersService>();
