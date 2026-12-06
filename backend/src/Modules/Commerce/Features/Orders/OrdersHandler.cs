@@ -25,6 +25,7 @@ internal sealed partial class OrdersHandler(
     IOrderConversations conversations,
     IOrderNotifications notifications,
     IContactLead leads,
+    ICustomerOrderStats customers,
     ITeamDirectory team,
     IAuditTrail audit,
     ITenantContext tenant,
@@ -145,7 +146,7 @@ internal sealed partial class OrdersHandler(
         await audit.RecordAsync("order.created", ct);
         if (contactId is { } buyer)
         {
-            await RecordLeadAsync(created.Value.Id, () => leads.OrderConfirmedAsync(buyer, created.Value.Id, me.UserId, now, ct));
+            await ConfirmedForAsync(buyer, created.Value.Id, me.UserId, now, ct);
         }
 
         var order = ToResponse(created.Value);
@@ -239,7 +240,7 @@ internal sealed partial class OrdersHandler(
             await audit.RecordAsync("order.approved", ct);
             if (contactId is { } buyer)
             {
-                await RecordLeadAsync(id, () => leads.OrderConfirmedAsync(buyer, id, me.UserId, now, ct));
+                await ConfirmedForAsync(buyer, id, me.UserId, now, ct);
             }
 
             if (FromAiChat(result.Value) is { } chat)
@@ -265,6 +266,28 @@ internal sealed partial class OrdersHandler(
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// A person confirmed an order of <paramref name="buyer"/>: the contact becomes a customer (ADR 0034) and
+    /// gets the new count, total and date of all their confirmed orders (Issue #168). Each step may fail alone.
+    /// </summary>
+    private async Task ConfirmedForAsync(Guid buyer, Guid orderId, Guid userId, DateTimeOffset now, CancellationToken ct)
+    {
+        await RecordLeadAsync(orderId, () => leads.OrderConfirmedAsync(buyer, orderId, userId, now, ct));
+        await RecordLeadAsync(orderId, async () =>
+        {
+            var confirmed = db.Orders.AsNoTracking().Where(o => o.ContactId == buyer && o.Status == OrderStatus.Confirmed);
+            var count = await confirmed.CountAsync(ct);
+            var total = await confirmed.SumAsync(o => o.Total, ct);
+            // Phase 1 sells in one currency per shop; the newest order's currency labels the sum.
+            var newest = await confirmed
+                .OrderByDescending(o => o.DecidedAt)
+                .ThenByDescending(o => o.Number)
+                .Select(o => new { o.Currency, o.DecidedAt })
+                .FirstOrDefaultAsync(ct);
+            await customers.SetAsync(buyer, new CustomerOrderStats(count, total, newest?.Currency, newest?.DecidedAt), ct);
+        });
     }
 
     /// <summary>

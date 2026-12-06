@@ -315,18 +315,7 @@ internal sealed class LeadsHandler(
             leads = leads.Where(c => c.FollowUpAt != null && c.FollowUpAt < before);
         }
 
-        var text = query.Q?.Trim();
-        if (!string.IsNullOrEmpty(text))
-        {
-            // Parameterized ILIKE; the user's % and _ are matched literally (SEC-01).
-            var pattern = "%" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("%", "\\%", StringComparison.Ordinal).Replace("_", "\\_", StringComparison.Ordinal) + "%";
-            leads = leads.Where(c =>
-                (c.Name != null && EF.Functions.ILike(c.Name, pattern, @"\"))
-                || (c.Phone != null && EF.Functions.ILike(c.Phone, pattern, @"\"))
-                || (c.Email != null && EF.Functions.ILike(c.Email, pattern, @"\")));
-        }
-
-        return leads;
+        return leads.Matching(query.Q);
     }
 
     private static IQueryable<Contact> Sorted(IQueryable<Contact> leads, string? sort, string? cursor)
