@@ -2,6 +2,7 @@ import {
   Badge,
   Button,
   cn,
+  EmptyState,
   Input,
   Table,
   TableCell,
@@ -14,7 +15,7 @@ import {
   TabsTrigger,
   useScrolled,
 } from '@nihasdesk/ui';
-import { Package, Plus, Search, Upload } from 'lucide-react';
+import { Package, Plus, Search, SearchX, Upload } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -50,16 +51,10 @@ function ProductsTable({ filter, query }: { filter: Filter; query: string }) {
   if (products.isPending)
     return <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />;
   if (items.length === 0)
-    return (
-      <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
-        <Package className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-        <h2 className="text-base font-semibold">
-          {query || filter !== 'all' ? t('products.noMatch') : t('products.empty.title')}
-        </h2>
-        {!query && filter === 'all' && (
-          <p className="max-w-md text-sm text-secondary-foreground">{t('products.empty.text')}</p>
-        )}
-      </div>
+    return query || filter !== 'all' ? (
+      <EmptyState icon={SearchX} title={t('products.noMatch')} description={t('products.noMatchText')} />
+    ) : (
+      <EmptyState icon={Package} title={t('products.empty.title')} description={t('products.empty.text')} />
     );
 
   return (

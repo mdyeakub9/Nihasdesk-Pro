@@ -143,7 +143,7 @@ describe('Settings → AI', () => {
     await userEvent.type(within(list).getByLabelText('Your answer'), 'Sì, isole comprese.');
     await userEvent.click(within(list).getByRole('button', { name: 'Teach the AI' }));
 
-    expect(await screen.findByText('Nothing waiting. The AI knew the answers so far.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing waiting')).toBeInTheDocument();
     expect(callsTo(fetchMock, '/api/v1/ai/questions/q-1/answer')[0]?.body).toEqual({
       answer: 'Sì, isole comprese.',
     });

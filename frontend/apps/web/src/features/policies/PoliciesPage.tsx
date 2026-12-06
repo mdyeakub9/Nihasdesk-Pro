@@ -1,5 +1,6 @@
 import {
   Button,
+  EmptyState,
   FieldError,
   Input,
   Label,
@@ -388,15 +389,21 @@ function ShippingZones({ zones, canEdit }: { zones: ShippingZone[]; canEdit: boo
           {save.error && <FieldError className="px-4 pb-3">{authErrorMessage(save.error, t)}</FieldError>}
         </div>
       ) : zones.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 border-t px-4 py-4">
-          <p className="text-sm text-secondary-foreground">{t('policies.zones.empty')}</p>
+        <EmptyState
+          size="sm"
+          as="p"
+          icon={Truck}
+          title={t('policies.zones.emptyTitle')}
+          description={t('policies.zones.emptyText')}
+          className="border-t"
+        >
           {canEdit && (
             <Button ref={opener} size="sm" variant="outline" onClick={() => open(true)}>
               <Plus aria-hidden="true" />
               {t('policies.zones.add')}
             </Button>
           )}
-        </div>
+        </EmptyState>
       ) : (
         <ZoneTable zones={zones} labelledBy={headingId} />
       )}

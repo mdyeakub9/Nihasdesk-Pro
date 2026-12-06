@@ -1,4 +1,4 @@
-import { Button, Checkbox, cn, Input, Select, Tabs, TabsList, TabsTrigger } from '@nihasdesk/ui';
+import { Button, Checkbox, cn, EmptyState, Input, Select, Tabs, TabsList, TabsTrigger } from '@nihasdesk/ui';
 import { Bell, Inbox, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -278,10 +278,11 @@ export function NotificationsPage() {
         {isPending ? (
           <div aria-busy="true" className="h-40 rounded-lg border" />
         ) : visible.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
-            <Bell className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <h2 className="text-base font-semibold">{t('notifications.empty')}</h2>
-          </div>
+          <EmptyState
+            icon={Bell}
+            title={t('notifications.empty')}
+            description={t('notifications.emptyText')}
+          />
         ) : (
           <ul aria-label={t('notifications.list')} className="flex flex-col gap-2">
             {visible.map((notification) => (

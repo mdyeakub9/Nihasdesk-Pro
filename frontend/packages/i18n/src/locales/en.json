@@ -106,7 +106,7 @@
     "orders": {
       "title": "Recent orders",
       "viewAll": "View all",
-      "none": "No orders yet.",
+      "none": "No orders yet",
       "status": "Status",
       "byAi": "AI"
     },
@@ -120,7 +120,7 @@
     "followUps": {
       "title": "Follow-ups today",
       "seeAll": "See all",
-      "none": "No follow-ups due today.",
+      "none": "No follow-ups due today",
       "overdue": "Overdue · {{time}}",
       "today": "Today · {{time}}",
       "owner": "Owner: {{name}}"
@@ -149,7 +149,7 @@
     "channelFilter": "Channel",
     "allChannels": "All channels",
     "channelsHeading": "Channels",
-    "noMatches": "No conversations match these filters.",
+    "noMatches": "No conversations match",
     "showing": "Showing {{shown}} of {{total}} conversations",
     "newestFirst": "Newest first",
     "views": {
@@ -166,7 +166,8 @@
       "title": "No conversation selected",
       "text": "Pick a conversation from the list to read it, reply or take over from the AI."
     },
-    "unknownCustomer": "Unknown customer"
+    "unknownCustomer": "Unknown customer",
+    "noMatchesText": "Try another search or filter."
   },
   "conversation": {
     "notFound": "Conversation not found",
@@ -393,7 +394,7 @@
     "showing_one": "Showing {{count}} lead",
     "showing_other": "Showing {{count}} leads",
     "more": "Load more",
-    "noMatch": "No leads match these filters.",
+    "noMatch": "No leads match these filters",
     "empty": {
       "title": "No leads yet",
       "text": "Everyone who writes to you on a connected channel shows up here as a lead."
@@ -466,7 +467,8 @@
       "followUpCleared": "Follow-up cleared",
       "tagAdded": "Tag {{tag}} added",
       "tagRemoved": "Tag {{tag}} removed"
-    }
+    },
+    "noMatchText": "Try another search, channel or view."
   },
   "notifications": {
     "title": "Notifications",
@@ -493,7 +495,7 @@
     "resolveSelected": "Resolve selected",
     "resolve": "Resolve",
     "resolved": "Resolved",
-    "empty": "Nothing here. You're all caught up.",
+    "empty": "You’re all caught up",
     "showing": "Showing {{shown}} of {{total}}",
     "openingHint": "Opening a conversation does not resolve its notification.",
     "assignedToYou": "Assigned to you",
@@ -522,7 +524,8 @@
         "label": "Hot lead",
         "filter": "Hot leads"
       }
-    }
+    },
+    "emptyText": "Handovers, order requests, hot leads and questions for you show up here."
   },
   "auth": {
     "logout": "Sign out",
@@ -716,7 +719,9 @@
       "daysUpTo_other": "Up to {{count}} days",
       "noDays": "Not set",
       "free": "Free",
-      "freeFrom": "Free from {{amount}}"
+      "freeFrom": "Free from {{amount}}",
+      "emptyTitle": "No delivery zones yet",
+      "emptyText": "Until you add one, the AI hands shipping-cost questions to your team."
     }
   },
   "team": {
@@ -878,7 +883,7 @@
     "inStock_one": "{{count}} in stock",
     "inStock_other": "{{count}} in stock",
     "loadMore": "Load more",
-    "noMatch": "No products match.",
+    "noMatch": "No products match",
     "empty": {
       "title": "No products yet",
       "text": "Add your products by hand or import a CSV (Shopify exports work as they are). The AI answers prices and stock only from here."
@@ -1054,7 +1059,8 @@
       "outOfStock": "When a variant is out of stock",
       "outOfStockHint": "With Stop selling, the AI offers only variants in stock.",
       "shippingHint": "Turn it off for things you don’t send, like services or gift cards."
-    }
+    },
+    "noMatchText": "Try another word, or look in another tab."
   },
   "aiSettings": {
     "notConfigured": "The AI isn’t connected on this server yet (no OpenAI key). Until then your team answers everything.",
@@ -1078,13 +1084,14 @@
     "questions": {
       "title": "Questions the AI couldn’t answer",
       "intro": "Write the answer once: the AI uses it the next time someone asks.",
-      "empty": "Nothing waiting. The AI knew the answers so far.",
+      "empty": "Nothing waiting",
       "open": "Open the conversation",
       "answerLabel": "Your answer",
       "teach": "Teach the AI",
       "dismiss": "Dismiss",
       "resolved": "This question was already answered or dismissed.",
-      "notFound": "This question no longer exists."
+      "notFound": "This question no longer exists.",
+      "emptyText": "The AI knew the answers so far."
     },
     "answers": {
       "title_one": "Questions and answers ({{count}})",
@@ -1199,9 +1206,10 @@
     "delete": "Delete",
     "deleteConfirm": "Delete this saved reply?",
     "shortcutTaken": "Another saved reply already uses this shortcut.",
-    "empty": "No saved replies yet.",
+    "empty": "No saved replies yet",
     "loading": "Loading…",
-    "picker": "Saved replies"
+    "picker": "Saved replies",
+    "emptyText": "Save the answers you send often. In a chat, type / to use one."
   },
   "sidePanel": {
     "tabs": "Side panel",
@@ -1277,10 +1285,10 @@
       "rejected": "Rejected"
     },
     "empty": {
-      "pending": "No order requests waiting for approval.",
-      "confirmed": "No confirmed orders yet.",
-      "rejected": "No rejected orders.",
-      "all": "No orders yet."
+      "pending": "No order requests waiting for approval",
+      "confirmed": "No confirmed orders yet",
+      "rejected": "No rejected orders",
+      "all": "No orders yet"
     },
     "columns": {
       "order": "Order",
@@ -1372,6 +1380,12 @@
       "stockAfterApproval": "Stock is taken only after approval",
       "approved": "Approved",
       "rejected": "Rejected"
+    },
+    "emptyText": {
+      "pending": "New order requests from the AI wait here until someone approves them.",
+      "confirmed": "Orders you approve show up here.",
+      "rejected": "Order requests you turn down show up here.",
+      "all": "When the AI takes an order in a chat, the request waits here until someone approves it."
     }
   },
   "trace": {
@@ -1445,7 +1459,7 @@
     "urlPlaceholder": "https://www.yourshop.com/shipping",
     "addPage": "Add page",
     "list": "Sources",
-    "empty": "Nothing added yet.",
+    "empty": "Nothing added yet",
     "kinds": {
       "pdf": "PDF",
       "docx": "Word",
@@ -1551,6 +1565,7 @@
       "sectionsTitle_one": "{{count}} section",
       "sectionsTitle_other": "{{count}} sections",
       "loadMore": "Load more"
-    }
+    },
+    "emptyText": "Add a PDF, a Word file or a web page for the AI to learn from."
   }
 }

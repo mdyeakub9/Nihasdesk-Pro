@@ -1,5 +1,5 @@
-import { Badge, Table, TableCell, TableHead, TableHeader, TableRow } from '@nihasdesk/ui';
-import { Sparkles } from 'lucide-react';
+import { Badge, EmptyState, Table, TableCell, TableHead, TableHeader, TableRow } from '@nihasdesk/ui';
+import { ShoppingBag, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ContactAvatar } from '../../components/ContactAvatar';
@@ -27,7 +27,13 @@ export function RecentOrders() {
       {isPending ? (
         <CardSkeleton rows={4} />
       ) : orders.length === 0 ? (
-        <p className="px-4 py-5 text-sm text-secondary-foreground">{t('home.orders.none')}</p>
+        <EmptyState
+          size="sm"
+          as="p"
+          icon={ShoppingBag}
+          title={t('home.orders.none')}
+          description={t('orders.emptyText.all')}
+        />
       ) : (
         // Inside the card the cells are 8px narrower, so the text lines up with the card's heading.
         <div className="overflow-x-auto p-2">

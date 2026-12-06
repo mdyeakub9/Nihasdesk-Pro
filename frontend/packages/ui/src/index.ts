@@ -24,6 +24,7 @@ export {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from './components/dropdown-menu';
+export { EmptyState } from './components/empty-state';
 export { Input, Textarea } from './components/input';
 export { Select, type SelectOption } from './components/select';
 export { Switch } from './components/switch';

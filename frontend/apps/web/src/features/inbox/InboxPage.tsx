@@ -1,5 +1,5 @@
-import { cn } from '@nihasdesk/ui';
-import { Inbox } from 'lucide-react';
+import { cn, EmptyState } from '@nihasdesk/ui';
+import { MessagesSquare } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
@@ -34,11 +34,12 @@ export function InboxPage() {
         {conversationId ? (
           <ConversationView key={conversationId} id={conversationId} />
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center rounded-xl border bg-surface shadow-sm">
-            <Inbox className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-            <h2 className="text-base font-semibold">{t('inbox.empty.title')}</h2>
-            <p className="max-w-sm text-sm text-secondary-foreground">{t('inbox.empty.text')}</p>
-          </div>
+          <EmptyState
+            icon={MessagesSquare}
+            title={t('inbox.empty.title')}
+            description={t('inbox.empty.text')}
+            className="flex-1 justify-center rounded-xl border bg-surface shadow-sm"
+          />
         )}
       </div>
     </div>

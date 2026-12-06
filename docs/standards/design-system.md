@@ -90,6 +90,13 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The table sits on a white surface. Inside a card it gets 8px of room, and its cells are 8px narrower, so the text lines up with the card's heading.
   - **Lists with a toolbar** (Orders, Products, Leads): the title and the tabs, search and filters stay put, and only the rows scroll. The column names stay at the top of the rows (`TableHeader sticky`). Once the rows have moved, the bar floats with a soft shadow (`shadow-float`, `useScrolled`); another tab starts flat again. "Showing …" and Load more come after the last row. On phones a wide table scrolls sideways inside the same box.
   - Not for forms laid out as a grid, such as the product editor's variant table.
+- **Empty states** (redesign K2; the owner chose brand icons over illustrations): `EmptyState` from `packages/ui`.
+  - The art is one lucide icon, white on a solid brand tile. A lavender tile is tilted behind it, inside soft brand rings with two small sparkles. Only colour tokens are used, so it follows the dark theme, and it is hidden from screen readers.
+  - Under the art come a title (no full stop), one line on what will show up here, and an optional next step. A search or filter with no results uses `SearchX` and says how to widen it.
+  - Two sizes:
+    - `md`: centred, for an empty page or list. The title is an `h2` (an `h3` on a settings page).
+    - `sm`: one row inside a card, with a smaller tile and the title as plain text (`as="p"`). Used in the Home cards, Shipping zones, Documents and AI questions.
+  - Don't repeat a button the page header already has.
 - **Orders** (design canvas "Orders", "Order detail"):
   - The list fills its panel: the title with one line on what waits here, New order, then underline tabs All · Pending approval · Confirmed · Rejected, each with a count pill. All is the default.
   - The table has Order (with a "From the AI" badge), Customer, Items, Status, Created ("Today, 09:14", "Yesterday, …", then the day) and Total, then "Showing X of Y orders" and Load more.

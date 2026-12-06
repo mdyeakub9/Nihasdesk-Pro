@@ -1,6 +1,7 @@
 import {
   Button,
   cn,
+  EmptyState,
   Table,
   TableCell,
   TableHead,
@@ -39,10 +40,11 @@ function OrdersTable({ filter, total }: { filter: OrderFilter; total: number | u
     return <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />;
   if (items.length === 0)
     return (
-      <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
-        <ShoppingBag className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-        <h2 className="text-base font-semibold">{t(`orders.empty.${filter}`)}</h2>
-      </div>
+      <EmptyState
+        icon={ShoppingBag}
+        title={t(`orders.empty.${filter}`)}
+        description={t(`orders.emptyText.${filter}`)}
+      />
     );
 
   return (

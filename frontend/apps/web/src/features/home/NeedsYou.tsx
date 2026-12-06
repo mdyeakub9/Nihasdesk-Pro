@@ -1,5 +1,5 @@
-import { cn } from '@nihasdesk/ui';
-import { CircleCheck } from 'lucide-react';
+import { cn, EmptyState } from '@nihasdesk/ui';
+import { CheckCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ContactAvatar } from '../../components/ContactAvatar';
@@ -73,18 +73,13 @@ export function NeedsYou() {
       {loading ? (
         <CardSkeleton rows={2} />
       ) : items.length === 0 ? (
-        <div className="flex items-center gap-3 px-4 py-5">
-          <span
-            aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground"
-          >
-            <CircleCheck className="size-5" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold">{t('home.needs.allDone')}</p>
-            <p className="text-xs text-secondary-foreground">{t('home.needs.none')}</p>
-          </div>
-        </div>
+        <EmptyState
+          size="sm"
+          as="p"
+          icon={CheckCheck}
+          title={t('home.needs.allDone')}
+          description={t('home.needs.none')}
+        />
       ) : (
         <ul aria-labelledby="home-needs">
           {items.map((item) => (

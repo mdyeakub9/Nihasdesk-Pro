@@ -106,7 +106,7 @@
     "orders": {
       "title": "Ordini recenti",
       "viewAll": "Vedi tutti",
-      "none": "Ancora nessun ordine.",
+      "none": "Ancora nessun ordine",
       "status": "Stato",
       "byAi": "IA"
     },
@@ -120,7 +120,7 @@
     "followUps": {
       "title": "Follow-up di oggi",
       "seeAll": "Vedi tutti",
-      "none": "Nessun follow-up in scadenza oggi.",
+      "none": "Nessun follow-up in scadenza oggi",
       "overdue": "In ritardo · {{time}}",
       "today": "Oggi · {{time}}",
       "owner": "Responsabile: {{name}}"
@@ -149,7 +149,7 @@
     "channelFilter": "Canale",
     "allChannels": "Tutti i canali",
     "channelsHeading": "Canali",
-    "noMatches": "Nessuna conversazione corrisponde ai filtri.",
+    "noMatches": "Nessuna conversazione corrisponde",
     "showing": "{{shown}} di {{total}} conversazioni",
     "newestFirst": "Più recenti prima",
     "views": {
@@ -166,7 +166,8 @@
       "title": "Nessuna conversazione selezionata",
       "text": "Scegli una conversazione dall'elenco per leggerla, rispondere o subentrare all'IA."
     },
-    "unknownCustomer": "Cliente sconosciuto"
+    "unknownCustomer": "Cliente sconosciuto",
+    "noMatchesText": "Prova un’altra ricerca o un altro filtro."
   },
   "conversation": {
     "notFound": "Conversazione non trovata",
@@ -393,7 +394,7 @@
     "showing_one": "{{count}} lead",
     "showing_other": "{{count}} lead",
     "more": "Carica altri",
-    "noMatch": "Nessun lead corrisponde a questi filtri.",
+    "noMatch": "Nessun lead corrisponde a questi filtri",
     "empty": {
       "title": "Ancora nessun lead",
       "text": "Chi ti scrive su un canale collegato compare qui come lead."
@@ -466,7 +467,8 @@
       "followUpCleared": "Follow-up rimosso",
       "tagAdded": "Tag {{tag}} aggiunto",
       "tagRemoved": "Tag {{tag}} rimosso"
-    }
+    },
+    "noMatchText": "Prova un’altra ricerca, canale o vista."
   },
   "notifications": {
     "title": "Notifiche",
@@ -493,7 +495,7 @@
     "resolveSelected": "Risolvi selezionate",
     "resolve": "Risolvi",
     "resolved": "Risolta",
-    "empty": "Niente da gestire. Sei in pari.",
+    "empty": "Sei in pari",
     "showing": "{{shown}} di {{total}}",
     "openingHint": "Aprire una conversazione non risolve la sua notifica.",
     "assignedToYou": "Assegnata a te",
@@ -522,7 +524,8 @@
         "label": "Lead caldo",
         "filter": "Lead caldi"
       }
-    }
+    },
+    "emptyText": "Qui compaiono passaggi al team, richieste d’ordine, lead caldi e domande per te."
   },
   "auth": {
     "logout": "Esci",
@@ -716,7 +719,9 @@
       "daysUpTo_other": "Fino a {{count}} giorni",
       "noDays": "Non indicata",
       "free": "Gratis",
-      "freeFrom": "Gratis da {{amount}}"
+      "freeFrom": "Gratis da {{amount}}",
+      "emptyTitle": "Ancora nessuna zona di consegna",
+      "emptyText": "Finché non ne aggiungi una, l’IA passa al team le domande sui costi di spedizione."
     }
   },
   "team": {
@@ -878,7 +883,7 @@
     "inStock_one": "{{count}} disponibile",
     "inStock_other": "{{count}} disponibili",
     "loadMore": "Carica altri",
-    "noMatch": "Nessun prodotto corrisponde.",
+    "noMatch": "Nessun prodotto corrisponde",
     "empty": {
       "title": "Ancora nessun prodotto",
       "text": "Aggiungi i prodotti a mano o importa un CSV (gli export di Shopify vanno bene così come sono). L’IA risponde su prezzi e disponibilità solo da qui."
@@ -1054,7 +1059,8 @@
       "outOfStock": "Quando una variante è esaurita",
       "outOfStockHint": "Con Smetti di vendere, l’IA propone solo le varianti disponibili.",
       "shippingHint": "Disattivalo per ciò che non spedisci, come servizi o buoni regalo."
-    }
+    },
+    "noMatchText": "Prova con un’altra parola o guarda in un’altra scheda."
   },
   "aiSettings": {
     "notConfigured": "L’IA non è ancora collegata su questo server (manca la chiave OpenAI). Fino ad allora risponde il team.",
@@ -1078,13 +1084,14 @@
     "questions": {
       "title": "Domande a cui l’IA non ha saputo rispondere",
       "intro": "Scrivi la risposta una volta: l’IA la userà la prossima volta che qualcuno chiede.",
-      "empty": "Niente in attesa. Finora l’IA conosceva le risposte.",
+      "empty": "Niente in attesa",
       "open": "Apri la conversazione",
       "answerLabel": "La tua risposta",
       "teach": "Insegna all’IA",
       "dismiss": "Ignora",
       "resolved": "Questa domanda è già stata risolta o ignorata.",
-      "notFound": "Questa domanda non esiste più."
+      "notFound": "Questa domanda non esiste più.",
+      "emptyText": "Finora l’IA conosceva le risposte."
     },
     "answers": {
       "title_one": "Domande e risposte ({{count}})",
@@ -1199,9 +1206,10 @@
     "delete": "Elimina",
     "deleteConfirm": "Eliminare questa risposta salvata?",
     "shortcutTaken": "Un’altra risposta salvata usa già questa scorciatoia.",
-    "empty": "Ancora nessuna risposta salvata.",
+    "empty": "Ancora nessuna risposta salvata",
     "loading": "Caricamento…",
-    "picker": "Risposte salvate"
+    "picker": "Risposte salvate",
+    "emptyText": "Salva le risposte che mandi spesso. In chat, scrivi / per usarne una."
   },
   "sidePanel": {
     "tabs": "Pannello laterale",
@@ -1277,10 +1285,10 @@
       "rejected": "Rifiutati"
     },
     "empty": {
-      "pending": "Nessuna richiesta d’ordine da approvare.",
-      "confirmed": "Ancora nessun ordine confermato.",
-      "rejected": "Nessun ordine rifiutato.",
-      "all": "Ancora nessun ordine."
+      "pending": "Nessuna richiesta d’ordine da approvare",
+      "confirmed": "Ancora nessun ordine confermato",
+      "rejected": "Nessun ordine rifiutato",
+      "all": "Ancora nessun ordine"
     },
     "columns": {
       "order": "Ordine",
@@ -1372,6 +1380,12 @@
       "stockAfterApproval": "La merce viene scalata solo dopo l’approvazione",
       "approved": "Approvato",
       "rejected": "Rifiutato"
+    },
+    "emptyText": {
+      "pending": "Le nuove richieste d’ordine dell’IA aspettano qui finché qualcuno non le approva.",
+      "confirmed": "Qui trovi gli ordini che approvi.",
+      "rejected": "Qui trovi le richieste d’ordine che rifiuti.",
+      "all": "Quando l’IA prende un ordine in chat, la richiesta aspetta qui finché qualcuno non la approva."
     }
   },
   "trace": {
@@ -1445,7 +1459,7 @@
     "urlPlaceholder": "https://www.iltuonegozio.it/spedizioni",
     "addPage": "Aggiungi pagina",
     "list": "Fonti",
-    "empty": "Ancora nessuna fonte.",
+    "empty": "Ancora nessuna fonte",
     "kinds": {
       "pdf": "PDF",
       "docx": "Word",
@@ -1551,6 +1565,7 @@
       "sectionsTitle_one": "{{count}} sezione",
       "sectionsTitle_other": "{{count}} sezioni",
       "loadMore": "Carica altre"
-    }
+    },
+    "emptyText": "Aggiungi un PDF, un file Word o una pagina web da cui l’IA può imparare."
   }
 }

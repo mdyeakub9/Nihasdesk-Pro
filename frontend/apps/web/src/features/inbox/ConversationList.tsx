@@ -1,5 +1,5 @@
-import { cn, Input, Select } from '@nihasdesk/ui';
-import { Search, Sparkles } from 'lucide-react';
+import { cn, EmptyState, Input, Select } from '@nihasdesk/ui';
+import { Search, SearchX, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ContactAvatar } from '../../components/ContactAvatar';
@@ -156,7 +156,13 @@ export function ConversationList({
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         {!isPending && visible.length === 0 ? (
-          <p className="p-6 text-center text-sm text-secondary-foreground">{t('inbox.noMatches')}</p>
+          <EmptyState
+            size="sm"
+            as="p"
+            icon={SearchX}
+            title={t('inbox.noMatches')}
+            description={t('inbox.noMatchesText')}
+          />
         ) : (
           <ul aria-label={t('inbox.title')} className="flex flex-col gap-0.5 px-2 pb-2">
             {visible.map((conversation) => (

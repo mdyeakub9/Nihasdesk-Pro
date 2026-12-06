@@ -1,4 +1,4 @@
-import { cn } from '@nihasdesk/ui';
+import { cn, EmptyState } from '@nihasdesk/ui';
 import { CalendarCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -32,15 +32,7 @@ export function FollowUps() {
       {isPending ? (
         <CardSkeleton rows={2} />
       ) : !leads?.length ? (
-        <div className="flex items-center gap-3 px-4 py-5">
-          <span
-            aria-hidden="true"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-subtle text-muted-foreground"
-          >
-            <CalendarCheck className="size-5" />
-          </span>
-          <p className="text-sm text-secondary-foreground">{t('home.followUps.none')}</p>
-        </div>
+        <EmptyState size="sm" as="p" icon={CalendarCheck} title={t('home.followUps.none')} />
       ) : (
         <ul aria-labelledby="home-follow-ups">
           {leads.map((lead) => {
