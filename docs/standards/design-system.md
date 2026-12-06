@@ -91,7 +91,7 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - **Lists with a toolbar** (Orders, Products, Leads): the title and the tabs, search and filters stay put, and only the rows scroll. The column names stay at the top of the rows (`TableHeader sticky`). Once the rows have moved, the bar floats with a soft shadow (`shadow-float`, `useScrolled`); another tab starts flat again. "Showing …" and Load more come after the last row. On phones a wide table scrolls sideways inside the same box.
   - Not for forms laid out as a grid, such as the product editor's variant table.
 - **Empty states** (redesign K2; the owner chose brand icons over illustrations): `EmptyState` from `packages/ui`.
-  - The art is one lucide icon, white on a solid brand tile. A lavender tile is tilted behind it, inside soft brand rings with two small sparkles. Only colour tokens are used, so it follows the dark theme, and it is hidden from screen readers.
+  - The art is one lucide icon in the brand colour on a white tile. A pale lavender tile is tilted behind it, inside soft brand rings with two faint sparkles. Keep it light: the owner found a solid brand tile drew too much focus, so no solid `bg-primary` here. Only colour tokens are used, so it follows the dark theme, and it is hidden from screen readers.
   - Under the art come a title (no full stop), one line on what will show up here, and an optional next step. A search or filter with no results uses `SearchX` and says how to widen it.
   - Two sizes:
     - `md`: centred, for an empty page or list. The title is an `h2` (an `h3` on a settings page).

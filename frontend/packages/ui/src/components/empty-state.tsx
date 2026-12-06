@@ -51,30 +51,31 @@ export function EmptyState({
 }
 
 /**
- * The icon on a solid brand tile, a lavender tile tilted behind it, soft brand rings and two small
- * sparkles. Only colour tokens, so it follows the dark theme.
+ * The brand-coloured icon on a white tile, a pale lavender tile tilted behind it, soft brand rings and
+ * two faint sparkles. Kept light on purpose: the owner found a solid brand tile drew too much focus.
+ * Only colour tokens, so it follows the dark theme.
  */
 function IconArt({ icon: Icon, size }: { icon: LucideIcon; size: 'md' | 'sm' }) {
   if (size === 'sm')
     return (
-      <span aria-hidden="true" className="relative flex size-11 shrink-0 items-center justify-center">
-        <span className="absolute inset-0 rounded-full bg-selected" />
-        <span className="relative flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-brand">
-          <Icon className="size-4" strokeWidth={2} />
-        </span>
+      <span
+        aria-hidden="true"
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-soft-border bg-brand-softer text-primary"
+      >
+        <Icon className="size-4.5" strokeWidth={1.75} />
       </span>
     );
 
   return (
     <span aria-hidden="true" className="relative flex size-28 items-center justify-center">
-      <span className="absolute inset-0 rounded-full bg-selected/50" />
+      <span className="absolute inset-0 rounded-full bg-selected/40" />
       <span className="absolute inset-3.5 rounded-full border border-brand-soft-border bg-brand-softer" />
-      <span className="absolute size-13 translate-x-2 -translate-y-1.5 rotate-12 rounded-2xl bg-brand-soft-border" />
-      <span className="relative flex size-13 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-brand">
+      <span className="absolute size-13 translate-x-2 -translate-y-1.5 rotate-12 rounded-2xl bg-selected" />
+      <span className="relative flex size-13 items-center justify-center rounded-2xl border border-brand-soft-border bg-surface text-primary shadow-sm">
         <Icon className="size-6" strokeWidth={1.75} />
       </span>
-      <span className="absolute top-3 right-4 size-2 rounded-full bg-primary/35" />
-      <span className="absolute bottom-5 left-3 size-1.5 rounded-full bg-primary/25" />
+      <span className="absolute top-3 right-4 size-2 rounded-full bg-primary/20" />
+      <span className="absolute bottom-5 left-3 size-1.5 rounded-full bg-primary/15" />
     </span>
   );
 }
