@@ -85,6 +85,7 @@ export const orderKeys = {
   recent: (limit: number) => [...orderKeys.all, 'recent', limit] as const,
   detail: (id: string) => [...orderKeys.all, 'detail', id] as const,
   forConversation: (id: string) => [...orderKeys.all, 'conversation', id] as const,
+  forContact: (id: string) => [...orderKeys.all, 'contact', id] as const,
 };
 
 export function useOrders(status: OrderFilter) {
@@ -123,6 +124,15 @@ export function useConversationOrders(conversationId: string) {
     queryFn: async () =>
       (await apiGet<Page>(`/api/v1/orders?conversationId=${encodeURIComponent(conversationId)}&limit=20`))
         .items,
+  });
+}
+
+/** One person's orders on every channel, for the lead drawer. */
+export function useContactOrders(contactId: string) {
+  return useQuery({
+    queryKey: orderKeys.forContact(contactId),
+    queryFn: async () =>
+      (await apiGet<Page>(`/api/v1/orders?contactId=${encodeURIComponent(contactId)}&limit=20`)).items,
   });
 }
 

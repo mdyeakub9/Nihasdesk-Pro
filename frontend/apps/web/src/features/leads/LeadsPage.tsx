@@ -2,6 +2,7 @@ import { Button, Input, Select } from '@nihasdesk/ui';
 import { Download, Search, Users } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { authErrorMessage } from '../auth/errors';
 import { channels } from '../inbox/types';
 import { useSession } from '../session/useSession';
@@ -17,6 +18,7 @@ import {
   type LeadSort,
 } from './api';
 import { BulkBar } from './BulkBar';
+import { LeadDrawer } from './LeadDrawer';
 import { LeadsMenu } from './LeadsMenu';
 import { LeadsTable } from './LeadsTable';
 import { NewTagDialog } from './NewTagDialog';
@@ -49,7 +51,12 @@ export function LeadsPage() {
   const myId = session?.user.id;
   const { data: members = [] } = useMembers();
   const { data: tags = [] } = useTags();
-  const [filters, setFilters] = useState<LeadFilters>(defaultLeadFilters);
+  // The open lead lives in the address (`?lead=`), so Home and the inbox can link straight to it.
+  const [params, setParams] = useSearchParams();
+  // Home's "See all" opens the follow-ups due today (`?view=today`).
+  const [filters, setFilters] = useState<LeadFilters>(() =>
+    params.get('view') === 'today' ? { ...defaultLeadFilters, scope: { kind: 'today' } } : defaultLeadFilters,
+  );
   const [search, setSearch] = useState('');
   const query = useDeferredValue(search.trim());
   const shown = { ...filters, query };
@@ -61,6 +68,17 @@ export function LeadsPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const bulk = useBulkLeads();
+  const openLead = params.get('lead');
+  const showLead = (id: string | null) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (id) next.set('lead', id);
+        else next.delete('lead');
+        return next;
+      },
+      { replace: id === null },
+    );
 
   const change = (patch: Partial<LeadFilters>) => {
     setFilters((current) => ({ ...current, ...patch }));
@@ -222,6 +240,7 @@ export function LeadsPage() {
                   members={members}
                   myId={myId}
                   onError={onError}
+                  onOpen={showLead}
                   caption={title}
                 />
                 <div className="mt-2.5 flex flex-wrap items-center gap-3">
@@ -255,6 +274,8 @@ export function LeadsPage() {
           />
         )}
       </div>
+
+      {openLead && <LeadDrawer key={openLead} leadId={openLead} onClose={() => showLead(null)} />}
 
       {newTag && (
         <NewTagDialog

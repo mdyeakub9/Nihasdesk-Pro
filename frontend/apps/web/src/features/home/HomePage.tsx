@@ -8,6 +8,7 @@ import { CreateOrderDialog } from '../orders/CreateOrderDialog';
 import { useOrderCounts } from '../orders/api';
 import { useSession } from '../session/useSession';
 import { ChannelStatus } from './ChannelStatus';
+import { FollowUps } from './FollowUps';
 import { NeedsYou } from './NeedsYou';
 import { RecentOrders } from './RecentOrders';
 import { TodayStats } from './TodayStats';
@@ -85,6 +86,7 @@ export function HomePage() {
 
         <TodayStats />
         <NeedsYou />
+        <FollowUps />
 
         <div
           className={

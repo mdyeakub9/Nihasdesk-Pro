@@ -31,13 +31,21 @@ internal sealed partial class OrdersHandler(
     TimeProvider time,
     ILogger<OrdersHandler> logger)
 {
-    /// <summary><paramref name="conversationId"/>: one chat's orders, for the inbox's customer panel.</summary>
-    public async Task<OrderPageResponse> ListAsync(OrderStatus? status, Guid? conversationId, string? cursor, int? limit, CancellationToken ct)
+    /// <summary>
+    /// <paramref name="conversationId"/>: one chat's orders, for the inbox's customer panel;
+    /// <paramref name="contactId"/>: one person's orders on every channel, for the lead drawer.
+    /// </summary>
+    public async Task<OrderPageResponse> ListAsync(OrderStatus? status, Guid? conversationId, Guid? contactId, string? cursor, int? limit, CancellationToken ct)
     {
         var orders = db.Orders.AsNoTracking();
         if (conversationId is { } conversation)
         {
             orders = orders.Where(o => o.ConversationId == conversation);
+        }
+
+        if (contactId is { } contact)
+        {
+            orders = orders.Where(o => o.ContactId == contact);
         }
 
         if (status is { } wanted)

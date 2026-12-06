@@ -1,12 +1,11 @@
 import { Checkbox, cn, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@nihasdesk/ui';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { ChannelIcon } from '../../components/ChannelIcon';
 import { ContactAvatar } from '../../components/ContactAvatar';
 import { formatAge } from '../../lib/format';
 import type { Member } from '../team/api';
-import { latestConversationId, useSetLeadOwner, useSetLeadStatus, type LeadSummary } from './api';
+import { useSetLeadOwner, useSetLeadStatus, type LeadSummary } from './api';
 import { OwnerBadge, OwnerMenuItems, StatusMenuItems } from './LeadMenus';
 import { leadPill } from './status';
 import { followUpState, followUpText } from './when';
@@ -24,6 +23,7 @@ function LeadRow({
   members,
   myId,
   onError,
+  onOpen,
 }: {
   lead: LeadSummary;
   selected: boolean;
@@ -31,10 +31,10 @@ function LeadRow({
   members: Member[];
   myId: string | undefined;
   onError: (error: unknown) => void;
+  onOpen: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'en';
-  const navigate = useNavigate();
   const name = useLeadName()(lead);
   const setStatus = useSetLeadStatus();
   const setOwner = useSetLeadOwner();
@@ -50,16 +50,6 @@ function LeadRow({
       : t(`leads.statuses.${lead.status}`);
   const follow = lead.followUpAt ? followUpState(lead.followUpAt) : null;
   const channel = lead.sourceChannel ?? lead.channels[0];
-
-  // Until the lead drawer (PR 4), the name opens the person's newest conversation.
-  const open = async () => {
-    try {
-      const id = await latestConversationId(lead.id);
-      void navigate(id ? `/inbox/${id}` : '/inbox');
-    } catch (error) {
-      onError(error);
-    }
-  };
 
   return (
     <tr
@@ -81,7 +71,7 @@ function LeadRow({
           <span className="min-w-0">
             <button
               type="button"
-              onClick={() => void open()}
+              onClick={onOpen}
               className="block max-w-56 truncate text-left font-semibold hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
             >
               {name}
@@ -193,6 +183,7 @@ export function LeadsTable({
   members,
   myId,
   onError,
+  onOpen,
   caption,
 }: {
   leads: LeadSummary[];
@@ -201,6 +192,8 @@ export function LeadsTable({
   members: Member[];
   myId: string | undefined;
   onError: (error: unknown) => void;
+  /** Opens the lead drawer. */
+  onOpen: (id: string) => void;
   caption: string;
 }) {
   const { t } = useTranslation();
@@ -256,6 +249,7 @@ export function LeadsTable({
               members={members}
               myId={myId}
               onError={onError}
+              onOpen={() => onOpen(lead.id)}
             />
           ))}
         </tbody>
