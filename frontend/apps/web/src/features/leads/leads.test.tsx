@@ -81,6 +81,19 @@ function fakeLeads(options: { role?: 'owner' | 'member'; truncated?: boolean } =
       'POST /api/v1/tags': (body) =>
         json({ id: 't-new', name: (body as { name: string }).name, leads: 0 }, 201),
       'GET /api/v1/conversations': () => json({ items: [{ id: 'c-marco' }], nextCursor: null }),
+      'GET /api/v1/leads/l-marco': () =>
+        json({
+          lead: marco,
+          reason: null,
+          reasonProductId: null,
+          reasonProductTitle: null,
+          reasonOrderId: null,
+          reasonAt: null,
+          language: null,
+          notes: null,
+          interests: [],
+          timeline: [],
+        }),
       'GET /api/v1/leads/export.csv': () =>
         new Response('Name\r\n', {
           headers: {
@@ -245,13 +258,17 @@ describe('Leads', () => {
     expect(screen.queryByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument();
   });
 
-  it('opens the newest conversation of a lead from its name', async () => {
+  it('opens the newest conversation of a lead from the drawer', async () => {
     const fetchMock = fakeLeads();
     await renderApp('/leads');
     await userEvent.click(await screen.findByRole('button', { name: 'Marco Romano' }));
-    await waitFor(() =>
-      expect(lastCall(fetchMock, '/api/v1/conversations')?.searchParams.get('contactId')).toBe('l-marco'),
-    );
+    const drawer = await screen.findByRole('dialog', { name: 'Marco Romano' });
+    await userEvent.click(within(drawer).getByRole('button', { name: 'Open chat' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    const newest = fetchMock.mock.calls
+      .map(([input]) => new URL(String(input), 'http://localhost'))
+      .find((url) => url.pathname === '/api/v1/conversations' && url.searchParams.get('limit') === '1');
+    expect(newest?.searchParams.get('contactId')).toBe('l-marco');
   });
 });
 

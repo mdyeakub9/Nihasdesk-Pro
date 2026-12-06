@@ -116,6 +116,14 @@
       "connect": "Collega",
       "manage": "Gestisci",
       "manageLabel": "Gestisci i canali"
+    },
+    "followUps": {
+      "title": "Follow-up di oggi",
+      "seeAll": "Vedi tutti",
+      "none": "Nessun follow-up in scadenza oggi.",
+      "overdue": "In ritardo · {{time}}",
+      "today": "Oggi · {{time}}",
+      "owner": "Responsabile: {{name}}"
     }
   },
   "comingSoon": {
@@ -399,6 +407,65 @@
       "addTag": "Aggiungi etichetta",
       "removeTag": "Rimuovi etichetta",
       "clear": "Annulla selezione"
+    },
+    "openLead": "Apri lead",
+    "why": {
+      "order_requested": "È stata creata una richiesta d’ordine, {{when}}.",
+      "order_confirmed": "Un ordine è stato confermato, {{when}}.",
+      "new": "Una persona nuova; nessuno ha ancora impostato uno stato.",
+      "team": "Impostato dal team o suggerito dall’AI dalla chat. L’AI non segna mai un cliente o un lead perso."
+    },
+    "drawer": {
+      "loading": "Caricamento del lead",
+      "notFound": "Questo lead non esiste più.",
+      "firstWrote": "Ha scritto la prima volta su {{channel}} · {{date}}",
+      "openChat": "Apri chat",
+      "followUp": "Follow-up",
+      "noFollowUp": "Nessun follow-up",
+      "quickTimes": "Orari rapidi",
+      "quick": {
+        "evening": "Stasera",
+        "tomorrow": "Domani alle 9:00",
+        "inThreeDays": "Tra 3 giorni",
+        "nextWeek": "Settimana prossima"
+      },
+      "dateTime": "Data e ora",
+      "note": "Nota",
+      "notePlaceholder": "Cosa fare, ad es. inviare il listino",
+      "clear": "Rimuovi",
+      "saveFollowUp": "Salva follow-up",
+      "removeTag": "Rimuovi tag {{tag}}",
+      "why": "Perché {{status}}",
+      "contact": "Contatto",
+      "name": "Nome",
+      "language": "Lingua",
+      "noLanguage": "Non nota",
+      "notes": "Note",
+      "editContact": "Modifica",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "chats": "Conversazioni",
+      "noChats": "Ancora nessuna conversazione.",
+      "noOrders": "Ancora nessun ordine.",
+      "timeline": "Cronologia"
+    },
+    "timeline": {
+      "empty": "Ancora nessuna modifica.",
+      "automatic": "Automatico",
+      "formerMember": "Un ex membro",
+      "status": "Stato {{from}} → {{to}}",
+      "statusFirst": "Stato impostato su {{to}}",
+      "reasons": {
+        "tapped_buy": "ha toccato “Lo voglio” su {{product}}",
+        "order_requested": "richiesta d’ordine",
+        "order_confirmed": "ordine confermato"
+      },
+      "owner": "Responsabile: {{name}}",
+      "ownerCleared": "Responsabile rimosso",
+      "followUp": "Follow-up impostato per {{when}}",
+      "followUpCleared": "Follow-up rimosso",
+      "tagAdded": "Tag {{tag}} aggiunto",
+      "tagRemoved": "Tag {{tag}} rimosso"
     }
   },
   "notifications": {

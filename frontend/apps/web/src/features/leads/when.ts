@@ -30,3 +30,40 @@ export function followUpText(iso: string, language: string, t: TFunction, now = 
         });
   return followUpState(iso, now) === 'overdue' ? t('leads.when.overdue', { when }) : when;
 }
+
+export type QuickTime = 'evening' | 'tomorrow' | 'inThreeDays' | 'nextWeek';
+
+const at = (base: Date, days: number, hour: number) => {
+  const date = new Date(base);
+  date.setDate(base.getDate() + days);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+};
+
+/**
+ * One-click follow-up times in the user's time zone: this evening at 18:00 (only before 17:00),
+ * tomorrow, in 3 days and next Monday, each at 9:00.
+ */
+export function quickTimes(now = new Date()): { key: QuickTime; at: Date }[] {
+  const untilMonday = (8 - now.getDay()) % 7 || 7;
+  return [
+    ...(now.getHours() < 17 ? [{ key: 'evening' as const, at: at(now, 0, 18) }] : []),
+    { key: 'tomorrow', at: at(now, 1, 9) },
+    { key: 'inThreeDays', at: at(now, 3, 9) },
+    { key: 'nextWeek', at: at(now, untilMonday, 9) },
+  ];
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** A time as a `datetime-local` value ("2026-12-06T15:00") in the user's time zone. */
+export function toLocalInput(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/** A `datetime-local` value as an ISO time; null when empty or not a time. */
+export function fromLocalInput(value: string): string | null {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}

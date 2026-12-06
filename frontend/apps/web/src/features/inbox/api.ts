@@ -192,6 +192,7 @@ async function getConversation(id: string): Promise<Raw<Conversation> | null> {
       aiEnabled: c.aiEnabled,
       lead: toLead(detail.lead),
       contact: {
+        id: c.contactId,
         name: detail.contact?.name ?? '',
         ...(detail.contact?.phone ? { phone: detail.contact.phone } : {}),
         ...(detail.contact?.email ? { email: detail.contact.email } : {}),

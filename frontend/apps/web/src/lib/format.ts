@@ -43,3 +43,12 @@ export function formatSize(bytes: number, language: string): string {
 export function formatPrice(amount: number, currency: string, language: string): string {
   return new Intl.NumberFormat(language, { style: 'currency', currency }).format(amount);
 }
+
+/** The language's name in the dashboard's language ("it" → "Italian"); the code if unknown. */
+export function languageName(code: string, uiLanguage: string): string {
+  try {
+    return new Intl.DisplayNames([uiLanguage], { type: 'language' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

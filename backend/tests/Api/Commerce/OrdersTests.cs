@@ -236,7 +236,7 @@ public sealed class OrdersTests(AuthFixture fixture)
     }
 
     [Fact]
-    public async Task A_quote_prices_a_draft_without_saving_or_taking_stock_and_counts_and_chat_filter_work()
+    public async Task A_quote_prices_a_draft_without_saving_or_taking_stock_and_counts_and_chat_and_person_filters_work()
     {
         var inbox = new InboxTests(fixture);
         var (owner, workspace) = await inbox.OwnerAsync();
@@ -269,6 +269,13 @@ public sealed class OrdersTests(AuthFixture fixture)
         var forChat = (await owner.Http.GetFromJsonAsync<JsonElement>($"{Path}?conversationId={chat}")).GetProperty("items");
         Assert.Equal("confirmed", Assert.Single(forChat.EnumerateArray()).GetProperty("status").GetString());
         Assert.Empty((await ownerB.Http.GetFromJsonAsync<JsonElement>($"{Path}?conversationId={chat}")).GetProperty("items").EnumerateArray());
+
+        // The lead drawer lists one person's orders; another workspace sees none of them.
+        var person = (await owner.Http.GetFromJsonAsync<JsonElement>($"/api/v1/conversations/{other}")).GetProperty("contact").GetProperty("id").GetString();
+        var forPerson = (await owner.Http.GetFromJsonAsync<JsonElement>($"{Path}?contactId={person}")).GetProperty("items");
+        Assert.Equal("pending", Assert.Single(forPerson.EnumerateArray()).GetProperty("status").GetString());
+        Assert.Empty((await ownerB.Http.GetFromJsonAsync<JsonElement>($"{Path}?contactId={person}")).GetProperty("items").EnumerateArray());
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.Http.GetAsync($"{Path}?contactId=nope")).StatusCode);
     }
 
     [Fact]

@@ -4,10 +4,11 @@ import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChannelIcon } from '../../components/ChannelIcon';
 import { ContactAvatar } from '../../components/ContactAvatar';
-import { formatAge, formatDay, formatTime } from '../../lib/format';
+import { formatAge, formatDay, formatTime, languageName } from '../../lib/format';
 import { useUpdateConversation } from './api';
 import { ConversationOrderCount, ConversationOrders } from './ConversationOrders';
 import { NoteCount, TeamNotes } from './TeamNotes';
+import { LeadSnapshot } from '../leads/LeadSnapshot';
 import { leadPill } from '../leads/status';
 import type { Conversation, LeadInfo } from './types';
 
@@ -25,15 +26,6 @@ function Section({ title, aside, children }: { title: string; aside?: ReactNode;
       <div className="text-sm text-secondary-foreground">{children}</div>
     </section>
   );
-}
-
-/** The language's name in the dashboard's language ("it" → "Italian"); the code if unknown. */
-function languageName(code: string, uiLanguage: string): string {
-  try {
-    return new Intl.DisplayNames([uiLanguage], { type: 'language' }).of(code) ?? code;
-  } catch {
-    return code;
-  }
 }
 
 /** Why the lead has its status: the tap that made it hot, or who classifies it (PRD 4.5). */
@@ -128,6 +120,7 @@ export function CustomerPanel({ conversation }: { conversation: Conversation }) 
           )}
         </div>
         <LeadReason lead={conversation.lead} language={language} />
+        <LeadSnapshot contactId={contact.id} />
       </div>
 
       <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-y-2 text-xs">

@@ -84,6 +84,8 @@ export type ConversationSummary = {
 };
 
 export type ContactDetails = {
+  /** The contact (the lead), for the lead drawer. */
+  id: string;
   name: string;
   phone?: string;
   email?: string;

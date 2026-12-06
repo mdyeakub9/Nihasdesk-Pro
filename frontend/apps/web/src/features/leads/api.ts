@@ -5,9 +5,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { apiFetch, apiGet, apiPost, apiPut } from '../../lib/api';
+import { ApiError, apiFetch, apiGet, apiPost, apiPut } from '../../lib/api';
 import { inboxKeys } from '../inbox/api';
-import type { Channel } from '../inbox/types';
+import type { Channel, ConversationSummary, ProductInterest } from '../inbox/types';
 import type { LeadStatus, LostReason } from './status';
 
 /*
@@ -98,6 +98,8 @@ export const leadKeys = {
   all: ['leads'] as const,
   list: (params: string) => [...leadKeys.all, 'list', params] as const,
   counts: () => [...leadKeys.all, 'counts'] as const,
+  detail: (id: string) => [...leadKeys.all, 'detail', id] as const,
+  conversations: (id: string) => [...leadKeys.all, 'conversations', id] as const,
   tags: ['tags'] as const,
 };
 
@@ -189,4 +191,123 @@ export async function downloadLeadsCsv(filters: LeadFilters): Promise<{ truncate
   // Some browsers start the download after the click returns; free the file a moment later.
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
   return { truncated: response.headers.get('X-Export-Truncated') === 'true' };
+}
+
+/** Why code set the status; null when the team set it (ADR 0034 §2). */
+export type LeadReason = 'tapped_buy' | 'order_requested' | 'order_confirmed';
+
+export type LeadEventKind =
+  'status_changed' | 'owner_changed' | 'follow_up_changed' | 'tag_added' | 'tag_removed';
+
+/**
+ * One timeline entry. From and to: statuses, user IDs, ISO times or a tag name, by kind (empty or
+ * null = none). `userId` null means code changed it.
+ */
+export type LeadEvent = {
+  id: string;
+  kind: LeadEventKind;
+  from: string | null;
+  to: string | null;
+  reason: string | null;
+  productId: string | null;
+  productTitle: string | null;
+  orderId: string | null;
+  userId: string | null;
+  at: string;
+};
+
+export type LeadDetail = {
+  lead: LeadSummary;
+  reason: LeadReason | null;
+  reasonProductId: string | null;
+  reasonProductTitle: string | null;
+  reasonOrderId: string | null;
+  reasonAt: string | null;
+  language: string | null;
+  notes: string | null;
+  interests: ProductInterest[];
+  timeline: LeadEvent[];
+};
+
+/** One lead with its timeline; null when it doesn't exist (or is another workspace's, SEC-06). */
+export function useLead(id: string | null) {
+  return useQuery({
+    queryKey: leadKeys.detail(id ?? ''),
+    enabled: id !== null,
+    queryFn: async () => {
+      try {
+        return await apiGet<LeadDetail>(`/api/v1/leads/${encodeURIComponent(id ?? '')}`);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
+      }
+    },
+  });
+}
+
+export type LeadConversation = Pick<ConversationSummary, 'id' | 'channel' | 'preview' | 'lastMessageAt'>;
+
+/** The person's conversations on every channel, newest first. */
+export function useLeadConversations(contactId: string) {
+  return useQuery({
+    queryKey: leadKeys.conversations(contactId),
+    queryFn: async () =>
+      (
+        await apiGet<{ items: LeadConversation[] }>(
+          `/api/v1/conversations?${new URLSearchParams({ contactId, limit: '20' })}`,
+        )
+      ).items,
+  });
+}
+
+/** A null time clears the follow-up and its note. */
+export const useSetFollowUp = () =>
+  useLeadMutation(({ id, at, note }: { id: string; at: string | null; note: string | null }) =>
+    apiPut<unknown>(`/api/v1/leads/${encodeURIComponent(id)}/follow-up`, { at, note }),
+  );
+
+/** Replaces the lead's tags. */
+export const useSetLeadTags = () =>
+  useLeadMutation(({ id, tagIds }: { id: string; tagIds: string[] }) =>
+    apiPut<unknown>(`/api/v1/leads/${encodeURIComponent(id)}/tags`, { tagIds }),
+  );
+
+export type ContactInput = {
+  name: string | null;
+  phone: string | null;
+  email: string | null;
+  language: string | null;
+  notes: string | null;
+};
+
+/** Saves the contact's facts; every field is sent, an empty one clears it. */
+export const useUpdateContact = () =>
+  useLeadMutation(({ id, ...contact }: ContactInput & { id: string }) =>
+    apiPut<unknown>(`/api/v1/contacts/${encodeURIComponent(id)}`, contact),
+  );
+
+/**
+ * Follow-ups due by the end of today, soonest first, for Home: every lead's for Owner and Admin, the
+ * user's own and those without an owner for Agents (owner decision, PR 4).
+ */
+export function useFollowUpsToday(everyone: boolean, limit = 5) {
+  return useQuery({
+    queryKey: [...leadKeys.all, 'followUpsToday', everyone, limit] as const,
+    queryFn: async () => {
+      const page = (owner?: string) => {
+        const params = new URLSearchParams({
+          followUpBefore: endOfToday(),
+          sort: 'follow_up',
+          limit: String(limit),
+        });
+        if (owner) params.set('owner', owner);
+        return apiGet<Page>(`/api/v1/leads?${params}`);
+      };
+      const pages = everyone ? [await page()] : await Promise.all([page('me'), page('unassigned')]);
+      return pages
+        .flatMap((p) => p.items)
+        .sort((a, b) => Date.parse(a.followUpAt ?? '') - Date.parse(b.followUpAt ?? ''))
+        .slice(0, limit);
+    },
+  });
 }

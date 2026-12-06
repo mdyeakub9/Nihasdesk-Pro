@@ -116,6 +116,14 @@
       "connect": "Connect",
       "manage": "Manage",
       "manageLabel": "Manage channels"
+    },
+    "followUps": {
+      "title": "Follow-ups today",
+      "seeAll": "See all",
+      "none": "No follow-ups due today.",
+      "overdue": "Overdue · {{time}}",
+      "today": "Today · {{time}}",
+      "owner": "Owner: {{name}}"
     }
   },
   "comingSoon": {
@@ -399,6 +407,65 @@
       "addTag": "Add tag",
       "removeTag": "Remove tag",
       "clear": "Clear selection"
+    },
+    "openLead": "Open lead",
+    "why": {
+      "order_requested": "An order request was created, {{when}}.",
+      "order_confirmed": "An order was confirmed, {{when}}.",
+      "new": "A new person; nobody has set a status yet.",
+      "team": "Set by your team or suggested by the AI from the chat. The AI never marks a customer or a lost lead."
+    },
+    "drawer": {
+      "loading": "Loading the lead",
+      "notFound": "This lead doesn’t exist any more.",
+      "firstWrote": "First wrote on {{channel}} · {{date}}",
+      "openChat": "Open chat",
+      "followUp": "Follow-up",
+      "noFollowUp": "No follow-up set",
+      "quickTimes": "Quick times",
+      "quick": {
+        "evening": "This evening",
+        "tomorrow": "Tomorrow 9:00",
+        "inThreeDays": "In 3 days",
+        "nextWeek": "Next week"
+      },
+      "dateTime": "Date and time",
+      "note": "Note",
+      "notePlaceholder": "What to do, e.g. send the price list",
+      "clear": "Clear",
+      "saveFollowUp": "Save follow-up",
+      "removeTag": "Remove tag {{tag}}",
+      "why": "Why {{status}}",
+      "contact": "Contact",
+      "name": "Name",
+      "language": "Language",
+      "noLanguage": "Not known",
+      "notes": "Notes",
+      "editContact": "Edit",
+      "cancel": "Cancel",
+      "save": "Save",
+      "chats": "Conversations",
+      "noChats": "No conversations yet.",
+      "noOrders": "No orders yet.",
+      "timeline": "Timeline"
+    },
+    "timeline": {
+      "empty": "No changes yet.",
+      "automatic": "Automatic",
+      "formerMember": "A former member",
+      "status": "Status {{from}} → {{to}}",
+      "statusFirst": "Status set to {{to}}",
+      "reasons": {
+        "tapped_buy": "tapped “Lo voglio” on {{product}}",
+        "order_requested": "order request",
+        "order_confirmed": "order confirmed"
+      },
+      "owner": "Owner set to {{name}}",
+      "ownerCleared": "Owner removed",
+      "followUp": "Follow-up set for {{when}}",
+      "followUpCleared": "Follow-up cleared",
+      "tagAdded": "Tag {{tag}} added",
+      "tagRemoved": "Tag {{tag}} removed"
     }
   },
   "notifications": {

@@ -28,7 +28,7 @@ internal static class OrderEndpoints
             .RequireAuthorization()
             .AddEndpointFilter<RequireTeamMember>();
 
-        orders.MapGet("/", async (string? status, Guid? conversationId, string? cursor, int? limit, OrdersHandler handler, CancellationToken ct) =>
+        orders.MapGet("/", async (string? status, Guid? conversationId, Guid? contactId, string? cursor, int? limit, OrdersHandler handler, CancellationToken ct) =>
         {
             if ((status is not null && !Statuses.ContainsKey(status))
                 || (cursor is not null && !OrdersHandler.TryDecode(cursor, out _))
@@ -37,7 +37,7 @@ internal static class OrderEndpoints
                 return Error.Validation("validation.failed", "Status must be pending, confirmed or rejected; check cursor and limit.").ToProblem();
             }
 
-            return Results.Ok(await handler.ListAsync(status is null ? null : Statuses[status], conversationId, cursor, limit, ct));
+            return Results.Ok(await handler.ListAsync(status is null ? null : Statuses[status], conversationId, contactId, cursor, limit, ct));
         });
 
         orders.MapGet("/counts", async (OrdersHandler handler, CancellationToken ct) => Results.Ok(await handler.CountsAsync(ct)));
