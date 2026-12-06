@@ -83,8 +83,10 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
     - The customer has an avatar.
   - **Channels:** owners and admins see it beside Recent orders. Messenger shows its Page names and a green dot with "Connected" (or Connect); the others get a grey "Coming soon" pill.
   - Numbers come only from data the dashboard already loads; anything that needs a stats API (AI answers today, hot leads this week, mentions) waits for one.
-- **Tables** (redesign K, style A, chosen by the owner): `Table`, `TableHeader`, `TableHead`, `TableRow` and `TableCell` from `packages/ui`.
-  - No box border and no row lines. The column names sit on a soft grey band with rounded ends; a row gets a soft rounded highlight under the pointer, and a chosen row (a checkbox list) is tinted.
+- **Tables** (redesign K, chosen by the owner): `Table`, `TableHeader`, `TableHead`, `TableRow` and `TableCell` from `packages/ui`.
+  - No box around the table, and a thin line between rows (none under the last).
+  - The column names are small capitals on a soft grey band with rounded ends: 11px, semibold, wide spacing, muted, like the menu group headings.
+  - A row gets a soft tint under the pointer, and a chosen row (a checkbox list) is tinted.
   - The table sits on a white surface. Inside a card it gets 8px of room, and its cells are 8px narrower, so the text lines up with the card's heading.
   - **Lists with a toolbar** (Orders, Products, Leads): the title and the tabs, search and filters stay put, and only the rows scroll. The column names stay at the top of the rows (`TableHeader sticky`). Once the rows have moved, the bar floats with a soft shadow (`shadow-float`, `useScrolled`); another tab starts flat again. "Showing …" and Load more come after the last row. On phones a wide table scrolls sideways inside the same box.
   - Not for forms laid out as a grid, such as the product editor's variant table.

@@ -2,9 +2,9 @@ import type { ComponentProps } from 'react';
 import { cn } from '../lib/cn';
 
 /**
- * Tables without borders (redesign K, style A): no box and no row lines. The header is a soft grey
- * band with rounded ends, and a row gets a soft rounded highlight under the pointer. Put the table
- * on a white surface: the band's corners show the surface colour.
+ * Tables (redesign K): no box around the table, a thin line between rows, and the column names as
+ * small capitals on a soft grey band with rounded ends. A row gets a soft tint under the pointer.
+ * Put the table on a white surface: the band's corners show the surface colour.
  */
 export function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
@@ -24,7 +24,7 @@ export function TableHeader({
   return (
     <thead
       className={cn(
-        'text-xs text-secondary-foreground',
+        'text-2xs font-semibold tracking-wide text-muted-foreground uppercase',
         sticky && '[&_th]:sticky [&_th]:top-0 [&_th]:z-10',
         className,
       )}
@@ -42,7 +42,7 @@ export function TableHead({ className, scope = 'col', ...props }: ComponentProps
     <th
       scope={scope}
       className={cn(
-        'relative isolate bg-surface px-3.5 py-2 font-semibold whitespace-nowrap',
+        'relative isolate bg-surface px-3.5 py-2.5 whitespace-nowrap',
         'before:absolute before:inset-0 before:-z-10 before:bg-subtle first:before:rounded-l-lg last:before:rounded-r-lg',
         className,
       )}
@@ -60,11 +60,12 @@ export function TableRow({
   return <tr data-selected={selected || undefined} className={cn('group', className)} {...props} />;
 }
 
+/** The line sits under every row but the last. */
 export function TableCell({ className, ...props }: ComponentProps<'td'>) {
   return (
     <td
       className={cn(
-        'px-3.5 py-2.5 first:rounded-l-lg last:rounded-r-lg group-hover:bg-subtle/60',
+        'border-b px-3.5 py-3 group-last:border-b-0 group-hover:bg-subtle/50',
         'group-data-selected:bg-selected/40 group-data-selected:group-hover:bg-selected/55',
         className,
       )}
