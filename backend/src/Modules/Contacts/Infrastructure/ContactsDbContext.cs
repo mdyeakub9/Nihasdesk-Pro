@@ -52,6 +52,13 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
             contact.HasIndex(c => new { c.TenantId, c.LeadStatus });
             contact.HasIndex(c => new { c.TenantId, c.OwnerId });
             contact.HasIndex(c => new { c.TenantId, c.FollowUpAt }).HasFilter("follow_up_at IS NOT NULL");
+            // The customer list (Issue #168): order totals kept by Commerce, sorted by last order, spent or orders.
+            contact.Property(c => c.SpentCurrency).HasMaxLength(Contact.CurrencyLength);
+            contact.Property(c => c.OrdersCount).HasDefaultValue(0);
+            contact.Property(c => c.TotalSpent).HasDefaultValue(0L);
+            contact.HasIndex(c => new { c.TenantId, c.LastOrderAt, c.Id }).HasFilter("last_order_at IS NOT NULL");
+            contact.HasIndex(c => new { c.TenantId, c.TotalSpent, c.Id });
+            contact.HasIndex(c => new { c.TenantId, c.OrdersCount, c.Id });
         });
 
         modelBuilder.Entity<Tag>(tag =>

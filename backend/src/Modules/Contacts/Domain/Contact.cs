@@ -61,6 +61,20 @@ internal sealed class Contact : TenantEntity
     /// <summary>The customer's last message (or when the contact was created): the lead list's "recent" order.</summary>
     public DateTimeOffset LastActivityAt { get; private set; }
 
+    public const int CurrencyLength = 3;
+
+    /// <summary>Confirmed orders of the person (Issue #168), kept by Commerce through <see cref="ICustomerOrderStats"/>.</summary>
+    public int OrdersCount { get; private set; }
+
+    /// <summary>Sum of the confirmed orders' totals, in minor units (cents) of <see cref="SpentCurrency"/>.</summary>
+    public long TotalSpent { get; private set; }
+
+    /// <summary>The currency of the newest confirmed order; null before the first one.</summary>
+    public string? SpentCurrency { get; private set; }
+
+    /// <summary>When the newest order was confirmed; null before the first one.</summary>
+    public DateTimeOffset? LastOrderAt { get; private set; }
+
     /// <param name="seenAt">The first message's time; contacts made without one (tests) start now.</param>
     public static Contact Create(Guid tenantId, string? name, string? sourceChannel = null, DateTimeOffset? seenAt = null) =>
         new(tenantId, Clean(name, NameMaxLength)) { SourceChannel = sourceChannel, LastActivityAt = seenAt ?? DateTimeOffset.UtcNow };
@@ -166,6 +180,32 @@ internal sealed class Contact : TenantEntity
     public void SuggestName(string? name)
     {
         Name ??= Clean(name, NameMaxLength);
+    }
+
+    /// <summary>Replaces the order totals with the ones Commerce counted. False when nothing changed.</summary>
+    public bool SetOrderStats(CustomerOrderStats stats)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(stats.Orders);
+        ArgumentOutOfRangeException.ThrowIfNegative(stats.TotalSpent);
+        var none = stats.Orders == 0;
+        var code = none ? null : stats.Currency?.Trim().ToUpperInvariant();
+        if (!none && code is not { Length: CurrencyLength })
+        {
+            throw new ArgumentException("A currency is a three-letter code.", nameof(stats));
+        }
+
+        var spent = none ? 0 : stats.TotalSpent;
+        var last = none ? null : stats.LastOrderAt;
+        if (stats.Orders == OrdersCount && spent == TotalSpent && code == SpentCurrency && last == LastOrderAt)
+        {
+            return false;
+        }
+
+        OrdersCount = stats.Orders;
+        TotalSpent = spent;
+        SpentCurrency = code;
+        LastOrderAt = last;
+        return true;
     }
 
     public void Update(string? name, string? phone, string? email, string? language, string? notes)

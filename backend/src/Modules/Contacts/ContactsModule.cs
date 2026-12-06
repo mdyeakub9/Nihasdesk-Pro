@@ -6,6 +6,7 @@ using Nihasdesk.Infrastructure.Modules;
 using Nihasdesk.Infrastructure.Persistence;
 using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Contacts.Features.ContactDetails;
+using Nihasdesk.Modules.Contacts.Features.Customers;
 using Nihasdesk.Modules.Contacts.Features.Leads;
 using Nihasdesk.Modules.Contacts.Features.Tags;
 using Nihasdesk.Modules.Contacts.Infrastructure;
@@ -23,6 +24,7 @@ public sealed class ContactsModule : IModule
         services.AddScoped<IContactProfile, ContactProfiles>();
         services.AddScoped<IContactInterest, ContactInterests>();
         services.AddScoped<IContactLead, ContactLeads>();
+        services.AddScoped<ICustomerOrderStats, ContactOrderStats>();
         services.AddScoped<IValidator<UpdateContactRequest>, UpdateContactValidator>();
 
         services.AddScoped<LeadsHandler>();
@@ -33,12 +35,16 @@ public sealed class ContactsModule : IModule
         services.AddScoped<IValidator<SetLeadTagsRequest>, SetLeadTagsValidator>();
         services.AddScoped<IValidator<BulkLeadsRequest>, BulkLeadsValidator>();
         services.AddScoped<IValidator<TagRequest>, TagValidator>();
+
+        services.AddScoped<CustomersHandler>();
+        services.AddScoped<IValidator<ListCustomersQuery>, ListCustomersValidator>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         ContactEndpoints.Map(endpoints);
         LeadEndpoints.Map(endpoints);
+        CustomerEndpoints.Map(endpoints);
         TagEndpoints.Map(endpoints);
     }
 }

@@ -17,6 +17,8 @@ The API checks every permission on the server, reading the member's **current** 
 | Leads work — list and filter leads, set status, owner and follow-up, create tags and put them on leads, bulk changes (ADR 0034) | ✅ | ✅ | ✅ |
 | Rename and delete tags (deleting removes the tag from every lead) | ✅ | ✅ | ❌ |
 | `leads.export` — download leads as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
+| Customers — list customers with their order totals, filter and search (Issue #168) | ✅ | ✅ | ✅ |
+| `customers.export` — download customers as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
 | `channels.manage` — connect and disconnect channels (Facebook Pages) | ✅ | ✅ | ❌ |
 | `catalog.view` — see products, variants, prices, stock and photos | ✅ | ✅ | ✅ |
 | `catalog.manage` — create and edit products and their photos, CSV import (ADR 0018, 0031) | ✅ | ✅ | ❌ |

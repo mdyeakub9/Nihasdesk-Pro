@@ -57,6 +57,10 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_activity_at");
 
+                    b.Property<DateTimeOffset?>("LastOrderAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_order_at");
+
                     b.Property<string>("LeadReason")
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)")
@@ -101,6 +105,12 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("notes");
 
+                    b.Property<int>("OrdersCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("orders_count");
+
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
@@ -115,9 +125,20 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("source_channel");
 
+                    b.Property<string>("SpentCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("spent_currency");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
+
+                    b.Property<long>("TotalSpent")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("total_spent");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -141,6 +162,16 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
 
                     b.HasIndex("TenantId", "LastActivityAt", "Id")
                         .HasDatabaseName("ix_contacts_tenant_id_last_activity_at_id");
+
+                    b.HasIndex("TenantId", "LastOrderAt", "Id")
+                        .HasDatabaseName("ix_contacts_tenant_id_last_order_at_id")
+                        .HasFilter("last_order_at IS NOT NULL");
+
+                    b.HasIndex("TenantId", "OrdersCount", "Id")
+                        .HasDatabaseName("ix_contacts_tenant_id_orders_count_id");
+
+                    b.HasIndex("TenantId", "TotalSpent", "Id")
+                        .HasDatabaseName("ix_contacts_tenant_id_total_spent_id");
 
                     b.ToTable("contacts", "contacts");
                 });
