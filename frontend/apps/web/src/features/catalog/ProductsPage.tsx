@@ -1,4 +1,19 @@
-import { Badge, Button, cn, Input, Tabs, TabsContent, TabsList, TabsTrigger } from '@nihasdesk/ui';
+import {
+  Badge,
+  Button,
+  cn,
+  Input,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  useScrolled,
+} from '@nihasdesk/ui';
 import { Package, Plus, Search, Upload } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +47,8 @@ function ProductsTable({ filter, query }: { filter: Filter; query: string }) {
   const products = useProducts(query, filter);
   const items = products.data?.pages.flatMap((page) => page.items) ?? [];
 
-  if (products.isPending) return <div aria-busy="true" className="h-40 rounded-lg border" />;
+  if (products.isPending)
+    return <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />;
   if (items.length === 0)
     return (
       <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
@@ -48,72 +64,60 @@ function ProductsTable({ filter, query }: { filter: Filter; query: string }) {
 
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-190 text-left text-sm">
-          <caption className="sr-only">{t('nav.products')}</caption>
-          <thead className="border-b bg-subtle/50 text-xs text-secondary-foreground">
-            <tr>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('products.columns.product')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('products.columns.status')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('products.columns.stock')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 font-semibold">
-                {t('products.columns.variants')}
-              </th>
-              <th scope="col" className="px-3.5 py-2.5 text-right font-semibold">
-                {t('products.columns.price')}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((product) => (
-              <tr key={product.id} className="border-b last:border-b-0 hover:bg-subtle/50">
-                <td className="px-3.5 py-2.5">
-                  <div className="flex items-center gap-3">
-                    <ProductThumb url={product.thumbnailUrl} className="size-10 rounded-lg" />
-                    <div className="min-w-0">
-                      <Link to={`/products/${product.id}`} className="font-semibold hover:underline">
-                        {product.title}
-                      </Link>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {[product.vendor, product.category ?? product.productType]
-                          .filter(Boolean)
-                          .join(' · ') || product.handle}
-                      </div>
+      <Table className="min-w-190">
+        <caption className="sr-only">{t('nav.products')}</caption>
+        <TableHeader sticky>
+          <tr>
+            <TableHead>{t('products.columns.product')}</TableHead>
+            <TableHead>{t('products.columns.status')}</TableHead>
+            <TableHead>{t('products.columns.stock')}</TableHead>
+            <TableHead>{t('products.columns.variants')}</TableHead>
+            <TableHead className="text-right">{t('products.columns.price')}</TableHead>
+          </tr>
+        </TableHeader>
+        <tbody>
+          {items.map((product) => (
+            <TableRow key={product.id}>
+              <TableCell>
+                <div className="flex items-center gap-3">
+                  <ProductThumb url={product.thumbnailUrl} className="size-10 rounded-lg" />
+                  <div className="min-w-0">
+                    <Link to={`/products/${product.id}`} className="font-semibold hover:underline">
+                      {product.title}
+                    </Link>
+                    <div className="truncate text-xs text-muted-foreground">
+                      {[product.vendor, product.category ?? product.productType]
+                        .filter(Boolean)
+                        .join(' · ') || product.handle}
                     </div>
                   </div>
-                </td>
-                <td className="px-3.5 py-2.5">
-                  <Badge tone={statusTone[product.status]} className="rounded-full font-semibold">
-                    {t(`products.statuses.${product.status}`)}
-                  </Badge>
-                </td>
-                <td
-                  className={cn(
-                    'px-3.5 py-2.5 whitespace-nowrap',
-                    product.stock === 0 ? 'font-medium text-destructive' : 'text-secondary-foreground',
-                  )}
-                >
-                  {product.stock === null
-                    ? t('products.notTracked')
-                    : t('products.inStock', { count: product.stock })}
-                </td>
-                <td className="px-3.5 py-2.5 text-secondary-foreground">
-                  {t('products.variantCount', { count: product.variantCount })}
-                </td>
-                <td className="px-3.5 py-2.5 text-right whitespace-nowrap tabular-nums">
-                  <Price product={product} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </div>
+              </TableCell>
+              <TableCell>
+                <Badge tone={statusTone[product.status]} className="rounded-full font-semibold">
+                  {t(`products.statuses.${product.status}`)}
+                </Badge>
+              </TableCell>
+              <TableCell
+                className={cn(
+                  'whitespace-nowrap',
+                  product.stock === 0 ? 'font-medium text-destructive' : 'text-secondary-foreground',
+                )}
+              >
+                {product.stock === null
+                  ? t('products.notTracked')
+                  : t('products.inStock', { count: product.stock })}
+              </TableCell>
+              <TableCell className="text-secondary-foreground">
+                {t('products.variantCount', { count: product.variantCount })}
+              </TableCell>
+              <TableCell className="text-right whitespace-nowrap tabular-nums">
+                <Price product={product} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
       {products.hasNextPage && (
         <div className="mt-2.5 flex justify-center">
           <Button
@@ -138,10 +142,19 @@ export function ProductsPage() {
   const [search, setSearch] = useState('');
   const query = useDeferredValue(search.trim());
   const manage = canManageCatalog(session?.role);
+  const { scrolled, onScroll, reset } = useScrolled();
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
-      <Tabs value={filter} onValueChange={(value) => setFilter(value as Filter)}>
+    // The title, the tabs and the search stay put; only the rows scroll (redesign K).
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Tabs
+        className="flex min-h-0 flex-1 flex-col"
+        value={filter}
+        onValueChange={(value) => {
+          setFilter(value as Filter);
+          reset();
+        }}
+      >
         <header className="flex flex-col gap-3.5 px-4 pt-5 md:px-7">
           <div className="flex flex-wrap items-center gap-3">
             <div className="min-w-60 flex-1">
@@ -165,6 +178,13 @@ export function ProductsPage() {
               </>
             )}
           </div>
+        </header>
+        <div
+          className={cn(
+            'relative z-20 flex flex-col gap-3 bg-surface px-4 pt-3.5 pb-3 transition-shadow md:px-7',
+            scrolled && 'shadow-float',
+          )}
+        >
           {/* The grey line is an inset shadow, so the chosen tab's line covers it (as on Orders). */}
           <TabsList
             aria-label={t('products.status')}
@@ -181,9 +201,6 @@ export function ProductsPage() {
               </TabsTrigger>
             ))}
           </TabsList>
-        </header>
-
-        <div className="px-4 pt-3 md:px-7">
           <div className="relative max-w-90 min-w-0">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -201,7 +218,12 @@ export function ProductsPage() {
         </div>
 
         {filters.map((value) => (
-          <TabsContent key={value} value={value} className="px-4 pt-3 pb-7 md:px-7">
+          <TabsContent
+            key={value}
+            value={value}
+            className="min-h-0 flex-1 overflow-auto px-4 pb-7 md:px-7"
+            onScroll={onScroll}
+          >
             <ProductsTable filter={value} query={query} />
           </TabsContent>
         ))}

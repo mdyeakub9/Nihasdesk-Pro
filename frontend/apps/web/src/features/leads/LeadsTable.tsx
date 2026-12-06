@@ -1,4 +1,15 @@
-import { Checkbox, cn, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@nihasdesk/ui';
+import {
+  Checkbox,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+  Table,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@nihasdesk/ui';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ChannelIcon } from '../../components/ChannelIcon';
@@ -52,20 +63,15 @@ function LeadRow({
   const channel = lead.sourceChannel ?? lead.channels[0];
 
   return (
-    <tr
-      className={cn(
-        'border-b last:border-b-0 hover:bg-subtle/50',
-        selected && 'bg-selected/40 hover:bg-selected/50',
-      )}
-    >
-      <td className="py-2.5 pr-1 pl-3.5">
+    <TableRow selected={selected}>
+      <TableCell className="py-2.5 pr-1 pl-3.5">
         <Checkbox
           checked={selected}
           onCheckedChange={(value) => onSelect(value === true)}
           aria-label={t('leads.select', { name })}
         />
-      </td>
-      <td className="px-3.5 py-2.5">
+      </TableCell>
+      <TableCell>
         <span className="flex items-center gap-2.5">
           <ContactAvatar name={name} size="sm" {...(channel ? { channel } : {})} />
           <span className="min-w-0">
@@ -83,8 +89,8 @@ function LeadRow({
             )}
           </span>
         </span>
-      </td>
-      <td className="px-3.5 py-2.5">
+      </TableCell>
+      <TableCell>
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={t('leads.changeStatus', { name, status: statusLabel })}
@@ -103,8 +109,8 @@ function LeadRow({
             />
           </DropdownMenuContent>
         </DropdownMenu>
-      </td>
-      <td className="px-3.5 py-2.5">
+      </TableCell>
+      <TableCell>
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={t('leads.changeOwner', { name, owner: ownerName ?? t('leads.unassigned') })}
@@ -125,8 +131,8 @@ function LeadRow({
             />
           </DropdownMenuContent>
         </DropdownMenu>
-      </td>
-      <td className="px-3.5 py-2.5">
+      </TableCell>
+      <TableCell>
         {lead.tags.length > 0 ? (
           <span className="flex max-w-56 flex-wrap gap-1">
             {lead.tags.map((tag) => (
@@ -138,8 +144,8 @@ function LeadRow({
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
-      </td>
-      <td className="px-3.5 py-2.5">
+      </TableCell>
+      <TableCell>
         {lead.followUpAt ? (
           <>
             <time
@@ -160,8 +166,8 @@ function LeadRow({
         ) : (
           <span className="text-muted-foreground">—</span>
         )}
-      </td>
-      <td className="px-3.5 py-2.5 whitespace-nowrap text-secondary-foreground">
+      </TableCell>
+      <TableCell className="whitespace-nowrap text-secondary-foreground">
         <span className="flex items-center gap-1.5">
           <time dateTime={lead.lastActivityAt}>
             {t('leads.ago', { age: formatAge(lead.lastActivityAt, language) })}
@@ -170,8 +176,8 @@ function LeadRow({
             <ChannelIcon key={c} channel={c} size={14} labelled />
           ))}
         </span>
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -199,61 +205,46 @@ export function LeadsTable({
   const { t } = useTranslation();
   const chosen = leads.filter((lead) => selected.has(lead.id)).length;
   const all = leads.length > 0 && chosen === leads.length;
-  const head = 'px-3.5 py-2.5 font-semibold';
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
-      <table className="w-full min-w-240 text-left text-sm">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="border-b bg-subtle/50 text-xs text-secondary-foreground">
-          <tr>
-            <th scope="col" className="w-9 py-2.5 pr-1 pl-3.5">
-              <Checkbox
-                checked={all ? true : chosen > 0 ? 'indeterminate' : false}
-                onCheckedChange={() =>
-                  onSelect(
-                    leads.map((lead) => lead.id),
-                    !all,
-                  )
-                }
-                aria-label={t('leads.selectAll')}
-              />
-            </th>
-            <th scope="col" className={head}>
-              {t('leads.columns.customer')}
-            </th>
-            <th scope="col" className={head}>
-              {t('leads.columns.status')}
-            </th>
-            <th scope="col" className={head}>
-              {t('leads.columns.owner')}
-            </th>
-            <th scope="col" className={head}>
-              {t('leads.columns.tags')}
-            </th>
-            <th scope="col" className={head}>
-              {t('leads.columns.followUp')}
-            </th>
-            <th scope="col" className={head}>
-              {t('leads.columns.lastActivity')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {leads.map((lead) => (
-            <LeadRow
-              key={lead.id}
-              lead={lead}
-              selected={selected.has(lead.id)}
-              onSelect={(value) => onSelect([lead.id], value)}
-              members={members}
-              myId={myId}
-              onError={onError}
-              onOpen={() => onOpen(lead.id)}
+    <Table className="min-w-240">
+      <caption className="sr-only">{caption}</caption>
+      <TableHeader sticky>
+        <tr>
+          <TableHead className="w-9 pr-1 pl-3.5">
+            <Checkbox
+              checked={all ? true : chosen > 0 ? 'indeterminate' : false}
+              onCheckedChange={() =>
+                onSelect(
+                  leads.map((lead) => lead.id),
+                  !all,
+                )
+              }
+              aria-label={t('leads.selectAll')}
             />
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </TableHead>
+          <TableHead>{t('leads.columns.customer')}</TableHead>
+          <TableHead>{t('leads.columns.status')}</TableHead>
+          <TableHead>{t('leads.columns.owner')}</TableHead>
+          <TableHead>{t('leads.columns.tags')}</TableHead>
+          <TableHead>{t('leads.columns.followUp')}</TableHead>
+          <TableHead>{t('leads.columns.lastActivity')}</TableHead>
+        </tr>
+      </TableHeader>
+      <tbody>
+        {leads.map((lead) => (
+          <LeadRow
+            key={lead.id}
+            lead={lead}
+            selected={selected.has(lead.id)}
+            onSelect={(value) => onSelect([lead.id], value)}
+            members={members}
+            myId={myId}
+            onError={onError}
+            onOpen={() => onOpen(lead.id)}
+          />
+        ))}
+      </tbody>
+    </Table>
   );
 }
