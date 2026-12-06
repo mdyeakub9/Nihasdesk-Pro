@@ -301,10 +301,105 @@
   },
   "leadStatus": {
     "new": "Nuovo lead",
+    "warm": "Lead tiepido",
     "hot": "Lead caldo",
     "customer": "Cliente",
+    "lost": "Perso",
     "support": "Assistenza",
     "spam": "Spam"
+  },
+  "leads": {
+    "menu": "Viste dei lead",
+    "viewsHeading": "Viste",
+    "views": {
+      "all": "Tutti i lead",
+      "mine": "Miei",
+      "unassigned": "Senza responsabile",
+      "today": "Da ricontattare oggi"
+    },
+    "statusHeading": "Stato",
+    "tagsHeading": "Etichette",
+    "statusTitle": "Lead: {{status}}",
+    "tagTitle": "Etichetta {{tag}}",
+    "intro": "Tutte le persone che ti hanno scritto, con stato, responsabile e prossimo ricontatto.",
+    "statuses": {
+      "new": "Nuovo",
+      "warm": "Tiepido",
+      "hot": "Caldo",
+      "customer": "Cliente",
+      "lost": "Perso",
+      "support": "Assistenza",
+      "spam": "Spam"
+    },
+    "lostReasons": {
+      "price": "Prezzo",
+      "no_stock": "Non disponibile",
+      "no_reply": "Nessuna risposta",
+      "bought_elsewhere": "Comprato altrove",
+      "other": "Altro"
+    },
+    "lostBecause": "Perso, perché…",
+    "lostWith": "Perso · {{reason}}",
+    "current": "attuale",
+    "you": "{{name}} (tu)",
+    "unassigned": "Senza responsabile",
+    "noOwner": "Nessun responsabile",
+    "newTag": "Nuova etichetta",
+    "tagName": "Nome dell’etichetta",
+    "createTag": "Crea etichetta",
+    "tagErrors": {
+      "exists": "Esiste già un’etichetta con questo nome.",
+      "limit": "Questo spazio di lavoro ha già 100 etichette."
+    },
+    "search": "Cerca lead",
+    "searchPlaceholder": "Cerca nome, telefono o email",
+    "channel": "Canale",
+    "allChannels": "Canale: tutti",
+    "sortLabel": "Ordina",
+    "sort": {
+      "recent": "Attività recente",
+      "newest": "Più recenti",
+      "follow_up": "Prima i ricontatti"
+    },
+    "export": "Esporta CSV",
+    "exportTruncated": "Sono stati esportati solo i primi 5.000 lead. Restringi i filtri per esportare gli altri.",
+    "columns": {
+      "customer": "Cliente",
+      "status": "Stato",
+      "owner": "Responsabile",
+      "tags": "Etichette",
+      "followUp": "Ricontatto",
+      "lastActivity": "Ultima attività"
+    },
+    "select": "Seleziona {{name}}",
+    "selectAll": "Seleziona tutti i lead visibili",
+    "changeStatus": "Stato di {{name}}: {{status}}. Cambia",
+    "changeOwner": "Responsabile di {{name}}: {{owner}}. Cambia",
+    "when": {
+      "today": "Oggi, {{time}}",
+      "tomorrow": "Domani, {{time}}",
+      "date": "{{date}}, {{time}}",
+      "overdue": "In ritardo · {{when}}"
+    },
+    "ago": "{{age}} fa",
+    "showing_one": "{{count}} lead",
+    "showing_other": "{{count}} lead",
+    "more": "Carica altri",
+    "noMatch": "Nessun lead corrisponde a questi filtri.",
+    "empty": {
+      "title": "Ancora nessun lead",
+      "text": "Chi ti scrive su un canale collegato compare qui come lead."
+    },
+    "bulk": {
+      "label": "Modifica i lead selezionati",
+      "selected_one": "{{count}} selezionato",
+      "selected_other": "{{count}} selezionati",
+      "status": "Stato",
+      "owner": "Responsabile",
+      "addTag": "Aggiungi etichetta",
+      "removeTag": "Rimuovi etichetta",
+      "clear": "Annulla selezione"
+    }
   },
   "notifications": {
     "title": "Notifiche",

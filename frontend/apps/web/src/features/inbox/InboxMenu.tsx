@@ -26,7 +26,7 @@ const viewIcons: Record<InboxView, LucideIcon> = {
 };
 
 /** One row; the chosen one is a white card on the canvas, like the current page in the sidebar. */
-function MenuItem({
+export function MenuItem({
   pressed,
   onClick,
   icon,

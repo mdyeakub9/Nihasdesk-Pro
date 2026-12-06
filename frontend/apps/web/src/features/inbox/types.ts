@@ -1,3 +1,5 @@
+import type { LeadStatus } from '../leads/status';
+
 /** Meta channels (PRD 4.3); also the inbox's channel filter. */
 export const channels = ['messenger', 'instagram', 'whatsapp'] as const;
 /** `website` is the chat widget (ADR 0016). */
@@ -9,8 +11,8 @@ export type ConversationStatus = 'waiting' | 'open' | 'done';
 /** Who answers the customer right now. */
 export type Responder = 'ai' | 'human';
 
-/** AI classification per conversation, editable by agents (PRD 4.5). */
-export type LeadStatus = 'new' | 'hot' | 'customer' | 'support' | 'spam';
+/** The contact's lead status (ADR 0034): the same on every channel of the person. */
+export type { LeadStatus };
 
 /** A catalog product as it was sent (ADR 0024); `amount` in currency units, e.g. 89 for €89.00. */
 export type ProductCard = {
