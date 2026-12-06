@@ -1,5 +1,5 @@
-import { Badge, Button, FieldError, Input, Label } from '@nihasdesk/ui';
-import { FileText, Globe, Trash2 } from 'lucide-react';
+import { Badge, Button, EmptyState, FieldError, Input, Label } from '@nihasdesk/ui';
+import { FileText, FolderOpen, Globe, Trash2 } from 'lucide-react';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -175,9 +175,14 @@ export function Sources({ canEdit }: { canEdit: boolean }) {
     >
       {canEdit && <AddSource />}
       {!isPending && sources.length === 0 ? (
-        <p className="border-t px-4 py-6 text-center text-sm text-secondary-foreground">
-          {t('sources.empty')}
-        </p>
+        <EmptyState
+          size="sm"
+          as="p"
+          icon={FolderOpen}
+          title={t('sources.empty')}
+          description={t('sources.emptyText')}
+          className="border-t"
+        />
       ) : (
         <ul aria-busy={isPending} aria-label={t('sources.list')} className="border-t">
           {sources.map((source) => (

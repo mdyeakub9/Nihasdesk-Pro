@@ -110,7 +110,7 @@ describe('Settings → Shop knowledge → Documents and web pages', () => {
       },
     });
     await renderApp('/settings/knowledge');
-    expect(await screen.findByText('Nothing added yet.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing added yet')).toBeInTheDocument();
 
     const file = new File(['%PDF-1.7'], 'Guida.pdf', { type: 'application/pdf' });
     await userEvent.upload(screen.getByLabelText('Upload a file'), file);
@@ -186,7 +186,7 @@ describe('Settings → Shop knowledge → Documents and web pages', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete Guida.pdf' }));
     await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText('Nothing added yet.')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing added yet')).toBeInTheDocument();
   });
 
   it('members see the sources but can not add or delete', async () => {

@@ -60,7 +60,7 @@ describe('Notifications', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
     await userEvent.click(screen.getByRole('button', { name: 'Resolve selected' }));
 
-    expect(await screen.findByText("Nothing here. You're all caught up.")).toBeInTheDocument();
+    expect(await screen.findByText('You’re all caught up')).toBeInTheDocument();
   });
 
   it('filters by type', async () => {

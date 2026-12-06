@@ -1,5 +1,5 @@
-import { Button, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
-import { Plus } from 'lucide-react';
+import { Button, EmptyState, FieldError, Input, Label, Textarea } from '@nihasdesk/ui';
+import { MessageSquareText, Plus } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { authErrorMessage, isErrorCode } from '../auth/errors';
@@ -198,9 +198,13 @@ export function SavedRepliesPage() {
           {t('savedReplies.loading')}
         </p>
       ) : replies.length === 0 ? (
-        <p className="rounded-lg border px-4 py-6 text-center text-sm text-muted-foreground">
-          {t('savedReplies.empty')}
-        </p>
+        <EmptyState
+          as="h3"
+          icon={MessageSquareText}
+          title={t('savedReplies.empty')}
+          description={t('savedReplies.emptyText')}
+          className="rounded-lg border bg-surface"
+        />
       ) : (
         <ul aria-label={t('savedReplies.title')} className="rounded-lg border bg-surface">
           {replies.map((reply) => (

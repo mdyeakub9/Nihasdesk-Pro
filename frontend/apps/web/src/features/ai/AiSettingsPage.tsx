@@ -1,5 +1,5 @@
-import { Button, FieldError, Input, Label, Select, Switch, Textarea } from '@nihasdesk/ui';
-import { Download, MessageCircleQuestion, Sparkles, ThumbsDown } from 'lucide-react';
+import { Button, EmptyState, FieldError, Input, Label, Select, Switch, Textarea } from '@nihasdesk/ui';
+import { CheckCheck, Download, MessageCircleQuestion, Sparkles, ThumbsDown } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -206,9 +206,14 @@ function Questions() {
       intro={t('aiSettings.questions.intro')}
     >
       {!isPending && questions.length === 0 ? (
-        <p className="border-t px-4 py-6 text-center text-sm text-secondary-foreground">
-          {t('aiSettings.questions.empty')}
-        </p>
+        <EmptyState
+          size="sm"
+          as="p"
+          icon={CheckCheck}
+          title={t('aiSettings.questions.empty')}
+          description={t('aiSettings.questions.emptyText')}
+          className="border-t"
+        />
       ) : (
         <ul aria-busy={isPending} aria-label={t('aiSettings.questions.title')}>
           {questions.map((question) => (

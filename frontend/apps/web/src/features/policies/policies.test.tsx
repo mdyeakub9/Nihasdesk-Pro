@@ -50,7 +50,7 @@ describe('Settings → Shop knowledge', () => {
     });
     await renderApp('/settings/knowledge');
 
-    expect(await screen.findByText(/No zones yet/)).toBeInTheDocument();
+    expect(await screen.findByText('No delivery zones yet')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Add a zone' }));
     const zones = screen.getByRole('list', { name: 'Shipping zones' });
     await userEvent.type(within(zones).getByLabelText('Zone'), 'Italia');

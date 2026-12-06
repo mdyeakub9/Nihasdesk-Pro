@@ -47,7 +47,7 @@ describe('Settings → Saved replies', () => {
     const fetchMock = fakeSavedReplies();
     await renderApp('/settings/saved-replies');
 
-    expect(await screen.findByText('No saved replies yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No saved replies yet')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Add saved reply' }));
     await userEvent.type(screen.getByRole('textbox', { name: 'Shortcut' }), '/size');
     await userEvent.type(screen.getByRole('textbox', { name: 'Title' }), 'Size guide');
@@ -96,7 +96,7 @@ describe('Settings → Saved replies', () => {
     await userEvent.click(within(list).getByRole('button', { name: 'Delete' }));
     expect(within(list).getByText('Delete this saved reply?')).toBeInTheDocument();
     await userEvent.click(within(list).getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText('No saved replies yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No saved replies yet')).toBeInTheDocument();
   });
 
   it('shows members the list without edit buttons', async () => {

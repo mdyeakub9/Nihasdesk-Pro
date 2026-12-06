@@ -1,5 +1,5 @@
-import { Button, cn, Input, Select, useScrolled } from '@nihasdesk/ui';
-import { Download, Search, Users } from 'lucide-react';
+import { Button, cn, EmptyState, Input, Select, useScrolled } from '@nihasdesk/ui';
+import { Download, Search, SearchX, Users } from 'lucide-react';
 import { useDeferredValue, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
@@ -226,15 +226,11 @@ export function LeadsPage() {
             {leads.isPending ? (
               <div aria-busy="true" className="h-40 rounded-lg bg-subtle/50 motion-safe:animate-pulse" />
             ) : items.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 rounded-lg border p-10 text-center">
-                <Users className="size-8 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
-                <h2 className="text-base font-semibold">
-                  {filtered ? t('leads.noMatch') : t('leads.empty.title')}
-                </h2>
-                {!filtered && (
-                  <p className="max-w-md text-sm text-secondary-foreground">{t('leads.empty.text')}</p>
-                )}
-              </div>
+              filtered ? (
+                <EmptyState icon={SearchX} title={t('leads.noMatch')} description={t('leads.noMatchText')} />
+              ) : (
+                <EmptyState icon={Users} title={t('leads.empty.title')} description={t('leads.empty.text')} />
+              )
             ) : (
               <>
                 <LeadsTable

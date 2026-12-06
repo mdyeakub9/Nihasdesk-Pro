@@ -155,7 +155,7 @@ describe('Orders', () => {
     await userEvent.click(within(tabs).getByRole('tab', { name: /Pending approval/ }));
     expect(await screen.findByRole('link', { name: '#1001' })).toBeInTheDocument();
     await userEvent.click(within(tabs).getByRole('tab', { name: /Confirmed/ }));
-    expect(await screen.findByText('No confirmed orders yet.')).toBeInTheDocument();
+    expect(await screen.findByText('No confirmed orders yet')).toBeInTheDocument();
   });
 
   it('shows a request with server prices and approves it', async () => {
