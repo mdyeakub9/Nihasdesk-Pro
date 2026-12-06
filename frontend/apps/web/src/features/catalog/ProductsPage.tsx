@@ -216,7 +216,7 @@ export function ProductsPage() {
           <TabsContent
             key={value}
             value={value}
-            className="min-h-0 flex-1 overflow-auto px-4 pb-7 md:px-7"
+            className="relative min-h-0 flex-1 overflow-auto px-4 pb-7 md:px-7"
             onScroll={onScroll}
           >
             <ProductsTable filter={value} query={query} />

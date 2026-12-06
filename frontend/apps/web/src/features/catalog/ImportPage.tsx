@@ -48,7 +48,7 @@ export function ImportPage() {
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto">
+    <div className="relative min-h-0 flex-1 overflow-y-auto">
       <div className="flex max-w-4xl flex-col gap-6 p-4 md:p-8">
         <div className="flex items-center gap-3">
           <Button asChild variant="ghost" size="icon">

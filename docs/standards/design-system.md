@@ -25,6 +25,7 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The sidebar's top has the NihasDesk logo (`Logo` component) and the workspace box.
   - The current item on the canvas is a white card.
   - Pages sit in white panels: `rounded-xl border bg-surface shadow-sm`, with 8px gaps.
+  - The window itself never scrolls; only boxes inside the panels do. The shell's panel and every page's own scroll box get `relative` (Issue 166). Otherwise screen-reader-only text and hidden inputs are placed against the page, and the whole window scrolls, sidebar included.
   - The sidebar's foot has Settings and the account menu; the API status dot sits on the account avatar.
   - Language and theme are in Settings → Preferences.
   - On phones the rail is a drawer and a slim bar opens it.
