@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\BuildingBlocks\Infrastructure\Nihasdesk.Infrastructure.csproj" />
     <!-- Only Identity.Contracts is reachable: everything else in Identity is internal. -->
     <ProjectReference Include="..\Identity\Nihasdesk.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Notifications\Nihasdesk.Modules.Notifications.csproj" />
     <!-- Delivery zones and costs for order totals (ADR 0025); only its Contracts are public. -->
     <ProjectReference Include="..\Shipping\Nihasdesk.Modules.Shipping.csproj" />
     <!-- Orders move the contact's lead (ADR 0034); only its Contracts are public. -->

@@ -24,6 +24,7 @@ internal sealed class ConversationsHandler(
     ITeamDirectory team,
     ITenantContext tenant,
     InboxNotifier notifier,
+    InboxAlerts alerts,
     TimeProvider time)
 {
     public async Task<ConversationPageResponse> ListAsync(ListConversationsQuery query, CancellationToken ct)
@@ -186,6 +187,7 @@ internal sealed class ConversationsHandler(
 
         await db.SaveChangesAsync(ct);
         await notifier.ConversationChangedAsync(tenant.TenantId, conversation.Id, ct);
+        await alerts.WorkedOnAsync(conversation, me.UserId, ct);
         return Result.Success(ToResponse(message));
     }
 
@@ -227,7 +229,9 @@ internal sealed class ConversationsHandler(
             await leads.SetByTeamAsync(conversation.ContactId, leadStatus, request.LostReason, me.UserId, ct);
         }
 
-        return await SaveAndLoadAsync(conversation, ct);
+        var updated = await SaveAndLoadAsync(conversation, ct);
+        await alerts.WorkedOnAsync(conversation, (await MeAsync(ct)).UserId, ct);
+        return updated;
     }
 
     public async Task<Result<ConversationResponse>> AssignAsync(Guid id, AssignRequest request, CancellationToken ct)
@@ -243,8 +247,15 @@ internal sealed class ConversationsHandler(
             return InboxErrors.AssigneeNotMember;
         }
 
+        var previous = conversation.AssigneeId;
         conversation.AssignTo(request.UserId);
-        return await SaveAndLoadAsync(conversation, ct);
+        var assigned = await SaveAndLoadAsync(conversation, ct);
+        if (request.UserId is { } assignee && assignee != previous)
+        {
+            await alerts.AssignedAsync(conversation, assignee, (await MeAsync(ct)).UserId, time.GetUtcNow(), ct);
+        }
+
+        return assigned;
     }
 
     /// <summary>Tells the workspace's dashboards that this member is writing here; nothing is stored.</summary>

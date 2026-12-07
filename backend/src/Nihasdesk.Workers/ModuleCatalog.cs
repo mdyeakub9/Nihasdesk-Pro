@@ -6,6 +6,7 @@ using Nihasdesk.Modules.Commerce;
 using Nihasdesk.Modules.Contacts;
 using Nihasdesk.Modules.Identity;
 using Nihasdesk.Modules.Inbox;
+using Nihasdesk.Modules.Notifications;
 using Nihasdesk.Modules.Shipping;
 
 namespace Nihasdesk.Workers;
@@ -22,6 +23,7 @@ internal static class ModuleCatalog
         new AiAgentModule(),
         new CommerceModule(),
         new ShippingModule(),
+        new NotificationsModule(),
         new BillingModule(),
     ];
 }

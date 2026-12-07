@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Nihasdesk.Infrastructure.Tenancy;
 using Nihasdesk.Modules.Identity.Contracts;
+using Nihasdesk.Modules.Notifications.Contracts;
 
 namespace Nihasdesk.Modules.Inbox.Realtime;
 
@@ -80,4 +81,28 @@ internal sealed class InboxNotifier(IHubContext<InboxHub> hub)
     public Task MentionedAsync(Guid tenantId, IReadOnlyList<Guid> userIds, Guid conversationId, Guid noteId, CancellationToken cancellationToken) =>
         hub.Clients.Groups(userIds.Select(id => MemberGroup(tenantId, id)).ToList())
             .SendAsync(Mentioned, new { conversationId, noteId }, cancellationToken);
+}
+
+/// <summary>
+/// The notification center's events on the inbox connection, so the dashboard keeps one connection
+/// (ADR 0036 §5). IDs and the type only; the dashboard loads the rest through the REST API.
+/// </summary>
+internal sealed class NotificationRealtime(IHubContext<InboxHub> hub) : INotificationRealtime
+{
+    /// <summary>A new notification → <c>{ notificationId, type }</c>, to its member or to the whole team.</summary>
+    public const string NotificationCreated = "notificationCreated";
+
+    /// <summary>Notifications were resolved → <c>{}</c>: reload the list and counts.</summary>
+    public const string NotificationsChanged = "notificationsChanged";
+
+    public Task CreatedAsync(Guid tenantId, Guid? recipientUserId, Guid notificationId, string type, CancellationToken cancellationToken)
+    {
+        var to = recipientUserId is { } userId
+            ? hub.Clients.Group(InboxNotifier.MemberGroup(tenantId, userId))
+            : hub.Clients.Group(InboxNotifier.Group(tenantId));
+        return to.SendAsync(NotificationCreated, new { notificationId, type }, cancellationToken);
+    }
+
+    public Task ChangedAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        hub.Clients.Group(InboxNotifier.Group(tenantId)).SendAsync(NotificationsChanged, new { }, cancellationToken);
 }

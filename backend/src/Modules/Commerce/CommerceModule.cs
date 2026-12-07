@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Nihasdesk.Infrastructure.Modules;
 using Nihasdesk.Infrastructure.Persistence;
 using Nihasdesk.Infrastructure.Storage;
@@ -12,6 +13,7 @@ using Nihasdesk.Modules.Commerce.Features.Orders;
 using Nihasdesk.Modules.Commerce.Features.Products;
 using Nihasdesk.Modules.Commerce.Infrastructure;
 using Nihasdesk.Modules.Contacts.Contracts;
+using Nihasdesk.Modules.Notifications.Contracts;
 
 namespace Nihasdesk.Modules.Commerce;
 
@@ -21,6 +23,8 @@ public sealed class CommerceModule : IModule
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
+        // Order requests resolve their notification (ADR 0036); the Notifications module replaces this stand-in.
+        services.TryAddScoped<INotificationCenter, NoNotificationCenter>();
         services.AddModuleDbContext<CommerceDbContext>(configuration, CommerceDbContext.Schema);
         services.AddScoped<ProductsHandler>();
         services.AddScoped<ImportHandler>();

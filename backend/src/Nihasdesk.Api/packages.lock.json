@@ -132,6 +132,7 @@
           "Nihasdesk.Infrastructure": "[1.0.0, )",
           "Nihasdesk.Modules.Contacts": "[1.0.0, )",
           "Nihasdesk.Modules.Identity": "[1.0.0, )",
+          "Nihasdesk.Modules.Notifications": "[1.0.0, )",
           "Nihasdesk.Modules.Shipping": "[1.0.0, )",
           "Nihasdesk.SharedKernel": "[1.0.0, )"
         }
@@ -158,6 +159,16 @@
         "dependencies": {
           "Nihasdesk.Infrastructure": "[1.0.0, )",
           "Nihasdesk.Modules.Commerce": "[1.0.0, )",
+          "Nihasdesk.Modules.Contacts": "[1.0.0, )",
+          "Nihasdesk.Modules.Identity": "[1.0.0, )",
+          "Nihasdesk.Modules.Notifications": "[1.0.0, )",
+          "Nihasdesk.SharedKernel": "[1.0.0, )"
+        }
+      },
+      "nihasdesk.modules.notifications": {
+        "type": "Project",
+        "dependencies": {
+          "Nihasdesk.Infrastructure": "[1.0.0, )",
           "Nihasdesk.Modules.Contacts": "[1.0.0, )",
           "Nihasdesk.Modules.Identity": "[1.0.0, )",
           "Nihasdesk.SharedKernel": "[1.0.0, )"

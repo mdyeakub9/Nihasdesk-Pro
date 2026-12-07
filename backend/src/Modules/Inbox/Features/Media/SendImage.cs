@@ -64,6 +64,7 @@ internal sealed class SendImageHandler(
     ITeamDirectory team,
     ITenantContext tenant,
     InboxNotifier notifier,
+    InboxAlerts alerts,
     IOptions<InboxMediaOptions> options,
     TimeProvider time)
 {
@@ -139,6 +140,7 @@ internal sealed class SendImageHandler(
 
             await db.SaveChangesAsync(ct);
             await notifier.ConversationChangedAsync(tenant.TenantId, conversation.Id, ct);
+            await alerts.WorkedOnAsync(conversation, me.UserId, ct);
             return Result.Success(ConversationsHandler.ToResponse(message, [ConversationsHandler.ToResponse(attachment)]));
         }
         catch
