@@ -1,7 +1,15 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiGet } from '../../lib/api';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { ApiError, apiFetch, apiGet, apiPost } from '../../lib/api';
+import { inboxKeys } from '../inbox/api';
+import { leadKeys, type Tag } from '../leads/api';
+import { orderKeys } from '../orders/api';
 import type { Channel } from '../inbox/types';
-import type { Tag } from '../leads/api';
 import type { LeadStatus } from '../leads/status';
 
 /*
@@ -75,6 +83,7 @@ export const customerKeys = {
   list: (params: string) => [...customerKeys.all, 'list', params] as const,
   counts: () => [...customerKeys.all, 'counts'] as const,
   detail: (id: string) => [...customerKeys.all, 'detail', id] as const,
+  duplicates: () => [...customerKeys.all, 'duplicates'] as const,
 };
 
 type Page = { items: CustomerSummary[]; nextCursor: string | null };
@@ -132,4 +141,53 @@ export async function downloadCustomersCsv(filters: CustomerFilters): Promise<{ 
   // Some browsers start the download after the click returns; free the file a moment later.
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
   return { truncated: response.headers.get('X-Export-Truncated') === 'true' };
+}
+
+/** Merge and dismiss are for Owner and Admin (docs/standards/permissions.md, ADR 0035); the API checks it again. */
+export const canMergeCustomers = (role: string | undefined) => role === 'owner' || role === 'admin';
+
+/** What two suggested contacts share. */
+export type DuplicateMatch = 'email' | 'phone';
+
+/** A suggested pair (ADR 0035 §2): `keep` is the older contact, the suggested one to keep. */
+export type DuplicatePair = { keep: CustomerSummary; merge: CustomerSummary; matches: DuplicateMatch[] };
+
+/** Possible duplicates; only asked for when the user may merge. */
+export function useDuplicates(enabled: boolean) {
+  return useQuery({
+    queryKey: customerKeys.duplicates(),
+    enabled,
+    queryFn: async () => (await apiGet<{ items: DuplicatePair[] }>('/api/v1/customers/duplicates')).items,
+  });
+}
+
+/** A merge or a dismissal changes the customers, the leads and (merge) the chats and orders. */
+function useCustomerMutation<TArgs, TResult>(mutationFn: (args: TArgs) => Promise<TResult>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: customerKeys.all });
+      void queryClient.invalidateQueries({ queryKey: leadKeys.all });
+      void queryClient.invalidateQueries({ queryKey: inboxKeys.all });
+      void queryClient.invalidateQueries({ queryKey: orderKeys.all });
+    },
+  });
+}
+
+/** "Not the same person": the pair is no longer suggested. */
+export const useDismissDuplicate = () =>
+  useCustomerMutation((contactIds: [string, string]) =>
+    apiPost<undefined>('/api/v1/customers/duplicates/dismiss', { contactIds }),
+  );
+
+/** Moves everything of `mergeId` into `keepId` and deletes `mergeId`; returns the kept customer. */
+export const useMergeContacts = () =>
+  useCustomerMutation(({ keepId, mergeId }: { keepId: string; mergeId: string }) =>
+    apiPost<CustomerSummary>(`/api/v1/customers/${encodeURIComponent(keepId)}/merge`, { mergeId }),
+  );
+
+/** Channels both contacts have; the API refuses those merges (owner decision, ADR 0035). */
+export function sharedChannels(a: CustomerSummary, b: CustomerSummary): Channel[] {
+  return a.channels.filter((channel) => b.channels.includes(channel));
 }

@@ -367,6 +367,46 @@
       "allOrders": "Tutti gli ordini",
       "confirmedOnly": "I totali contano solo gli ordini confermati.",
       "notFound": "Questo cliente non esiste più."
+    },
+    "duplicates": {
+      "title": "Possibili duplicati",
+      "intro": "Contatti con lo stesso numero di telefono o la stessa email. Unisci la stessa persona in un solo contatto, oppure segnala che sono persone diverse.",
+      "match": {
+        "email": "Stessa email",
+        "phone": "Stesso telefono",
+        "both": "Stessa email e telefono"
+      },
+      "pairLabel": "{{reason}}: {{a}} e {{b}}",
+      "orders_one": "{{count}} ordine · {{spent}}",
+      "orders_other": "{{count}} ordini · {{spent}}",
+      "noOrders": "Nessun ordine",
+      "summary": "{{orders}} · dal {{date}}",
+      "dismiss": "Non è la stessa persona",
+      "merge": "Unisci…",
+      "empty": {
+        "title": "Nessun duplicato da controllare",
+        "text": "Quando due contatti hanno lo stesso numero di telefono o la stessa email, compaiono qui."
+      }
+    },
+    "merge": {
+      "title": "Unisci due contatti",
+      "intro": "Scegli il contatto da tenere. Chat, ordini, tag e note dell’altro passano a questo.",
+      "pick": "Contatto da tenere",
+      "keepThis": "Tieni questo",
+      "moveThis": "Passa nell’altro",
+      "contact": "Telefono o email",
+      "since": "Dal",
+      "none": "Nessuno",
+      "after": "Dopo l’unione",
+      "name": "Nome",
+      "history": "Storico lead",
+      "historyValue": "Entrambe le cronologie, più una voce “unito”",
+      "warning": "Non si può annullare. {{name}} viene eliminato dopo lo spostamento dei dati.",
+      "refusedTitle": "Questi contatti non si possono unire.",
+      "refusedChannel": "Entrambi hanno una chat su {{channel}}. Una persona può avere una sola chat per canale.",
+      "refused": "Entrambi hanno una chat sullo stesso canale. Una persona può avere una sola chat per canale.",
+      "confirm": "Unisci contatti",
+      "done": "Unito in {{name}}."
     }
   },
   "leads": {
