@@ -8,6 +8,7 @@ import { SignupPage } from './features/auth/SignupPage';
 import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
 import { InboxPage } from './features/inbox/InboxPage';
 import { LeadsPage } from './features/leads/LeadsPage';
+import { CustomersPage } from './features/customers/CustomersPage';
 import { NotificationsPage } from './features/notifications/NotificationsPage';
 import { SecurityPage } from './features/account/SecurityPage';
 import { RedirectIfSignedIn, RequireSession } from './features/session/guards';
@@ -31,7 +32,7 @@ import { HomePage } from './features/home/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 /** Phase 1 sections that only have a placeholder so far. */
-const comingSoon = ['customers', 'analytics'] as const;
+const comingSoon = ['analytics'] as const;
 
 export const routes: RouteObject[] = [
   {
@@ -75,6 +76,7 @@ export const routes: RouteObject[] = [
       { path: 'inbox/:conversationId', element: <InboxPage />, handle: { panels: true } },
       // Like the inbox, the leads page puts its menu on the canvas (ADR 0033).
       { path: 'leads', element: <LeadsPage />, handle: { panels: true } },
+      { path: 'customers', element: <CustomersPage />, handle: { panels: true } },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'orders', element: <OrdersPage /> },
       { path: 'orders/:orderId', element: <OrderDetailPage /> },

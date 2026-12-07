@@ -317,6 +317,58 @@
     "support": "Assistenza",
     "spam": "Spam"
   },
+  "customers": {
+    "menu": "Viste clienti",
+    "viewsHeading": "Viste",
+    "tabs": {
+      "customers": "Clienti",
+      "repeat": "Clienti abituali",
+      "all": "Tutti i contatti"
+    },
+    "channelsHeading": "Canali",
+    "channelTitle": "Clienti su {{channel}}",
+    "intro": {
+      "customers": "Persone con almeno un ordine confermato, con quanto hanno speso.",
+      "repeat": "Clienti con due o più ordini confermati.",
+      "all": "Tutti quelli che ti hanno scritto, con o senza ordine."
+    },
+    "search": "Cerca clienti",
+    "language": "Lingua",
+    "allLanguages": "Lingua: tutte",
+    "sortLabel": "Ordina clienti",
+    "sort": {
+      "last_order": "Ultimo ordine",
+      "total_spent": "Totale speso",
+      "orders": "Ordini",
+      "newest": "Più recenti"
+    },
+    "export": "Esporta CSV",
+    "exportTruncated": "Sono stati esportati solo i primi 5.000 clienti. Restringi i filtri per esportare gli altri.",
+    "columns": {
+      "customer": "Cliente",
+      "orders": "Ordini",
+      "spent": "Totale speso",
+      "lastOrder": "Ultimo ordine",
+      "status": "Stato",
+      "tags": "Tag",
+      "lastMessage": "Ultimo messaggio"
+    },
+    "showing_one": "{{count}} persona mostrata",
+    "showing_other": "{{count}} persone mostrate",
+    "empty": {
+      "title": "Ancora nessun cliente",
+      "text": "Un contatto diventa cliente quando confermi il suo primo ordine."
+    },
+    "drawer": {
+      "contactSince": "Contatto dal {{date}}",
+      "openLead": "Apri lead",
+      "totals": "Totali ordini",
+      "average": "Ordine medio",
+      "allOrders": "Tutti gli ordini",
+      "confirmedOnly": "I totali contano solo gli ordini confermati.",
+      "notFound": "Questo cliente non esiste più."
+    }
+  },
   "leads": {
     "menu": "Viste dei lead",
     "viewsHeading": "Viste",

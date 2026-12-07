@@ -38,7 +38,8 @@ export function MenuItem({
   onClick: () => void;
   icon: ReactNode;
   label: string;
-  count: number;
+  /** Left out where the API has no count for the row. */
+  count?: number;
   compact?: boolean;
 }) {
   return (
@@ -55,9 +56,11 @@ export function MenuItem({
     >
       {icon}
       <span className="flex-1 truncate">{label}</span>
-      <span className={cn('text-xs tabular-nums', pressed ? 'text-foreground' : 'text-muted-foreground')}>
-        {count}
-      </span>
+      {count !== undefined && (
+        <span className={cn('text-xs tabular-nums', pressed ? 'text-foreground' : 'text-muted-foreground')}>
+          {count}
+        </span>
+      )}
     </button>
   );
 }

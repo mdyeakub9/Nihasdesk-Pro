@@ -136,9 +136,9 @@ describe('App', () => {
     });
 
     it('shows a placeholder for sections that are not built yet', async () => {
-      await renderApp('/customers');
+      await renderApp('/analytics');
 
-      expect(await screen.findByRole('heading', { name: 'Customers' })).toBeInTheDocument();
+      expect(await screen.findByRole('heading', { name: 'Analytics' })).toBeInTheDocument();
       expect(screen.getByText('This section is coming soon.')).toBeInTheDocument();
     });
 
