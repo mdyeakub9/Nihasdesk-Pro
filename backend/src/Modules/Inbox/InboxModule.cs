@@ -13,6 +13,7 @@ using Nihasdesk.Modules.Inbox.Features.Media;
 using Nihasdesk.Modules.Inbox.Features.Notes;
 using Nihasdesk.Modules.Inbox.Features.Products;
 using Nihasdesk.Modules.Inbox.Features.SavedReplies;
+using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Inbox.Infrastructure;
 using Nihasdesk.Modules.Inbox.Realtime;
 
@@ -34,6 +35,7 @@ public sealed class InboxModule : IModule
         services.AddScoped<IAiConversations, AiConversations>();
         services.AddScoped<IAiMessageReader, AiMessageReader>();
         services.AddScoped<IOrderConversations, OrderConversations>();
+        services.AddScoped<IContactMergeStep, InboxContactMerge>();
         services.AddScoped<IOrderNotifications, OrderNotifications>();
         services.AddScoped<ConversationsHandler>();
         services.AddScoped<IValidator<ListConversationsQuery>, ListConversationsValidator>();

@@ -25,7 +25,7 @@ internal sealed partial class OrdersHandler(
     IOrderConversations conversations,
     IOrderNotifications notifications,
     IContactLead leads,
-    ICustomerOrderStats customers,
+    CustomerOrderCounter customers,
     ITeamDirectory team,
     IAuditTrail audit,
     ITenantContext tenant,
@@ -275,19 +275,7 @@ internal sealed partial class OrdersHandler(
     private async Task ConfirmedForAsync(Guid buyer, Guid orderId, Guid userId, DateTimeOffset now, CancellationToken ct)
     {
         await RecordLeadAsync(orderId, () => leads.OrderConfirmedAsync(buyer, orderId, userId, now, ct));
-        await RecordLeadAsync(orderId, async () =>
-        {
-            var confirmed = db.Orders.AsNoTracking().Where(o => o.ContactId == buyer && o.Status == OrderStatus.Confirmed);
-            var count = await confirmed.CountAsync(ct);
-            var total = await confirmed.SumAsync(o => o.Total, ct);
-            // Phase 1 sells in one currency per shop; the newest order's currency labels the sum.
-            var newest = await confirmed
-                .OrderByDescending(o => o.DecidedAt)
-                .ThenByDescending(o => o.Number)
-                .Select(o => new { o.Currency, o.DecidedAt })
-                .FirstOrDefaultAsync(ct);
-            await customers.SetAsync(buyer, new CustomerOrderStats(count, total, newest?.Currency, newest?.DecidedAt), ct);
-        });
+        await RecordLeadAsync(orderId, () => customers.RecountAsync(buyer, ct));
     }
 
     /// <summary>

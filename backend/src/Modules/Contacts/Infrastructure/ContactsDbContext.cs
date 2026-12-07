@@ -28,6 +28,8 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
 
     public DbSet<ContactTag> ContactTags => Set<ContactTag>();
 
+    public DbSet<DuplicateDismissal> DuplicateDismissals => Set<DuplicateDismissal>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -59,6 +61,20 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
             contact.HasIndex(c => new { c.TenantId, c.LastOrderAt, c.Id }).HasFilter("last_order_at IS NOT NULL");
             contact.HasIndex(c => new { c.TenantId, c.TotalSpent, c.Id });
             contact.HasIndex(c => new { c.TenantId, c.OrdersCount, c.Id });
+            // Duplicate suggestions (ADR 0035 §2): kept by Contact with the email and phone.
+            contact.Property(c => c.EmailKey).HasMaxLength(Contact.EmailMaxLength);
+            contact.Property(c => c.PhoneKey).HasMaxLength(Contact.PhoneKeyLength);
+            contact.HasIndex(c => new { c.TenantId, c.EmailKey }).HasFilter("email_key IS NOT NULL");
+            contact.HasIndex(c => new { c.TenantId, c.PhoneKey }).HasFilter("phone_key IS NOT NULL");
+        });
+
+        modelBuilder.Entity<DuplicateDismissal>(dismissal =>
+        {
+            dismissal.ToTable("duplicate_dismissals");
+            dismissal.HasOne<Contact>().WithMany().HasForeignKey(d => d.FirstContactId).OnDelete(DeleteBehavior.Cascade);
+            dismissal.HasOne<Contact>().WithMany().HasForeignKey(d => d.SecondContactId).OnDelete(DeleteBehavior.Cascade);
+            dismissal.HasIndex(d => new { d.TenantId, d.FirstContactId, d.SecondContactId }).IsUnique();
+            dismissal.HasIndex(d => d.SecondContactId);
         });
 
         modelBuilder.Entity<Tag>(tag =>

@@ -16,6 +16,7 @@ using Nihasdesk.Modules.AiAgent.Features.Settings;
 using Nihasdesk.Modules.AiAgent.Features.Sources;
 using Nihasdesk.Modules.AiAgent.Features.Trace;
 using Nihasdesk.Modules.AiAgent.Infrastructure;
+using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.AiAgent.Ingestion;
 using Nihasdesk.Modules.AiAgent.Llm;
 
@@ -32,6 +33,7 @@ public sealed class AiAgentModule : IModule
 
         AddSummaries(services);
         services.AddScoped<AgentTools>();
+        services.AddScoped<IContactMergeStep, AiContactMerge>();
         services.AddScoped<AgentBrain>();
         services.AddScoped<AiSettingsStore>();
         services.AddScoped<TapHandler>();

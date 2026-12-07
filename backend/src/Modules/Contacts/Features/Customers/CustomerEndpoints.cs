@@ -41,6 +41,32 @@ internal static class CustomerEndpoints
             .AddEndpointFilter<ValidationFilter<ListCustomersQuery>>()
             .RequireRateLimiting(RatePolicies.Uploads);
 
+        // Duplicates and merging (ADR 0035): Owner and Admin only; a merge can't be undone and is audited.
+        var ownerOrAdmin = new RequireTeamRole("owner", "admin");
+        customers.MapGet("/duplicates", async (ContactMergeHandler handler, CancellationToken ct) =>
+                Results.Ok(await handler.DuplicatesAsync(ct)))
+            .AddEndpointFilter(ownerOrAdmin);
+
+        customers.MapPost("/duplicates/dismiss", async (DismissDuplicateRequest request, ContactMergeHandler handler, CancellationToken ct) =>
+                await handler.DismissAsync(request, ct) is { IsSuccess: false } failed ? failed.Error.ToProblem() : Results.NoContent())
+            .AddEndpointFilter(ownerOrAdmin)
+            .AddEndpointFilter<ValidationFilter<DismissDuplicateRequest>>();
+
+        customers.MapPost("/{id:guid}/merge", async (Guid id, MergeContactRequest request, ContactMergeHandler handler, IAuditTrail audit, CancellationToken ct) =>
+            {
+                var result = await handler.MergeAsync(id, request, ct);
+                if (!result.IsSuccess)
+                {
+                    return result.Error.ToProblem();
+                }
+
+                await audit.RecordAsync("contact.merged", ct);
+                return Results.Ok(result.Value);
+            })
+            .AddEndpointFilter(ownerOrAdmin)
+            .AddEndpointFilter<ValidationFilter<MergeContactRequest>>()
+            .RequireRateLimiting(RatePolicies.Messages);
+
         customers.MapGet("/{id:guid}", async (Guid id, CustomersHandler handler, CancellationToken ct) =>
             await handler.GetAsync(id, ct) is { } customer ? Results.Ok(customer) : CustomerErrors.NotFound.ToProblem());
     }

@@ -153,7 +153,7 @@ internal sealed class CustomersHandler(ContactsDbContext db)
         _ => c.LastActivityAt.UtcTicks,
     };
 
-    private async Task<List<CustomerSummaryResponse>> SummariesAsync(IReadOnlyList<Contact> contacts, CancellationToken ct)
+    internal async Task<List<CustomerSummaryResponse>> SummariesAsync(IReadOnlyList<Contact> contacts, CancellationToken ct)
     {
         var ids = contacts.Select(c => c.Id).ToList();
         var tags = (await db.ContactTags.AsNoTracking()
