@@ -317,6 +317,58 @@
     "support": "Support",
     "spam": "Spam"
   },
+  "customers": {
+    "menu": "Customer views",
+    "viewsHeading": "Views",
+    "tabs": {
+      "customers": "Customers",
+      "repeat": "Repeat buyers",
+      "all": "All contacts"
+    },
+    "channelsHeading": "Channels",
+    "channelTitle": "Customers on {{channel}}",
+    "intro": {
+      "customers": "People with at least one confirmed order, with what they spent.",
+      "repeat": "Customers with two or more confirmed orders.",
+      "all": "Everyone who wrote to you, with or without an order."
+    },
+    "search": "Search customers",
+    "language": "Language",
+    "allLanguages": "Language: all",
+    "sortLabel": "Sort customers",
+    "sort": {
+      "last_order": "Last order",
+      "total_spent": "Total spent",
+      "orders": "Orders",
+      "newest": "Newest"
+    },
+    "export": "Export CSV",
+    "exportTruncated": "Only the first 5,000 customers were exported. Narrow the filters to export the rest.",
+    "columns": {
+      "customer": "Customer",
+      "orders": "Orders",
+      "spent": "Total spent",
+      "lastOrder": "Last order",
+      "status": "Status",
+      "tags": "Tags",
+      "lastMessage": "Last message"
+    },
+    "showing_one": "Showing {{count}} person",
+    "showing_other": "Showing {{count}} people",
+    "empty": {
+      "title": "No customers yet",
+      "text": "A contact becomes a customer when you confirm their first order."
+    },
+    "drawer": {
+      "contactSince": "Contact since {{date}}",
+      "openLead": "Open lead",
+      "totals": "Order totals",
+      "average": "Average order",
+      "allOrders": "All orders",
+      "confirmedOnly": "Totals count confirmed orders only.",
+      "notFound": "This customer no longer exists."
+    }
+  },
   "leads": {
     "menu": "Lead views",
     "viewsHeading": "Views",
