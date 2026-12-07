@@ -367,6 +367,46 @@
       "allOrders": "All orders",
       "confirmedOnly": "Totals count confirmed orders only.",
       "notFound": "This customer no longer exists."
+    },
+    "duplicates": {
+      "title": "Possible duplicates",
+      "intro": "Contacts that share a phone number or an email. Merge the same person into one contact, or mark them as different people.",
+      "match": {
+        "email": "Same email",
+        "phone": "Same phone",
+        "both": "Same email and phone"
+      },
+      "pairLabel": "{{reason}}: {{a}} and {{b}}",
+      "orders_one": "{{count}} order · {{spent}}",
+      "orders_other": "{{count}} orders · {{spent}}",
+      "noOrders": "No orders",
+      "summary": "{{orders}} · since {{date}}",
+      "dismiss": "Not the same person",
+      "merge": "Merge…",
+      "empty": {
+        "title": "No duplicates to check",
+        "text": "When two contacts share a phone number or an email, they show up here."
+      }
+    },
+    "merge": {
+      "title": "Merge two contacts",
+      "intro": "Pick the contact to keep. Chats, orders, tags and notes of the other one move into it.",
+      "pick": "Contact to keep",
+      "keepThis": "Keep this one",
+      "moveThis": "Move into the other one",
+      "contact": "Phone or email",
+      "since": "Since",
+      "none": "None",
+      "after": "After the merge",
+      "name": "Name",
+      "history": "Lead history",
+      "historyValue": "Both timelines, plus a “merged” entry",
+      "warning": "This can’t be undone. {{name}} is deleted once its data has moved.",
+      "refusedTitle": "These can’t be merged.",
+      "refusedChannel": "Both contacts have a {{channel}} chat. One person can have only one chat per channel.",
+      "refused": "Both contacts have a chat on the same channel. One person can have only one chat per channel.",
+      "confirm": "Merge contacts",
+      "done": "Merged into {{name}}."
     }
   },
   "leads": {
