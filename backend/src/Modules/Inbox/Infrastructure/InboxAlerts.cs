@@ -23,12 +23,18 @@ internal sealed class InboxAlerts(INotificationCenter center)
 
     /// <summary>
     /// A member worked the conversation (replied, closed it, gave it back to the AI): once the customer no
-    /// longer waits, the handoff is done and its notification resolves itself.
+    /// longer waits, the handoff is done and its notification resolves itself, and so does "waiting too long".
     /// </summary>
-    public Task WorkedOnAsync(Conversation conversation, Guid byUserId, CancellationToken ct) =>
-        conversation.Status == ConversationStatus.Waiting
-            ? Task.CompletedTask
-            : center.ResolveAsync(NotificationKeys.Handoff(conversation.Id), byUserId, ct);
+    public async Task WorkedOnAsync(Conversation conversation, Guid byUserId, CancellationToken ct)
+    {
+        if (conversation.Status == ConversationStatus.Waiting)
+        {
+            return;
+        }
+
+        await center.ResolveAsync(NotificationKeys.Handoff(conversation.Id), byUserId, ct);
+        await center.ResolveAsync(NotificationKeys.WaitingTooLong(conversation.Id), byUserId, ct);
+    }
 
     /// <summary>Someone else gave the conversation to <paramref name="userId"/>.</summary>
     public Task AssignedAsync(Conversation conversation, Guid userId, Guid byUserId, DateTimeOffset at, CancellationToken ct) =>

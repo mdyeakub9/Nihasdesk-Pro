@@ -37,7 +37,9 @@ internal sealed record NotificationResponse(
     DateTimeOffset? SnoozedUntil,
     DateTimeOffset? ResolvedAt,
     Guid? ResolvedByUserId,
-    string? ResolvedByName);
+    string? ResolvedByName,
+    // When the owner (or owner and admins) were alerted because nobody read it in time.
+    DateTimeOffset? EscalatedAt);
 
 internal sealed record NotificationPageResponse(IReadOnlyList<NotificationResponse> Items, string? NextCursor);
 

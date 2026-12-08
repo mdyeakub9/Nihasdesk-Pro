@@ -14,4 +14,7 @@ public interface ITeamDirectory
 
     /// <summary>A member of the current workspace, or null for anyone else (also other workspaces' users).</summary>
     Task<TeamMemberInfo?> FindAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>Every member of the current workspace.</summary>
+    Task<IReadOnlyList<TeamMemberInfo>> MembersAsync(CancellationToken cancellationToken);
 }

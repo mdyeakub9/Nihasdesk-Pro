@@ -21,6 +21,8 @@ The API checks every permission on the server, reading the member's **current** 
 | `customers.export` — download customers as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
 | Merge contacts — see duplicate suggestions, dismiss them, merge two contacts of one person (ADR 0035; no undo, audited) | ✅ | ✅ | ❌ |
 | Notifications — list, mark read or unread, snooze (own state), resolve the team's and their own (ADR 0036); another member's are never visible | ✅ | ✅ | ✅ |
+| Notifications — own alert settings (preferences, quiet hours, do not disturb) and read the workspace rules (ADR 0036 §8) | ✅ | ✅ | ✅ |
+| Notifications — change the workspace rules: waiting-too-long limit, who is escalated to (ADR 0036 §7) | ✅ | ✅ | ❌ |
 | `channels.manage` — connect and disconnect channels (Facebook Pages) | ✅ | ✅ | ❌ |
 | `catalog.view` — see products, variants, prices, stock and photos | ✅ | ✅ | ✅ |
 | `catalog.manage` — create and edit products and their photos, CSV import (ADR 0018, 0031) | ✅ | ✅ | ❌ |

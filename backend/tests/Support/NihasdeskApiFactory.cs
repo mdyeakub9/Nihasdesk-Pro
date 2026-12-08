@@ -14,6 +14,7 @@ using Nihasdesk.Modules.AiAgent.Llm;
 using Nihasdesk.Modules.Channels.Infrastructure.Meta;
 using Nihasdesk.Modules.Identity.Infrastructure;
 using Nihasdesk.Modules.Inbox.Infrastructure;
+using Nihasdesk.Modules.Notifications.Infrastructure.Jobs;
 
 namespace Nihasdesk.TestSupport;
 
@@ -72,6 +73,18 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
     public Task<int> PurgeOldMediaAsync() =>
         Services.GetRequiredService<MediaRetention>().PurgeOnceAsync(CancellationToken.None);
 
+    /// <summary>Runs the notification center's waiting-too-long check once (ADR 0036 §6).</summary>
+    public Task<int> CheckWaitingAsync() =>
+        Services.GetRequiredService<NotificationJobs>().CheckWaitingOnceAsync(CancellationToken.None);
+
+    /// <summary>Runs the notification escalation once; returns how many were escalated.</summary>
+    public Task<int> EscalateNotificationsAsync() =>
+        Services.GetRequiredService<NotificationJobs>().EscalateOnceAsync(CancellationToken.None);
+
+    /// <summary>Runs the daily notification retention once; returns how many were deleted.</summary>
+    public Task<int> PurgeOldNotificationsAsync() =>
+        Services.GetRequiredService<NotificationJobs>().PurgeOnceAsync(CancellationToken.None);
+
     /// <summary>Where Meta would fetch product images from.</summary>
     public const string PublicUrl = "https://public.nihasdesk.test";
 
@@ -99,6 +112,7 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
         // Tests run the webhook processor and the sender step by step.
         builder.UseSetting("Channels:BackgroundProcessing", "false");
         builder.UseSetting("Ai:BackgroundProcessing", "false");
+        builder.UseSetting("Notifications:BackgroundProcessing", "false");
         builder.UseSetting("Ai:SiteRequestDelay", "00:00:00");
         builder.UseSetting("Storage:LocalPath", FilesFolder);
         // Signed product image links (ADR 0031 §7); a test-only key.

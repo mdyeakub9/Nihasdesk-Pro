@@ -23,6 +23,60 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.EventPreference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("Email")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email");
+
+                    b.Property<bool>("InApp")
+                        .HasColumnType("boolean")
+                        .HasColumnName("in_app");
+
+                    b.Property<bool>("Push")
+                        .HasColumnType("boolean")
+                        .HasColumnName("push");
+
+                    b.Property<bool>("Sound")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sound");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_event_preferences");
+
+                    b.HasIndex("TenantId", "UserId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("ix_event_preferences_tenant_id_user_id_type");
+
+                    b.ToTable("event_preferences", "notifications");
+                });
+
             modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.MemberSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -33,6 +87,40 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<TimeOnly?>("DailySummaryAt")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("daily_summary_at");
+
+                    b.Property<bool?>("DailySummaryEmail")
+                        .HasColumnType("boolean")
+                        .HasColumnName("daily_summary_email");
+
+                    b.Property<DateTimeOffset?>("DoNotDisturbUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("do_not_disturb_until");
+
+                    b.Property<bool?>("MissedUrgentEmail")
+                        .HasColumnType("boolean")
+                        .HasColumnName("missed_urgent_email");
+
+                    b.Property<string>("QuietDays")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("quiet_days");
+
+                    b.Property<TimeOnly?>("QuietFrom")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("quiet_from");
+
+                    b.Property<bool>("QuietHoursOn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("quiet_hours_on");
+
+                    b.Property<TimeOnly?>("QuietTo")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("quiet_to");
+
                     b.Property<DateTimeOffset?>("ReadAllAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("read_all_at");
@@ -40,6 +128,11 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
+
+                    b.Property<string>("TimeZone")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("time_zone");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -91,6 +184,10 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("detail");
 
+                    b.Property<DateTimeOffset?>("EscalatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("escalated_at");
+
                     b.Property<Guid?>("OrderId")
                         .HasColumnType("uuid")
                         .HasColumnName("order_id");
@@ -133,6 +230,10 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_notifications");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_notifications_escalation_due")
+                        .HasFilter("requires_action AND resolved_at IS NULL AND escalated_at IS NULL");
 
                     b.HasIndex("TenantId", "ContactId")
                         .HasDatabaseName("ix_notifications_tenant_id_contact_id");
@@ -196,6 +297,44 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                         .HasDatabaseName("ix_notification_states_tenant_id_notification_id_user_id");
 
                     b.ToTable("notification_states", "notifications");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.WorkspaceNotificationSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EscalateTo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("escalate_to");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("WaitingTooLongMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("waiting_too_long_minutes");
+
+                    b.HasKey("Id")
+                        .HasName("pk_workspace_settings");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_workspace_settings_tenant_id");
+
+                    b.ToTable("workspace_settings", "notifications");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.NotificationState", b =>
