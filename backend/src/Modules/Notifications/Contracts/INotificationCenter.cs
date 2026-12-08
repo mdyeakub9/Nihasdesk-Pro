@@ -56,6 +56,28 @@ public static class NotificationKeys
 
     public static string Assigned(Guid conversationId, Guid userId, DateTimeOffset at) =>
         $"assigned:{conversationId:N}:{userId:N}:{at.UtcTicks}";
+
+    public static string WaitingTooLong(Guid conversationId) => $"waiting:{conversationId:N}";
+}
+
+/// <summary>A conversation whose customer waits for a person, as the waiting-too-long job sees it. IDs only.</summary>
+/// <param name="WaitingSince">The customer's last message, which nobody on the team has answered yet.</param>
+public sealed record WaitingConversation(
+    Guid TenantId,
+    Guid ConversationId,
+    Guid ContactId,
+    Guid? AssigneeId,
+    string Channel,
+    DateTimeOffset WaitingSince);
+
+/// <summary>
+/// Conversations whose customer waits for the team, across all workspaces (ADR 0036 §6). Implemented by
+/// the module that owns conversations (Inbox) through a narrow database function: IDs, channel and time only.
+/// </summary>
+public interface IWaitingConversations
+{
+    /// <summary>Waiting since at or before <paramref name="before"/> and after <paramref name="after"/>, newest first.</summary>
+    Task<IReadOnlyList<WaitingConversation>> WaitingAsync(DateTimeOffset before, DateTimeOffset after, int limit, CancellationToken cancellationToken);
 }
 
 /// <summary>

@@ -47,6 +47,8 @@ internal sealed class InboxDbContext(DbContextOptions<InboxDbContext> options, I
             // The inbox list: newest activity first, keyset pagination.
             conversation.HasIndex(c => new { c.TenantId, c.LastMessageAt, c.Id }).IsDescending(false, true, true);
             conversation.Ignore(c => c.AiAnswers);
+            // The waiting-too-long job (ADR 0036 §6): customers waiting for a person.
+            conversation.HasIndex(c => c.LastInboundAt).HasFilter("status = 'waiting'").HasDatabaseName("ix_conversations_waiting");
             // The AI reply queue (ADR 0019).
             conversation.HasIndex(c => c.AiReplyDueAt).HasFilter("ai_reply_due_at IS NOT NULL");
         });

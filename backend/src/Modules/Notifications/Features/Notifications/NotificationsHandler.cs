@@ -223,7 +223,8 @@ internal sealed class NotificationsHandler(
                 r.SnoozedUntil,
                 n.ResolvedAt,
                 n.ResolvedByUserId,
-                n.ResolvedByUserId is { } b ? members.GetValueOrDefault(b) : null);
+                n.ResolvedByUserId is { } b ? members.GetValueOrDefault(b) : null,
+                n.EscalatedAt);
         }).ToList();
     }
 

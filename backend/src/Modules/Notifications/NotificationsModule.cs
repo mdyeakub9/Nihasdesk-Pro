@@ -8,7 +8,9 @@ using Nihasdesk.Infrastructure.Persistence;
 using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Notifications.Contracts;
 using Nihasdesk.Modules.Notifications.Features.Notifications;
+using Nihasdesk.Modules.Notifications.Features.Preferences;
 using Nihasdesk.Modules.Notifications.Infrastructure;
+using Nihasdesk.Modules.Notifications.Infrastructure.Jobs;
 
 namespace Nihasdesk.Modules.Notifications;
 
@@ -28,10 +30,22 @@ public sealed class NotificationsModule : IModule
         services.AddScoped<IValidator<MarkReadRequest>, MarkReadValidator>();
         services.AddScoped<IValidator<ResolveNotificationsRequest>, ResolveNotificationsValidator>();
         services.AddScoped<IValidator<SnoozeRequest>, SnoozeValidator>();
+        services.AddScoped<PreferencesHandler>();
+        services.AddScoped<IValidator<PreferencesRequest>, PreferencesValidator>();
+        services.AddScoped<IValidator<DoNotDisturbRequest>, DoNotDisturbValidator>();
+        services.AddScoped<IValidator<WorkspaceSettingsRequest>, WorkspaceSettingsValidator>();
+
+        // In the API, so escalations reach open dashboards (ADR 0036 §6). Tests run the jobs step by step.
+        services.AddSingleton<NotificationJobs>();
+        if (configuration.GetValue("Notifications:BackgroundProcessing", true))
+        {
+            services.AddHostedService(sp => sp.GetRequiredService<NotificationJobs>());
+        }
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
         NotificationEndpoints.Map(endpoints);
+        PreferenceEndpoints.Map(endpoints);
     }
 }

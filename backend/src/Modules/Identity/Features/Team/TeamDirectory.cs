@@ -29,4 +29,12 @@ internal sealed class TeamDirectory(IdentityModuleDbContext db, CurrentMember cu
             .SingleOrDefaultAsync(cancellationToken);
         return row is null ? null : new TeamMemberInfo(row.Id, row.DisplayName, row.Role.ToString().ToLowerInvariant());
     }
+
+    public async Task<IReadOnlyList<TeamMemberInfo>> MembersAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Memberships
+            .Join(db.Users, m => m.UserId, u => u.Id, (m, u) => new { u.Id, u.DisplayName, m.Role })
+            .ToListAsync(cancellationToken);
+        return rows.Select(r => new TeamMemberInfo(r.Id, r.DisplayName, r.Role.ToString().ToLowerInvariant())).ToList();
+    }
 }

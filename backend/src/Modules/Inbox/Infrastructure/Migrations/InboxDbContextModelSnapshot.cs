@@ -121,6 +121,10 @@ namespace Nihasdesk.Modules.Inbox.Infrastructure.Migrations
                         .HasDatabaseName("ix_conversations_ai_reply_due_at")
                         .HasFilter("ai_reply_due_at IS NOT NULL");
 
+                    b.HasIndex("LastInboundAt")
+                        .HasDatabaseName("ix_conversations_waiting")
+                        .HasFilter("status = 'waiting'");
+
                     b.HasIndex("TenantId", "ContactId", "Channel")
                         .IsUnique()
                         .HasDatabaseName("ix_conversations_tenant_id_contact_id_channel");

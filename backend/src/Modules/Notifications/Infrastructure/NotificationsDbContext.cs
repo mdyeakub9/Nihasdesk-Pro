@@ -21,6 +21,10 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
 
     public DbSet<MemberSettings> Members => Set<MemberSettings>();
 
+    public DbSet<EventPreference> EventPreferences => Set<EventPreference>();
+
+    public DbSet<WorkspaceNotificationSettings> Workspace => Set<WorkspaceNotificationSettings>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -41,6 +45,10 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
                 .HasFilter("requires_action AND resolved_at IS NULL")
                 .HasDatabaseName("ux_notifications_open_source");
             n.HasIndex(x => new { x.TenantId, x.ContactId });
+            // The escalation job: open, not yet escalated (ADR 0036 §7).
+            n.HasIndex(x => x.CreatedAt)
+                .HasFilter("requires_action AND resolved_at IS NULL AND escalated_at IS NULL")
+                .HasDatabaseName("ix_notifications_escalation_due");
         });
 
         modelBuilder.Entity<NotificationState>(s =>
@@ -57,6 +65,24 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
             m.ToTable("member_settings");
             m.Property(x => x.Id).ValueGeneratedNever();
             m.HasIndex(x => new { x.TenantId, x.UserId }).IsUnique();
+            m.Property(x => x.QuietDays).HasMaxLength(MemberSettings.QuietDaysMaxLength);
+            m.Property(x => x.TimeZone).HasMaxLength(MemberSettings.TimeZoneMaxLength);
+        });
+
+        modelBuilder.Entity<EventPreference>(p =>
+        {
+            p.ToTable("event_preferences");
+            p.Property(x => x.Id).ValueGeneratedNever();
+            p.Property(x => x.Type).HasMaxLength(Notification.TypeMaxLength);
+            p.HasIndex(x => new { x.TenantId, x.UserId, x.Type }).IsUnique();
+        });
+
+        modelBuilder.Entity<WorkspaceNotificationSettings>(w =>
+        {
+            w.ToTable("workspace_settings");
+            w.Property(x => x.Id).ValueGeneratedNever();
+            w.Property(x => x.EscalateTo).HasMaxLength(WorkspaceNotificationSettings.EscalateToMaxLength);
+            w.HasIndex(x => x.TenantId).IsUnique();
         });
 
         modelBuilder.ApplyTenantQueryFilters(this);

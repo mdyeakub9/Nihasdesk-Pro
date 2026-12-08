@@ -39,6 +39,7 @@ public sealed class InboxModule : IModule
         services.AddScoped<IOutboundMessages, OutboundMessages>();
         services.AddScoped<RichRenderer>();
         services.AddScoped<IAiConversations, AiConversations>();
+        services.AddScoped<IWaitingConversations, WaitingConversations>();
         services.AddScoped<IAiMessageReader, AiMessageReader>();
         services.AddScoped<IOrderConversations, OrderConversations>();
         services.AddScoped<IContactMergeStep, InboxContactMerge>();
