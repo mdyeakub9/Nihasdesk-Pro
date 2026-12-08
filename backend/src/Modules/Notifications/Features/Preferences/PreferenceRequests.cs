@@ -20,7 +20,9 @@ internal sealed record PreferencesResponse(
     DateTimeOffset? DoNotDisturbUntil,
     bool MissedUrgentEmail,
     bool DailySummaryEmail,
-    string DailySummaryAt);
+    string DailySummaryAt,
+    // Push and email show the customer's first name (owner decision 4).
+    bool ShowNamesOutside);
 
 /// <summary>
 /// The member's own alert settings (ADR 0036 §8). Types left out of <paramref name="Events"/> keep their
@@ -32,7 +34,9 @@ internal sealed record PreferencesRequest(
     string? TimeZone,
     bool? MissedUrgentEmail,
     bool? DailySummaryEmail,
-    string? DailySummaryAt);
+    string? DailySummaryAt,
+    // Optional: left out keeps the current choice.
+    bool? ShowNamesOutside = null);
 
 /// <summary><paramref name="Until"/> null ends do not disturb.</summary>
 internal sealed record DoNotDisturbRequest(DateTimeOffset? Until);

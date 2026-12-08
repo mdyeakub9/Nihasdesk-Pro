@@ -14,7 +14,9 @@ using Nihasdesk.Modules.AiAgent.Llm;
 using Nihasdesk.Modules.Channels.Infrastructure.Meta;
 using Nihasdesk.Modules.Identity.Infrastructure;
 using Nihasdesk.Modules.Inbox.Infrastructure;
+using Nihasdesk.Modules.Notifications.Infrastructure;
 using Nihasdesk.Modules.Notifications.Infrastructure.Jobs;
+using Nihasdesk.Modules.Notifications.Infrastructure.Push;
 
 namespace Nihasdesk.TestSupport;
 
@@ -34,6 +36,9 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
     public FakeMetaGraphHandler Meta { get; } = new();
 
     public FakeAi Ai { get; } = new();
+
+    /// <summary>Browser push services (ADR 0036 §9).</summary>
+    public FakePushHandler Push { get; } = new();
 
     public const string MetaVerifyToken = "tests-only-verify-token";
 
@@ -85,6 +90,19 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
     public Task<int> PurgeOldNotificationsAsync() =>
         Services.GetRequiredService<NotificationJobs>().PurgeOnceAsync(CancellationToken.None);
 
+    /// <summary>Runs the daily summary email job once; returns how many summaries were sent.</summary>
+    public Task<int> SendDailySummariesAsync() =>
+        Services.GetRequiredService<NotificationJobs>().SendDailySummariesOnceAsync(CancellationToken.None);
+
+    /// <summary>Sends queued pushes like the Workers job, until none is due.</summary>
+    public async Task SendPushesAsync()
+    {
+        var dispatcher = Services.GetRequiredService<PushDispatcher>();
+        while (await dispatcher.ProcessOnceAsync(CancellationToken.None) > 0)
+        {
+        }
+    }
+
     /// <summary>Where Meta would fetch product images from.</summary>
     public const string PublicUrl = "https://public.nihasdesk.test";
 
@@ -118,6 +136,9 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
         // Signed product image links (ADR 0031 §7); a test-only key.
         builder.UseSetting("App:PublicUrl", PublicUrl);
         builder.UseSetting("Commerce:Images:SigningKey", ImageSigningKey);
+        // Web push with a test-only VAPID pair made at run time.
+        builder.UseSetting("Notifications:Push:PublicKey", FakePushHandler.VapidKeys.PublicKey);
+        builder.UseSetting("Notifications:Push:PrivateKey", FakePushHandler.VapidKeys.PrivateKey);
         // Low enough for the limit test to reach.
         builder.UseSetting("Ai:MaxRepliesPerConversationPerHour", "3");
         builder.UseSetting("Ai:MaxSuggestionsPerWorkspacePerDay", "4");
@@ -140,6 +161,8 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
             // The API only queues email; tests deliver the outbox on demand instead of a Workers host.
             services.AddOptions<EmailOutboxOptions>();
             services.AddSingleton<EmailOutboxDispatcher<IdentityModuleDbContext>>();
+            services.AddSingleton<EmailOutboxDispatcher<NotificationsDbContext>>();
+            services.AddHttpClient(PushSender.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => Push);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
             services.AddHttpClient("hibp").ConfigurePrimaryHttpMessageHandler(() => Hibp);
@@ -169,6 +192,12 @@ public sealed class NihasdeskApiFactory(PostgresDatabase database, IReadOnlyDict
     {
         var dispatcher = Services.GetRequiredService<EmailOutboxDispatcher<IdentityModuleDbContext>>();
         while (await dispatcher.DispatchOnceAsync(CancellationToken.None) > 0)
+        {
+        }
+
+        // Notification emails have their own outbox (ADR 0036 §9).
+        var alerts = Services.GetRequiredService<EmailOutboxDispatcher<NotificationsDbContext>>();
+        while (await alerts.DispatchOnceAsync(CancellationToken.None) > 0)
         {
         }
     }

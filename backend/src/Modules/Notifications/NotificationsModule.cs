@@ -9,6 +9,10 @@ using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Notifications.Contracts;
 using Nihasdesk.Modules.Notifications.Features.Notifications;
 using Nihasdesk.Modules.Notifications.Features.Preferences;
+using Nihasdesk.Modules.Notifications.Features.Push;
+using Nihasdesk.Infrastructure.Email.Outbox;
+using Nihasdesk.Modules.Notifications.Infrastructure.Alerts;
+using Nihasdesk.Modules.Notifications.Infrastructure.Push;
 using Nihasdesk.Modules.Notifications.Infrastructure;
 using Nihasdesk.Modules.Notifications.Infrastructure.Jobs;
 
@@ -34,6 +38,14 @@ public sealed class NotificationsModule : IModule
         services.AddScoped<IValidator<PreferencesRequest>, PreferencesValidator>();
         services.AddScoped<IValidator<DoNotDisturbRequest>, DoNotDisturbValidator>();
         services.AddScoped<IValidator<WorkspaceSettingsRequest>, WorkspaceSettingsValidator>();
+        services.AddScoped<PushHandler>();
+        services.AddScoped<IValidator<SubscribeRequest>, SubscribeValidator>();
+        services.AddScoped<IValidator<UnsubscribeRequest>, UnsubscribeValidator>();
+
+        // Push and email are queued here and sent by the Workers host (ADR 0036 §9).
+        AddPush(services, configuration);
+        services.AddEmailOutbox<NotificationsDbContext>();
+        services.AddScoped<AlertRouter>();
 
         // In the API, so escalations reach open dashboards (ADR 0036 §6). Tests run the jobs step by step.
         services.AddSingleton<NotificationJobs>();
@@ -47,5 +59,26 @@ public sealed class NotificationsModule : IModule
     {
         NotificationEndpoints.Map(endpoints);
         PreferenceEndpoints.Map(endpoints);
+        PushEndpoints.Map(endpoints);
+    }
+
+    /// <summary>Workers: sends queued pushes and delivers the notification email outbox.</summary>
+    public void AddWorkerServices(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddModuleDbContext<NotificationsDbContext>(configuration, NotificationsDbContext.Schema);
+        AddPush(services, configuration);
+        services.AddEmailOutboxDispatcher<NotificationsDbContext>(configuration);
+        services.AddHostedService(sp => sp.GetRequiredService<PushDispatcher>());
+    }
+
+    /// <summary>In the API too, without running: tests send queued pushes step by step.</summary>
+    private static void AddPush(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<PushOptions>().Bind(configuration.GetSection(PushOptions.SectionName));
+        services.AddHttpClient(PushSender.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(10));
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddScoped<PushProtection>();
+        services.AddScoped<PushSender>();
+        services.AddSingleton<PushDispatcher>();
     }
 }

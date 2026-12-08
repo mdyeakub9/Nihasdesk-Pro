@@ -23,6 +23,109 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Nihasdesk.Infrastructure.Email.Outbox.OutboxEmail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("FailedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("failed_at");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("last_error");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<byte[]>("ProtectedMessage")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("protected_message");
+
+                    b.HasKey("Id")
+                        .HasName("pk_email_outbox");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("ix_email_outbox_next_attempt_at")
+                        .HasFilter("failed_at IS NULL");
+
+                    b.ToTable("email_outbox", "notifications");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.BrowserSubscription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EndpointHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("endpoint_hash")
+                        .IsFixedLength();
+
+                    b.Property<int>("Failures")
+                        .HasColumnType("integer")
+                        .HasColumnName("failures");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("label");
+
+                    b.Property<DateTimeOffset?>("LastSuccessAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_success_at");
+
+                    b.Property<byte[]>("ProtectedData")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("protected_data");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_browser_subscriptions");
+
+                    b.HasIndex("TenantId", "EndpointHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_browser_subscriptions_tenant_id_endpoint_hash");
+
+                    b.HasIndex("TenantId", "UserId")
+                        .HasDatabaseName("ix_browser_subscriptions_tenant_id_user_id");
+
+                    b.ToTable("browser_subscriptions", "notifications");
+                });
+
             modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.EventPreference", b =>
                 {
                     b.Property<Guid>("Id")
@@ -99,6 +202,10 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("do_not_disturb_until");
 
+                    b.Property<DateOnly?>("LastDailySummaryOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_daily_summary_on");
+
                     b.Property<bool?>("MissedUrgentEmail")
                         .HasColumnType("boolean")
                         .HasColumnName("missed_urgent_email");
@@ -124,6 +231,10 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                     b.Property<DateTimeOffset?>("ReadAllAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("read_all_at");
+
+                    b.Property<bool>("ShowNamesOutside")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_names_outside");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -297,6 +408,50 @@ namespace Nihasdesk.Modules.Notifications.Infrastructure.Migrations
                         .HasDatabaseName("ix_notification_states_tenant_id_notification_id_user_id");
 
                     b.ToTable("notification_states", "notifications");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.PushDelivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("NotificationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("notification_id");
+
+                    b.Property<byte[]>("ProtectedPayload")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("protected_payload");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<bool>("Urgent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("urgent");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_push_deliveries");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_push_deliveries_created_at");
+
+                    b.ToTable("push_deliveries", "notifications");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Notifications.Domain.WorkspaceNotificationSettings", b =>

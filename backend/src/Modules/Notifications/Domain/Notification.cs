@@ -163,6 +163,12 @@ internal sealed class MemberSettings : TenantEntity
 
     public TimeOnly? DailySummaryAt { get; private set; }
 
+    /// <summary>Push and email show the customer's first name; false = only what happened (owner decision 4).</summary>
+    public bool ShowNamesOutside { get; private set; } = true;
+
+    /// <summary>The member's local date of the last daily summary, so it goes once a day.</summary>
+    public DateOnly? LastDailySummaryOn { get; private set; }
+
     public static MemberSettings Create(Guid tenantId, Guid userId) => new(tenantId, userId);
 
     public void ReadAll(DateTimeOffset now) => ReadAllAt = now;
@@ -184,6 +190,10 @@ internal sealed class MemberSettings : TenantEntity
     }
 
     public void DoNotDisturb(DateTimeOffset? until) => DoNotDisturbUntil = until;
+
+    public void SetShowNamesOutside(bool show) => ShowNamesOutside = show;
+
+    public void DailySummarySent(DateOnly localDate) => LastDailySummaryOn = localDate;
 }
 
 /// <summary>Which days quiet hours apply, in the member's time zone.</summary>

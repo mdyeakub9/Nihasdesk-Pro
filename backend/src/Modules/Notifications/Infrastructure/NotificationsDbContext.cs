@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Nihasdesk.Infrastructure.Email.Outbox;
 using Nihasdesk.Infrastructure.Persistence;
 using Nihasdesk.Infrastructure.Tenancy;
 using Nihasdesk.Modules.Notifications.Domain;
@@ -24,6 +25,10 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
     public DbSet<EventPreference> EventPreferences => Set<EventPreference>();
 
     public DbSet<WorkspaceNotificationSettings> Workspace => Set<WorkspaceNotificationSettings>();
+
+    public DbSet<BrowserSubscription> Subscriptions => Set<BrowserSubscription>();
+
+    public DbSet<PushDelivery> PushDeliveries => Set<PushDelivery>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -84,6 +89,28 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
             w.Property(x => x.EscalateTo).HasMaxLength(WorkspaceNotificationSettings.EscalateToMaxLength);
             w.HasIndex(x => x.TenantId).IsUnique();
         });
+
+        modelBuilder.Entity<BrowserSubscription>(b =>
+        {
+            b.ToTable("browser_subscriptions");
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.EndpointHash).HasMaxLength(BrowserSubscription.EndpointHashLength).IsFixedLength();
+            b.Property(x => x.Label).HasMaxLength(BrowserSubscription.LabelMaxLength);
+            // One row per browser in a workspace; a member signing in on it takes it over.
+            b.HasIndex(x => new { x.TenantId, x.EndpointHash }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.UserId });
+        });
+
+        modelBuilder.Entity<PushDelivery>(d =>
+        {
+            d.ToTable("push_deliveries");
+            d.Property(x => x.Id).ValueGeneratedNever();
+            // The Workers dispatcher takes the oldest first.
+            d.HasIndex(x => x.CreatedAt);
+        });
+
+        // Notification emails wait here for the Workers dispatcher (ADR 0013), encrypted like Identity's.
+        modelBuilder.MapEmailOutbox();
 
         modelBuilder.ApplyTenantQueryFilters(this);
     }
