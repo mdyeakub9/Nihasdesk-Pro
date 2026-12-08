@@ -13,6 +13,7 @@ public static class OutboxServiceCollectionExtensions
     {
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddScoped<IEmailOutbox, EmailOutbox<TContext>>();
+        services.TryAddScoped<IEmailOutbox<TContext>, EmailOutbox<TContext>>();
         return services;
     }
 

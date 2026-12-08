@@ -61,5 +61,18 @@ Requirements: Docker, .NET SDK (version in `backend/global.json`).
    ```
    Its launch profile sets the Development environment, which is what loads the user secrets above.
    In Visual Studio: solution → **Configure Startup Projects** → **Multiple startup projects** → start `Nihasdesk.Api` and `Nihasdesk.Workers`.
+7. Optional — browser push for notifications (ADR 0036 §9). Without keys push stays off and everything else works. Make one VAPID key pair per environment (never reuse production's) and give the **same** pair to the API and the Workers host:
+   ```bash
+   npx web-push generate-vapid-keys
+   ```
+   ```bash
+   cd backend/src/Nihasdesk.Api
+   dotnet user-secrets set "Notifications:Push:PublicKey" "<public key>"
+   dotnet user-secrets set "Notifications:Push:PrivateKey" "<private key>"
+   cd ../Nihasdesk.Workers
+   dotnet user-secrets set "Notifications:Push:PublicKey" "<public key>"
+   dotnet user-secrets set "Notifications:Push:PrivateKey" "<private key>"
+   ```
+   In deployment set `Notifications__Push__PublicKey`, `__PrivateKey` and `__Subject` in Coolify. The private key is a secret: never in the repo, a ticket or a log. Changing the pair makes every browser subscribe again.
 
 Stop with `docker compose -f infra/docker-compose.yml down` (add `-v` to delete local data).

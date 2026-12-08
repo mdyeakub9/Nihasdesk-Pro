@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Lib.Net.Http.WebPush" />
   </ItemGroup>
 
   <ItemGroup>

@@ -28,6 +28,10 @@ internal sealed class PreferencesHandler(NotificationsDbContext db, ITeamDirecto
         var quiet = request.QuietHours!;
         settings.SetQuietHours(quiet.Enabled, ClockTime.Parse(quiet.From), ClockTime.Parse(quiet.To), quiet.Days, request.TimeZone!);
         settings.SetEmails(request.MissedUrgentEmail!.Value, request.DailySummaryEmail!.Value, ClockTime.Parse(request.DailySummaryAt));
+        if (request.ShowNamesOutside is { } show)
+        {
+            settings.SetShowNamesOutside(show);
+        }
 
         var existing = await db.EventPreferences.Where(p => p.UserId == me.UserId).ToDictionaryAsync(p => p.Type, StringComparer.Ordinal, ct);
         foreach (var e in request.Events!)
@@ -105,7 +109,8 @@ internal sealed class PreferencesHandler(NotificationsDbContext db, ITeamDirecto
             settings?.DoNotDisturbUntil,
             settings?.MissedUrgentEmail ?? emailsOn,
             settings?.DailySummaryEmail ?? emailsOn,
-            ClockTime.Format(settings?.DailySummaryAt ?? AlertDefaults.DailySummaryAt));
+            ClockTime.Format(settings?.DailySummaryAt ?? AlertDefaults.DailySummaryAt),
+            settings?.ShowNamesOutside ?? true);
     }
 
     private async Task<MemberSettings> SettingsAsync(Guid userId, CancellationToken ct)

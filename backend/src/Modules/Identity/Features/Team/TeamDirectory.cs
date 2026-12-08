@@ -37,4 +37,15 @@ internal sealed class TeamDirectory(IdentityModuleDbContext db, CurrentMember cu
             .ToListAsync(cancellationToken);
         return rows.Select(r => new TeamMemberInfo(r.Id, r.DisplayName, r.Role.ToString().ToLowerInvariant())).ToList();
     }
+
+    public async Task<IReadOnlyList<TeamMemberContact>> ContactsAsync(CancellationToken cancellationToken)
+    {
+        var rows = await db.Memberships
+            .Join(db.Users, m => m.UserId, u => u.Id, (m, u) => new { u.Id, u.DisplayName, m.Role, u.Email, u.Language })
+            .ToListAsync(cancellationToken);
+        return rows
+            .Where(r => !string.IsNullOrEmpty(r.Email))
+            .Select(r => new TeamMemberContact(r.Id, r.DisplayName, r.Role.ToString().ToLowerInvariant(), r.Email!, r.Language))
+            .ToList();
+    }
 }

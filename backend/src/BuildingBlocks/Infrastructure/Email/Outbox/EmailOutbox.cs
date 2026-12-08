@@ -15,6 +15,13 @@ public interface IEmailOutbox
     Task EnqueueAsync(EmailMessage message, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// The outbox of one module's DbContext, for modules that keep their own outbox table next to Identity's
+/// (the plain <see cref="IEmailOutbox"/> stays the first module's).
+/// </summary>
+public interface IEmailOutbox<TContext> : IEmailOutbox
+    where TContext : DbContext;
+
 internal static class OutboxProtection
 {
     public const string Purpose = "Nihasdesk.EmailOutbox";
@@ -28,7 +35,7 @@ internal static class OutboxProtection
 }
 
 internal sealed class EmailOutbox<TContext>(TContext db, IDataProtectionProvider dataProtection, TimeProvider timeProvider)
-    : IEmailOutbox
+    : IEmailOutbox<TContext>
     where TContext : DbContext
 {
     private readonly IDataProtector _protector = dataProtection.CreateProtector(OutboxProtection.Purpose);

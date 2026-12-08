@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Notifications.Contracts;
 using Nihasdesk.Modules.Notifications.Domain;
+using Nihasdesk.Modules.Notifications.Infrastructure.Alerts;
 using Nihasdesk.SharedKernel;
 using Npgsql;
 
@@ -17,6 +18,7 @@ internal sealed partial class NotificationCenter(
     NotificationsDbContext db,
     ITenantContext tenant,
     IEnumerable<INotificationRealtime> realtime,
+    AlertRouter alerts,
     TimeProvider time,
     ILogger<NotificationCenter> logger) : INotificationCenter
 {
@@ -39,6 +41,8 @@ internal sealed partial class NotificationCenter(
             {
                 await push.CreatedAsync(tenant.TenantId, item.RecipientUserId, item.Id, item.Type, cancellationToken);
             }
+
+            await AlertOutsideAsync(item, cancellationToken);
         }
         catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
@@ -77,6 +81,23 @@ internal sealed partial class NotificationCenter(
             LogResolveFailed(logger, e, tenant.TenantId);
         }
     }
+
+    /// <summary>Push and email by the members' settings (ADR 0036 §9); the notification itself is already saved.</summary>
+    private async Task AlertOutsideAsync(Notification item, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await alerts.CreatedAsync(item, cancellationToken);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            LogAlertFailed(logger, e, item.Id);
+            db.ChangeTracker.Clear();
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Push and email for notification {NotificationId} could not be queued.")]
+    private static partial void LogAlertFailed(ILogger logger, Exception exception, Guid notificationId);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Notification {Type} for tenant {TenantId} could not be stored or announced.")]
     private static partial void LogNotifyFailed(ILogger logger, Exception exception, string type, Guid tenantId);
