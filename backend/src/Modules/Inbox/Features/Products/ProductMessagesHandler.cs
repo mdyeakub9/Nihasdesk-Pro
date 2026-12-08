@@ -24,6 +24,7 @@ internal sealed class ProductMessagesHandler(
     ITeamDirectory team,
     ITenantContext tenant,
     InboxNotifier notifier,
+    InboxAlerts alerts,
     TimeProvider time)
 {
     private static readonly string[] CardButtons = [RichAction.Buy, RichAction.Options, RichAction.Similar];
@@ -81,6 +82,7 @@ internal sealed class ProductMessagesHandler(
 
         await db.SaveChangesAsync(ct);
         await notifier.ConversationChangedAsync(tenant.TenantId, conversation.Id, ct);
+        await alerts.WorkedOnAsync(conversation, me.UserId, ct);
         return Result.Success<IReadOnlyList<MessageResponse>>([ConversationsHandler.ToResponse(message)]);
     }
 

@@ -6,6 +6,7 @@ using Nihasdesk.Modules.Commerce;
 using Nihasdesk.Modules.Contacts;
 using Nihasdesk.Modules.Identity;
 using Nihasdesk.Modules.Inbox;
+using Nihasdesk.Modules.Notifications;
 using Nihasdesk.Modules.Shipping;
 
 namespace Nihasdesk.ArchitectureTests;
@@ -21,6 +22,7 @@ internal static class ModuleAssemblies
         typeof(AiAgentModule).Assembly,
         typeof(CommerceModule).Assembly,
         typeof(ShippingModule).Assembly,
+        typeof(NotificationsModule).Assembly,
         typeof(BillingModule).Assembly,
     ];
 

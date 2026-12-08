@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Nihasdesk.Infrastructure.Modules;
 using Nihasdesk.Infrastructure.Persistence;
 using Nihasdesk.Infrastructure.Storage;
@@ -16,6 +17,7 @@ using Nihasdesk.Modules.Inbox.Features.SavedReplies;
 using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Inbox.Infrastructure;
 using Nihasdesk.Modules.Inbox.Realtime;
+using Nihasdesk.Modules.Notifications.Contracts;
 
 namespace Nihasdesk.Modules.Inbox;
 
@@ -29,6 +31,10 @@ public sealed class InboxModule : IModule
         // Single API instance for now; a Redis backplane comes with scale-out (ADR 0016).
         services.AddSignalR();
         services.AddSingleton<InboxNotifier>();
+        // The notification center (ADR 0036): what the inbox raises, and its events on this hub.
+        services.TryAddScoped<INotificationCenter, NoNotificationCenter>();
+        services.AddScoped<InboxAlerts>();
+        services.AddSingleton<INotificationRealtime, NotificationRealtime>();
         services.AddScoped<IInboxIngest, InboxIngest>();
         services.AddScoped<IOutboundMessages, OutboundMessages>();
         services.AddScoped<RichRenderer>();

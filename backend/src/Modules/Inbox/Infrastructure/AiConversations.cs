@@ -10,6 +10,7 @@ internal sealed class AiConversations(
     InboxDbContext db,
     ITenantContext tenant,
     InboxNotifier notifier,
+    InboxAlerts alerts,
     TimeProvider time) : IAiConversations
 {
     public async Task<IReadOnlyList<DueAiReply>> DueAsync(int limit, CancellationToken cancellationToken)
@@ -183,6 +184,7 @@ internal sealed class AiConversations(
         db.Messages.Add(Message.AiNote(tenant.TenantId, conversation.Id, teamNote, time.GetUtcNow()));
         await db.SaveChangesAsync(cancellationToken);
         await notifier.ConversationChangedAsync(tenant.TenantId, conversation.Id, cancellationToken);
+        await alerts.HandedOffAsync(conversation, cancellationToken);
     }
 
     private sealed record DueRow(Guid TenantId, Guid ConversationId);

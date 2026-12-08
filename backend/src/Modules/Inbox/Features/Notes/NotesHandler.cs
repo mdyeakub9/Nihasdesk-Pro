@@ -18,6 +18,7 @@ internal sealed class NotesHandler(
     ITeamDirectory team,
     ITenantContext tenant,
     InboxNotifier notifier,
+    InboxAlerts alerts,
     TimeProvider time)
 {
     public async Task<NotesResponse?> ListAsync(Guid conversationId, CancellationToken ct)
@@ -39,7 +40,8 @@ internal sealed class NotesHandler(
 
     public async Task<Result<MessageResponse>> AddAsync(Guid conversationId, AddNoteRequest request, CancellationToken ct)
     {
-        if (!await db.Conversations.AnyAsync(c => c.Id == conversationId, ct))
+        var conversation = await db.Conversations.AsNoTracking().SingleOrDefaultAsync(c => c.Id == conversationId, ct);
+        if (conversation is null)
         {
             return InboxErrors.NotFound;
         }
@@ -63,6 +65,7 @@ internal sealed class NotesHandler(
         if (others.Count > 0)
         {
             await notifier.MentionedAsync(tenant.TenantId, others, conversationId, note.Id, ct);
+            await alerts.MentionedAsync(conversation, note.Id, others, me.UserId, ct);
         }
 
         return Result.Success(ConversationsHandler.ToResponse(note));

@@ -32,6 +32,9 @@
   <Folder Name="/src/Modules/Inbox/">
     <Project Path="src/Modules/Inbox/Nihasdesk.Modules.Inbox.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Notifications/">
+    <Project Path="src/Modules/Notifications/Nihasdesk.Modules.Notifications.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Shipping/">
     <Project Path="src/Modules/Shipping/Nihasdesk.Modules.Shipping.csproj" />
   </Folder>

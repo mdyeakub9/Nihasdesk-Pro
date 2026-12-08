@@ -23,3 +23,4 @@ _Status: draft._
 - Events carry IDs only (`conversationChanged` → `{ conversationId }`); the dashboard reloads the data through the REST API.
 - `mentioned` → `{ conversationId, noteId }` goes only to the mentioned member's own connections in that workspace (ADR 0021).
 - `typing` → `{ conversationId, userId }` goes to the workspace, after `POST /conversations/{id}/typing`; never the text (ADR 0022).
+- `notificationCreated` → `{ notificationId, type }` goes to the member it is for, or to the workspace for team notifications; `notificationsChanged` → `{}` goes to the workspace after notifications were resolved (ADR 0036).

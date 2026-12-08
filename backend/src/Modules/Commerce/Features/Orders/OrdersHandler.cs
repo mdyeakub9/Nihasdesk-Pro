@@ -8,6 +8,7 @@ using Nihasdesk.Modules.Commerce.Domain;
 using Nihasdesk.Modules.Commerce.Infrastructure;
 using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Identity.Contracts;
+using Nihasdesk.Modules.Notifications.Contracts;
 using Nihasdesk.SharedKernel;
 using Npgsql;
 
@@ -24,6 +25,7 @@ internal sealed partial class OrdersHandler(
     OrderPricer pricer,
     IOrderConversations conversations,
     IOrderNotifications notifications,
+    INotificationCenter notificationCenter,
     IContactLead leads,
     CustomerOrderCounter customers,
     ITeamDirectory team,
@@ -238,6 +240,7 @@ internal sealed partial class OrdersHandler(
         if (result.IsSuccess)
         {
             await audit.RecordAsync("order.approved", ct);
+            await notificationCenter.ResolveAsync(NotificationKeys.OrderRequest(id), me.UserId, ct);
             if (contactId is { } buyer)
             {
                 await ConfirmedForAsync(buyer, id, me.UserId, now, ct);
@@ -259,6 +262,7 @@ internal sealed partial class OrdersHandler(
         if (result.IsSuccess)
         {
             await audit.RecordAsync("order.rejected", ct);
+            await notificationCenter.ResolveAsync(NotificationKeys.OrderRequest(id), me.UserId, ct);
             if (FromAiChat(result.Value) is { } chat)
             {
                 await notifications.RejectedAsync(chat, result.Value.Number, ct);

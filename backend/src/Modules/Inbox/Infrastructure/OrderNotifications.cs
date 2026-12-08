@@ -20,10 +20,18 @@ internal sealed class OrderNotifications(
     ITeamDirectory team,
     ITenantContext tenant,
     InboxNotifier notifier,
+    InboxAlerts alerts,
     TimeProvider time) : IOrderNotifications
 {
-    public Task RequestCreatedAsync(Guid conversationId, Guid orderId, CancellationToken cancellationToken) =>
-        notifier.OrderRequestedAsync(tenant.TenantId, conversationId, orderId, cancellationToken);
+    public async Task RequestCreatedAsync(Guid conversationId, Guid orderId, CancellationToken cancellationToken)
+    {
+        await notifier.OrderRequestedAsync(tenant.TenantId, conversationId, orderId, cancellationToken);
+        var conversation = await db.Conversations.AsNoTracking().SingleOrDefaultAsync(c => c.Id == conversationId, cancellationToken);
+        if (conversation is not null)
+        {
+            await alerts.OrderRequestedAsync(conversation, orderId, cancellationToken);
+        }
+    }
 
     public Task ConfirmedAsync(Guid conversationId, ConfirmedOrderSummary order, CancellationToken cancellationToken) =>
         TellCustomerAsync(conversationId, italian => SummaryText(order, italian), $"order #{order.Number} was confirmed", cancellationToken);

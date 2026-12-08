@@ -99,6 +99,35 @@ public sealed class InboxRealtimeTests(AuthFixture fixture)
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await other.PostAsync($"/api/v1/conversations/{id}/typing")).StatusCode);
     }
 
+    /// <summary>The notification center's events ride on this hub (ADR 0036): a member's own go to that member only.</summary>
+    [Fact]
+    public async Task Notifications_reach_their_member_only_and_carry_ids_and_type_only()
+    {
+        var inbox = new InboxTests(fixture);
+        var notes = new InboxNotesTests(fixture);
+        var ownerEmail = AuthFixture.NewEmail();
+        var owner = Api.CreateApiClient();
+        var me = await (await owner.SignupAndVerifyAsync(Api.Emails, ownerEmail, "Almanaam")).Content.ReadFromJsonAsync<JsonElement>();
+        var workspace = me.GetProperty("workspace").GetProperty("id").GetString()!;
+        var (member, memberId) = await notes.MemberOfAsync(owner);
+        var memberEmail = (await member.Http.GetFromJsonAsync<JsonElement>("/api/v1/me")).GetProperty("user").GetProperty("email").GetString()!;
+        var id = (await inbox.ReceiveAsync(workspace, "visitor-notify", "Ciao")).ConversationId;
+
+        await using var ownerDashboard = await ConnectAsync(ownerEmail);
+        await using var memberDashboard = await ConnectAsync(memberEmail);
+        var ownerHeard = Listen(ownerDashboard, "notificationCreated");
+        var memberHeard = Listen(memberDashboard, "notificationCreated");
+
+        await owner.PostAsync($"/api/v1/conversations/{id}/notes", new { text = "@Luca please call her", mentionedUserIds = new[] { memberId } });
+
+        var payload = await memberHeard.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal("mention", payload.GetProperty("type").GetString());
+        Assert.True(Guid.TryParse(payload.GetProperty("notificationId").GetString(), out _));
+        Assert.Equal(2, payload.EnumerateObject().Count());
+        await Task.Delay(TimeSpan.FromSeconds(1));
+        Assert.False(ownerHeard.Task.IsCompleted, "A member heard another member's notification.");
+    }
+
     [Fact]
     public async Task Hub_needs_a_session()
     {

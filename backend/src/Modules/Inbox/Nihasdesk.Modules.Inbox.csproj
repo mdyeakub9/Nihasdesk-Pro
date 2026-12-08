@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\BuildingBlocks\Infrastructure\Nihasdesk.Infrastructure.csproj" />
     <!-- Only the Contracts of these modules are reachable: everything else in them is internal. -->
     <ProjectReference Include="..\Identity\Nihasdesk.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Notifications\Nihasdesk.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Contacts\Nihasdesk.Modules.Contacts.csproj" />
     <ProjectReference Include="..\Commerce\Nihasdesk.Modules.Commerce.csproj" />
   </ItemGroup>
