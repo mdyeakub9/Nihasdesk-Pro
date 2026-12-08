@@ -18,7 +18,7 @@ public sealed class PushProbe(NihasdeskApiFactory api)
         var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
         var protection = scope.ServiceProvider.GetRequiredService<PushProtection>();
         var rows = await db.PushDeliveries.AsNoTracking().OrderBy(d => d.CreatedAt).ToListAsync();
-        return [.. rows.Select(r => new QueuedPush(r.UserId, r.Urgent, JsonDocument.Parse(protection.PayloadJson(r.ProtectedPayload)).RootElement.Clone()))];
+        return [.. rows.Select(r => new QueuedPush(r.UserId, r.Urgent, JsonElement.Parse(protection.PayloadJson(r.ProtectedPayload))))];
     }
 
     /// <summary>Stored browsers of a workspace.</summary>
