@@ -127,7 +127,7 @@ export const listLimit = 100;
 const path = (id: string) => `/api/v1/conversations/${encodeURIComponent(id)}`;
 
 /** Fields the list needs per user; filled in by the hooks (the API sends IDs, not names for the viewer). */
-type Raw<T> = Omit<T, 'assignedToMe'> & { assigneeId: string | null };
+type Raw<T> = Omit<T, 'assignedToMe'>;
 
 function toSummary(c: ApiConversationSummary): Raw<ConversationSummary> {
   return {
@@ -241,10 +241,10 @@ export function useConversations() {
     queryKey: inboxKeys.list(),
     queryFn: listConversations,
     select: (list): ConversationSummary[] =>
-      list.map(({ assigneeId, ...c }) => ({
+      list.map((c) => ({
         ...c,
         contactName: viewer.name(c.contactName),
-        assignedToMe: !!assigneeId && assigneeId === viewer.userId,
+        assignedToMe: !!c.assigneeId && c.assigneeId === viewer.userId,
       })),
   });
 }
@@ -300,6 +300,18 @@ export function useUpdateConversation(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (patch: ConversationPatch) => apiPatch(path(id), patch),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: inboxKeys.all }),
+  });
+}
+
+/**
+ * Assigns the conversation to a team member, or to nobody with null (ADR 0016). The server checks that
+ * the member is in this workspace and tells them. The AI keeps answering if it was (owner, Issue 179).
+ */
+export function useAssignConversation(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string | null) => apiPut(`${path(id)}/assignee`, { userId }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: inboxKeys.all }),
   });
 }

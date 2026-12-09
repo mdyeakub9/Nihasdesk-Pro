@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ContactAvatar } from '../../components/ContactAvatar';
 import { formatAge } from '../../lib/format';
+import { OwnerBadge } from '../leads/LeadMenus';
+import { useMembers } from '../team/api';
 import { useConversations } from './api';
 import { mediaPreviewKey } from './media';
 import {
@@ -18,9 +20,12 @@ import { channels, type ConversationSummary } from './types';
 function ConversationRow({
   conversation,
   selected,
+  assigneeName,
 }: {
   conversation: ConversationSummary;
   selected: boolean;
+  /** Shown as initials; null when nobody is assigned. */
+  assigneeName: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'en';
@@ -76,6 +81,12 @@ function ConversationRow({
                 {t('inbox.ai')}
               </span>
             )}
+            {assigneeName && (
+              <span title={t('inbox.assignedTo', { name: assigneeName })} className="shrink-0">
+                <OwnerBadge name={assigneeName} />
+                <span className="sr-only">{t('inbox.assignedTo', { name: assigneeName })}</span>
+              </span>
+            )}
             {conversation.unread && (
               <span className="size-2 shrink-0 rounded-full bg-primary">
                 <span className="sr-only">{t('inbox.unread')}</span>
@@ -100,6 +111,7 @@ export function ConversationList({
 }) {
   const { t } = useTranslation();
   const { data: conversations = [], isPending } = useConversations();
+  const { data: members = [] } = useMembers();
 
   const visible = filterConversations(conversations, filters);
   const inView = filterConversations(conversations, { ...defaultFilters, view: filters.view });
@@ -170,6 +182,11 @@ export function ConversationList({
                 key={conversation.id}
                 conversation={conversation}
                 selected={conversation.id === selectedId}
+                assigneeName={
+                  (conversation.assigneeId &&
+                    members.find((m) => m.userId === conversation.assigneeId)?.name) ||
+                  null
+                }
               />
             ))}
           </ul>

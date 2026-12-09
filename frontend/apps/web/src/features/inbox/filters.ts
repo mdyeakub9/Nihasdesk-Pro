@@ -1,7 +1,7 @@
 import { channels, type Channel, type ConversationSummary } from './types';
 
 /** Inbox menu views (ADR 0033, Intercom-style): one is picked at a time, then a channel narrows it. */
-export const inboxViews = ['mine', 'open', 'unread', 'waiting', 'ai', 'done'] as const;
+export const inboxViews = ['mine', 'unassigned', 'open', 'unread', 'waiting', 'ai', 'done'] as const;
 export type InboxView = (typeof inboxViews)[number];
 
 export type InboxFilters = {
@@ -17,6 +17,8 @@ export function inView(conversation: ConversationSummary, view: InboxView) {
   switch (view) {
     case 'mine':
       return open && conversation.assignedToMe;
+    case 'unassigned':
+      return open && !conversation.assigneeId;
     case 'open':
       return open;
     case 'unread':

@@ -1,11 +1,14 @@
-import { Badge, cn, Switch } from '@nihasdesk/ui';
-import { ShoppingBag } from 'lucide-react';
+import { Badge, cn, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Switch } from '@nihasdesk/ui';
+import { ChevronDown, ShoppingBag } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChannelIcon } from '../../components/ChannelIcon';
 import { ContactAvatar } from '../../components/ContactAvatar';
 import { formatAge, formatDay, formatTime, languageName } from '../../lib/format';
 import { useUpdateConversation } from './api';
+import { useAssign, useAssigneeName } from './assign';
+import { AssigneeMenuItems } from './Assignee';
+import { OwnerBadge } from '../leads/LeadMenus';
 import { ConversationOrderCount, ConversationOrders } from './ConversationOrders';
 import { NoteCount, TeamNotes } from './TeamNotes';
 import { LeadSnapshot } from '../leads/LeadSnapshot';
@@ -67,6 +70,43 @@ function Interests({ lead }: { lead: LeadInfo }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Who works on this chat, as a pill that opens the team (Issue 179); the same choices as the ··· menu. */
+function AssigneePicker({ conversation }: { conversation: Conversation }) {
+  const { t } = useTranslation();
+  const assign = useAssign(conversation.id);
+  const name = useAssigneeName(conversation.assigneeId);
+  const label = name ?? t('conversation.nobody');
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={t('conversation.changeAssignee', { assignee: label })}
+          className={cn(
+            'inline-flex h-7 max-w-full items-center gap-1.5 rounded-full border pr-2 pl-1 text-xs hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            !name && 'text-muted-foreground',
+          )}
+        >
+          <OwnerBadge name={name} />
+          <span className="truncate">{label}</span>
+          <ChevronDown className="size-3 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-60">
+          <AssigneeMenuItems
+            current={conversation.assigneeId}
+            disabled={assign.pending}
+            onPick={assign.pick}
+          />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {assign.error && (
+        <p role="alert" className="mt-1.5 text-xs text-destructive">
+          {assign.error}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -155,6 +195,10 @@ export function CustomerPanel({ conversation }: { conversation: Conversation }) 
 
       <Section title={t('customer.teamNote')} aside={<NoteCount conversationId={conversation.id} />}>
         <TeamNotes conversationId={conversation.id} />
+      </Section>
+
+      <Section title={t('customer.assignedTo')}>
+        <AssigneePicker conversation={conversation} />
       </Section>
 
       <Section title={t('customer.aiOrPerson')}>

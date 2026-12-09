@@ -154,6 +154,7 @@
     "newestFirst": "Newest first",
     "views": {
       "mine": "Assigned to me",
+      "unassigned": "Unassigned",
       "open": "All open",
       "unread": "Unread",
       "waiting": "Waiting for team",
@@ -167,7 +168,8 @@
       "text": "Pick a conversation from the list to read it, reply or take over from the AI."
     },
     "unknownCustomer": "Unknown customer",
-    "noMatchesText": "Try another search or filter."
+    "noMatchesText": "Try another search or filter.",
+    "assignedTo": "Assigned to {{name}}"
   },
   "conversation": {
     "notFound": "Conversation not found",
@@ -188,7 +190,12 @@
     "linkCopyFailed": "Couldn't copy the link",
     "aiOff": "Turn AI off for this chat",
     "aiOn": "Turn AI on for this chat",
-    "assignTo": "Assign to…"
+    "assignTo": "Assign to",
+    "assignMe": "{{name}} (you)",
+    "unassign": "Unassign",
+    "nobody": "Nobody",
+    "changeAssignee": "Change who is assigned, now: {{assignee}}",
+    "assignFailed": "Couldn't change who is assigned. Try again."
   },
   "message": {
     "history": "Messages",
@@ -306,7 +313,8 @@
     "email": "Email",
     "firstSeen": "First seen",
     "lastActive": "Last active",
-    "ago": "{{age}} ago"
+    "ago": "{{age}} ago",
+    "assignedTo": "Assigned to"
   },
   "leadStatus": {
     "new": "New lead",

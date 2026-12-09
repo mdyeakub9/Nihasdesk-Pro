@@ -10,6 +10,7 @@ const base: ConversationSummary = {
   responder: 'ai',
   unread: false,
   assignedToMe: false,
+  assigneeId: null,
   leadStatus: 'new',
   preview: 'Is this available in black?',
   lastMessageAt: '2026-10-26T14:28:00Z',
@@ -25,10 +26,18 @@ const list: ConversationSummary[] = [
     status: 'waiting',
     unread: true,
     assignedToMe: true,
+    assigneeId: 'me',
     channel: 'instagram',
   },
   { ...base, id: 'd', contactName: 'Chiara Esposito', status: 'done', unread: true, channel: 'whatsapp' },
-  { ...base, id: 'h', contactName: 'Marco Romano', preview: 'Thanks!', responder: 'human' },
+  {
+    ...base,
+    id: 'h',
+    contactName: 'Marco Romano',
+    preview: 'Thanks!',
+    responder: 'human',
+    assigneeId: 'luca',
+  },
 ];
 
 const ids = (result: ConversationSummary[]) => result.map((c) => c.id);
@@ -47,6 +56,10 @@ describe('filterConversations', () => {
     expect(ids(filterConversations(list, { ...defaultFilters, view: 'ai' }))).toEqual(['x', 'w']);
   });
 
+  it('unassigned shows open conversations nobody is assigned to', () => {
+    expect(ids(filterConversations(list, { ...defaultFilters, view: 'unassigned' }))).toEqual(['x']);
+  });
+
   it('combines view, channel and search', () => {
     expect(ids(filterConversations(list, { ...defaultFilters, channel: 'instagram' }))).toEqual(['w']);
     expect(ids(filterConversations(list, { view: 'done', channel: 'whatsapp', query: '' }))).toEqual(['d']);
@@ -54,7 +67,15 @@ describe('filterConversations', () => {
   });
 
   it('counts every view, and channels inside a view', () => {
-    expect(countByView(list)).toEqual({ mine: 1, open: 3, unread: 1, waiting: 1, ai: 2, done: 1 });
+    expect(countByView(list)).toEqual({
+      mine: 1,
+      unassigned: 1,
+      open: 3,
+      unread: 1,
+      waiting: 1,
+      ai: 2,
+      done: 1,
+    });
     expect(countByChannel(list, 'open')).toEqual({ messenger: 2, instagram: 1, whatsapp: 0 });
   });
 });

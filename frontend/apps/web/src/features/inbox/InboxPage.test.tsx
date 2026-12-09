@@ -58,6 +58,9 @@ describe('Inbox', () => {
     await userEvent.click(within(menu).getByRole('button', { name: /^Assigned to me/ }));
     expect(names(list)).toEqual(['Giulia Rossi']);
 
+    await userEvent.click(within(menu).getByRole('button', { name: /^Unassigned\s*5/ }));
+    expect(names(list)).not.toContain('Giulia Rossi');
+
     await userEvent.click(within(menu).getByRole('button', { name: /^Handled by AI\s*5/ }));
     expect(names(list)).not.toContain('Sofia Conti');
 
@@ -265,7 +268,7 @@ describe('Inbox', () => {
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/inbox/c-giulia`);
   });
 
-  it('turns the AI off for one chat from the ··· menu, which hands it to the team; Assign to… waits', async () => {
+  it('turns the AI off for one chat from the ··· menu, which hands it to the team', async () => {
     const { fetchMock } = fakeInboxApi();
     await renderApp('/inbox/c-giulia');
 
@@ -282,9 +285,56 @@ describe('Inbox', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Conversation actions' }));
     const menu = screen.getByRole('menu', { name: 'Conversation actions' });
     expect(within(menu).getByRole('menuitem', { name: 'Turn AI on for this chat' })).toBeInTheDocument();
-    const assign = within(menu).getByRole('menuitem', { name: 'Assign to…' });
-    expect(assign).toHaveAttribute('aria-disabled', 'true');
-    expect(assign).toHaveAccessibleDescription('Coming soon');
+  });
+
+  it('assigns a chat to a member from the ··· menu and unassigns it from the details', async () => {
+    const { fetchMock } = fakeInboxApi();
+    await renderApp('/inbox/c-giulia');
+    const assignee = () => callsTo(fetchMock, '/api/v1/conversations/c-giulia/assignee').map((c) => c.body);
+
+    // Giulia is assigned to the viewer: first in the list, ticked, and shown in the details.
+    expect(
+      await screen.findByRole('button', { name: 'Change who is assigned, now: Md Yeakub' }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Conversation actions' }));
+    const menu = screen.getByRole('menu', { name: 'Conversation actions' });
+    const [me, luca, unassign] = within(menu).getAllByRole('menuitem').slice(-3);
+    expect(me).toHaveAccessibleName(/^Md Yeakub \(you\)\s*current$/);
+    expect(luca).toHaveAccessibleName('Luca Neri');
+    expect(unassign).toHaveAccessibleName('Unassign');
+
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Luca Neri' }));
+    expect(
+      await screen.findByRole('button', { name: 'Change who is assigned, now: Luca Neri' }),
+    ).toBeInTheDocument();
+    // Assigning leaves the AI as it was.
+    expect(callsTo(fetchMock, '/api/v1/conversations/c-giulia').filter((c) => c.body)).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Change who is assigned, now: Luca Neri' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Unassign' }));
+    expect(
+      await screen.findByRole('button', { name: 'Change who is assigned, now: Nobody' }),
+    ).toBeInTheDocument();
+    expect(assignee()).toEqual([{ userId: 'u-2' }, { userId: null }]);
+  });
+
+  it('says so when the server refuses the assignment', async () => {
+    fakeInboxApi({
+      routes: {
+        'PUT /api/v1/conversations/c-giulia/assignee': () => problem(400, 'conversation.assignee_not_member'),
+      },
+    });
+    await renderApp('/inbox/c-giulia');
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Change who is assigned, now: Md Yeakub' }),
+    );
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Luca Neri' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't change who is assigned. Try again.");
+    expect(
+      screen.getByRole('button', { name: 'Change who is assigned, now: Md Yeakub' }),
+    ).toBeInTheDocument();
   });
 
   it('opens the details over the chat on narrower screens with the Details button', async () => {

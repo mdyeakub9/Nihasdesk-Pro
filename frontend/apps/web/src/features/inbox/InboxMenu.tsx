@@ -7,6 +7,7 @@ import {
   Mail,
   Sparkles,
   UserRound,
+  UserRoundX,
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -18,6 +19,7 @@ import { channels } from './types';
 
 const viewIcons: Record<InboxView, LucideIcon> = {
   mine: UserRound,
+  unassigned: UserRoundX,
   open: Inbox,
   unread: Mail,
   waiting: Hourglass,
