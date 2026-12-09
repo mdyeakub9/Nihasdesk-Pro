@@ -3,3 +3,23 @@
 
 /* Tailwind scans the shared UI package for class names. */
 @source '../../../packages/ui/src';
+
+/*
+ * The inbox message area only (Issue 186): faint shop doodles on its flat background, no gradient.
+ * The tile is a mask, so the colour is the --chat-doodle token (light and dark). It sits on the
+ * non-scrolling wrapper, so the doodles stay still while the messages scroll over them.
+ */
+@utility chat-doodles {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--chat-doodle);
+    mask: url('./assets/chat-doodles.svg') 0 0 / 216px 216px repeat;
+  }
+}

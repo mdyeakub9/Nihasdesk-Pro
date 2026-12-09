@@ -84,12 +84,12 @@ function MessageItem({
         <ContactAvatar name={contactName} size="xs" />
         <div className="flex min-w-0 flex-col items-start gap-1">
           {message.attachments && (
-            <div className="rounded-2xl rounded-bl-sm bg-subtle p-1.5">
+            <div className="rounded-2xl rounded-bl-sm border bg-surface p-1.5">
               <MessageMedia attachments={message.attachments} />
             </div>
           )}
           {/* A media-only message has no text (ADR 0031); old rows still read "[attachment]". */}
-          {message.text && <p className={cn(bubble, 'rounded-bl-sm bg-subtle')}>{message.text}</p>}
+          {message.text && <p className={cn(bubble, 'rounded-bl-sm border bg-surface')}>{message.text}</p>}
           <time dateTime={message.sentAt} className="text-2xs text-muted-foreground">
             {time}
           </time>
@@ -200,45 +200,48 @@ export function MessageList({ conversation }: { conversation: Conversation }) {
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [lastId]);
 
+  // The doodles sit on this wrapper, which doesn't scroll, so they stay still behind the messages.
   return (
-    <ol
-      aria-label={t('message.history')}
-      className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto bg-subtle/40 px-5 py-4.5"
-    >
-      {conversation.olderCursor && (
-        <li className="flex justify-center">
-          <Button
-            size="sm"
-            variant="ghost"
-            disabled={older.isPending}
-            onClick={() => conversation.olderCursor && older.mutate(conversation.olderCursor)}
-          >
-            {t('message.loadOlder')}
-          </Button>
-        </li>
-      )}
-      {messages.map((message, index) => {
-        const previous = messages[index - 1];
-        const newDay = !previous || !isSameDay(previous.sentAt, message.sentAt);
-        return (
-          <Fragment key={message.id}>
-            {newDay && (
-              <li className="my-1 self-center rounded-full bg-subtle px-2.5 py-0.5 text-2xs text-secondary-foreground">
-                {isSameDay(message.sentAt, today)
-                  ? t('message.today', { date: formatDay(message.sentAt, language) })
-                  : formatDay(message.sentAt, language)}
-              </li>
-            )}
-            <MessageItem
-              message={message}
-              contactName={conversation.contactName}
-              conversationId={conversation.id}
-              aiReply={rated.get(message.id)}
-            />
-          </Fragment>
-        );
-      })}
-      <li ref={endRef} aria-hidden="true" />
-    </ol>
+    <div className="chat-doodles flex min-h-0 flex-1 flex-col bg-subtle/40">
+      <ol
+        aria-label={t('message.history')}
+        className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-5 py-4.5"
+      >
+        {conversation.olderCursor && (
+          <li className="flex justify-center">
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={older.isPending}
+              onClick={() => conversation.olderCursor && older.mutate(conversation.olderCursor)}
+            >
+              {t('message.loadOlder')}
+            </Button>
+          </li>
+        )}
+        {messages.map((message, index) => {
+          const previous = messages[index - 1];
+          const newDay = !previous || !isSameDay(previous.sentAt, message.sentAt);
+          return (
+            <Fragment key={message.id}>
+              {newDay && (
+                <li className="my-1 self-center rounded-full border bg-surface px-2.5 py-0.5 text-2xs text-secondary-foreground">
+                  {isSameDay(message.sentAt, today)
+                    ? t('message.today', { date: formatDay(message.sentAt, language) })
+                    : formatDay(message.sentAt, language)}
+                </li>
+              )}
+              <MessageItem
+                message={message}
+                contactName={conversation.contactName}
+                conversationId={conversation.id}
+                aiReply={rated.get(message.id)}
+              />
+            </Fragment>
+          );
+        })}
+        <li ref={endRef} aria-hidden="true" />
+      </ol>
+    </div>
   );
 }
