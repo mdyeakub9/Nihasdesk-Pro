@@ -12,6 +12,7 @@ export {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from './components/dialog';
 export {
   DropdownMenu,

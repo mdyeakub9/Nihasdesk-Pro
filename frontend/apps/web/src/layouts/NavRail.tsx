@@ -1,4 +1,12 @@
-import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@nihasdesk/ui';
+import {
+  cn,
+  Dialog,
+  DialogTrigger,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@nihasdesk/ui';
 import {
   ChartColumn,
   Inbox,
@@ -12,7 +20,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useMatch, useResolvedPath } from 'react-router';
 import { Logo } from '../components/Logo';
@@ -20,6 +28,8 @@ import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
 import { ApiStatus } from '../features/health/ApiStatus';
 import { NotificationBell } from '../features/notifications/NotificationBell';
+import { findSection } from '../features/settings/areas';
+import { SettingsChooserContent } from '../features/settings/SettingsChooser';
 import { useUiStore } from '../stores/ui-store';
 import { SidebarItemContent } from './sidebarItem';
 import { sidebarItemClass } from './sidebarItemClass';
@@ -55,6 +65,42 @@ function SidebarLink({ to, label, icon, count, collapsed }: NavItem & { collapse
       <TooltipTrigger asChild>{link}</TooltipTrigger>
       <TooltipContent side="right">{t(label)}</TooltipContent>
     </Tooltip>
+  );
+}
+
+/**
+ * Settings opens the chooser first (Issue 183): Workspace, Profile or Organization settings. So the
+ * entry is a button that opens a dialog, lit while a settings page is open.
+ */
+function SettingsEntry({ collapsed }: { collapsed: boolean }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const closeSidebar = useUiStore((state) => state.closeSidebar);
+  const section = useMatch('/settings/:section/*')?.params.section;
+  const onSettings = section !== undefined;
+  const trigger = (
+    <DialogTrigger className={sidebarItemClass(collapsed, onSettings || open)}>
+      <SidebarItemContent icon={Settings} label={t('nav.settings')} collapsed={collapsed} />
+    </DialogTrigger>
+  );
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      {collapsed ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+          <TooltipContent side="right">{t('nav.settings')}</TooltipContent>
+        </Tooltip>
+      ) : (
+        trigger
+      )}
+      <SettingsChooserContent
+        current={findSection(section)?.area}
+        onChoose={() => {
+          setOpen(false);
+          closeSidebar();
+        }}
+      />
+    </Dialog>
   );
 }
 
@@ -132,7 +178,7 @@ export function NavRail() {
             </Fragment>
           ))}
           <div className="flex-1" />
-          <SidebarLink to="/settings" label="nav.settings" icon={Settings} collapsed={collapsed} />
+          <SettingsEntry collapsed={collapsed} />
         </nav>
         <div className={cn('mx-2 flex border-t py-2', collapsed && 'md:justify-center')}>
           <UserMenu collapsed={collapsed} />

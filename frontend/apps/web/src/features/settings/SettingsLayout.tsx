@@ -1,6 +1,8 @@
 import {
   Button,
   cn,
+  Dialog,
+  DialogTrigger,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -8,85 +10,58 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@nihasdesk/ui';
-import {
-  BookOpen,
-  Check,
-  ChevronDown,
-  MessageSquare,
-  Shield,
-  SlidersHorizontal,
-  Sparkles,
-  Users,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useMatch } from 'react-router';
 import { useSession } from '../session/useSession';
-import type { Role } from '../session/types';
-
-type Section = {
-  to: string;
-  /** Key under `settings.` for the label and under `settings.intros.` for the line under the title. */
-  key: string;
-  icon: LucideIcon;
-  roles?: Role[];
-};
+import { areaFor, findSection } from './areas';
+import { SettingsChooserContent } from './SettingsChooser';
 
 /**
- * The settings menu (design canvas "Settings"), grouped by what a section belongs to. `roles` only
- * hides; the API decides. Organization, General and Profile join once they have a backend.
+ * The settings frame (design canvas "Settings · Workspace settings in groups"): the menu shows one
+ * area (Workspace or Profile settings) in groups, with Switch to open the chooser for another area.
  */
-const groups: { key: 'workspace' | 'profile'; sections: Section[] }[] = [
-  {
-    key: 'workspace',
-    sections: [
-      { to: 'team', key: 'team', icon: Users },
-      { to: 'channels', key: 'channels', icon: MessageSquare, roles: ['owner', 'admin'] },
-      { to: 'ai', key: 'ai', icon: Sparkles, roles: ['owner', 'admin'] },
-      { to: 'knowledge', key: 'knowledge', icon: BookOpen },
-      { to: 'saved-replies', key: 'savedReplies', icon: Zap },
-    ],
-  },
-  {
-    key: 'profile',
-    sections: [
-      { to: 'security', key: 'security', icon: Shield },
-      { to: 'preferences', key: 'preferences', icon: SlidersHorizontal },
-    ],
-  },
-];
-
-function find(to: string | undefined) {
-  for (const group of groups) {
-    const section = group.sections.find((s) => s.to === to);
-    if (section) return { group: group.key, section };
-  }
-  return undefined;
-}
-
 export function SettingsLayout() {
   const { t } = useTranslation();
   const { data: session } = useSession();
-  const visible = groups
-    .map((group) => ({
-      ...group,
-      sections: group.sections.filter(({ roles }) => !roles || (session && roles.includes(session.role))),
-    }))
-    .filter((group) => group.sections.length > 0);
+  const [switching, setSwitching] = useState(false);
   // The section in the menu, also on its sub-pages; the header only on the section's own page.
-  const current = find(useMatch('/settings/:section/*')?.params.section);
-  const page = find(useMatch('/settings/:section')?.params.section);
+  const current = findSection(useMatch('/settings/:section/*')?.params.section);
+  const page = findSection(useMatch('/settings/:section')?.params.section);
+  const areaKey = current?.area ?? 'workspace';
+  const area = areaFor(areaKey, session?.role);
+  const areaTitle = t(`settings.areas.${areaKey}.title`);
   const CurrentIcon = current?.section.icon;
   const currentLabel = current ? t(`settings.${current.section.key}`) : t('settings.sections');
 
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <div className="flex shrink-0 flex-col gap-3 border-b bg-subtle/50 p-4 md:w-60 md:gap-4.5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3 md:py-5.5">
-        <h1 className="px-2.5 text-lg font-bold tracking-tight">{t('nav.settings')}</h1>
+      <div className="relative flex shrink-0 flex-col gap-3 border-b bg-subtle/50 p-4 md:w-60 md:gap-4.5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3 md:py-5.5">
+        {/* Switch sits on the label's line, so the area's name gets the full width (it can be long in Italian). */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 md:pl-2.5">
+          <p className="col-start-1 row-start-1 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {t('nav.settings')}
+          </p>
+          <h1 className="col-span-2 row-start-2 text-base font-bold tracking-tight">{areaTitle}</h1>
+          <Dialog open={switching} onOpenChange={setSwitching}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="col-start-2 row-start-1 bg-surface"
+                aria-label={t('settings.switchLabel')}
+              >
+                <ArrowLeftRight aria-hidden="true" />
+                {t('settings.switch')}
+              </Button>
+            </DialogTrigger>
+            <SettingsChooserContent current={areaKey} onChoose={() => setSwitching(false)} />
+          </Dialog>
+        </div>
 
         <nav aria-label={t('settings.sections')} className="hidden flex-col gap-4.5 md:flex">
-          {visible.map((group) => (
+          {area.groups.map((group) => (
             <div
               key={group.key}
               role="group"
@@ -135,7 +110,7 @@ export function SettingsLayout() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-(--radix-dropdown-menu-trigger-width)">
-            {visible.map((group) => (
+            {area.groups.map((group) => (
               <DropdownMenuGroup key={group.key} aria-labelledby={`settings-menu-${group.key}`}>
                 <DropdownMenuLabel id={`settings-menu-${group.key}`}>
                   {t(`settings.groups.${group.key}`)}
@@ -161,7 +136,7 @@ export function SettingsLayout() {
           {page && (
             <header>
               <p className="mb-1 text-xs font-semibold text-secondary-foreground">
-                {t(`settings.groups.${page.group}`)}
+                {t(`settings.areas.${page.area}.title`)} · {t(`settings.groups.${page.group}`)}
               </p>
               <h2 className="text-xl font-bold tracking-tight">{t(`settings.${page.section.key}`)}</h2>
               <p className="mt-1 text-sm text-secondary-foreground">

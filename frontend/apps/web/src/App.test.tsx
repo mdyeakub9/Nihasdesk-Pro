@@ -93,7 +93,9 @@ describe('App', () => {
       );
       await userEvent.click(within(menu).getByRole('menuitem', { name: 'Workspace settings' }));
       expect(screen.queryByRole('menu')).not.toBeInTheDocument();
-      expect(await screen.findByRole('heading', { name: 'Settings', level: 1 })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { name: 'Workspace settings', level: 1 }),
+      ).toBeInTheDocument();
     });
 
     it('shows open counts in the navigation', async () => {
