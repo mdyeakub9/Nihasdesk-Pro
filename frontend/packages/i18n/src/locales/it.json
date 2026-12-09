@@ -287,7 +287,6 @@
   },
   "customer": {
     "title": "Dettagli cliente",
-    "labels": "Etichette",
     "teamNote": "Note del team",
     "leadHint": "Classificato dall'IA; il team può modificarlo.",
     "leadReason": {
@@ -841,6 +840,7 @@
     "ai": "Agente IA",
     "knowledge": "Info negozio",
     "savedReplies": "Risposte salvate",
+    "tags": "Etichette",
     "preferences": "Preferenze",
     "current": "Sezione delle impostazioni: {{section}}",
     "groups": {
@@ -856,6 +856,7 @@
       "ai": "L’IA risponde ai clienti dal tuo catalogo e dalle risposte che il team le ha insegnato.",
       "knowledge": "Cosa dice l’IA ai clienti su spedizioni, resi, pagamento e come contattarti.",
       "savedReplies": "Risposte pronte che il team inserisce scrivendo / nella casella di risposta. Non vengono mai inviate da sole.",
+      "tags": "Etichette che il team mette sui clienti, nella inbox e nei lead, per ritrovarli dopo. Owner e Admin le rinominano e le eliminano.",
       "security": "Password, accesso in due passaggi e dispositivi connessi.",
       "preferences": "Come vedi la dashboard."
     },
@@ -1405,6 +1406,22 @@
     "cancel": "Annulla",
     "count_one": "{{count}} nota",
     "count_other": "{{count}} note"
+  },
+  "tags": {
+    "loading": "Caricamento etichette…",
+    "empty": "Ancora nessuna etichetta",
+    "emptyText": "Crea etichette come “VIP” o “Ingrosso” e mettile sui clienti dalla inbox o dai lead.",
+    "leadCount_one": "{{count}} lead",
+    "leadCount_other": "{{count}} lead",
+    "rename": "Rinomina",
+    "renameTag": "Rinomina {{tag}}",
+    "delete": "Elimina",
+    "deleteTag": "Elimina {{tag}}",
+    "deleteConfirm": "Eliminare questa etichetta?",
+    "deleteConfirmUsed_one": "Eliminare questa etichetta? Viene tolta da {{count}} lead.",
+    "deleteConfirmUsed_other": "Eliminare questa etichetta? Viene tolta da {{count}} lead.",
+    "save": "Salva",
+    "cancel": "Annulla"
   },
   "savedReplies": {
     "title": "Risposte salvate",

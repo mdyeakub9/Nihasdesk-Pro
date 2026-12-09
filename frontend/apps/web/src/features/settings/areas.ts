@@ -4,6 +4,7 @@ import {
   Shield,
   SlidersHorizontal,
   Sparkles,
+  Tag,
   Users,
   Zap,
   type LucideIcon,
@@ -45,6 +46,7 @@ export const areas: Area[] = [
           { to: 'ai', key: 'ai', icon: Sparkles, roles: ['owner', 'admin'] },
           { to: 'knowledge', key: 'knowledge', icon: BookOpen },
           { to: 'saved-replies', key: 'savedReplies', icon: Zap },
+          { to: 'tags', key: 'tags', icon: Tag },
         ],
       },
       {

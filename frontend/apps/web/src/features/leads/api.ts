@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiGet, apiPost, apiPut } from '../../lib/api';
+import { ApiError, apiDelete, apiFetch, apiGet, apiPost, apiPut } from '../../lib/api';
 import { inboxKeys } from '../inbox/api';
 import type { Channel, ConversationSummary, ProductInterest } from '../inbox/types';
 import type { LeadStatus, LostReason } from './status';
@@ -171,6 +171,19 @@ export const useBulkLeads = () =>
 
 export const useCreateTag = () =>
   useLeadMutation((name: string) => apiPost<TagWithCount>('/api/v1/tags', { name }));
+
+/** Owner and Admin (docs/standards/permissions.md); the API checks the role again. */
+export const useRenameTag = () =>
+  useLeadMutation(({ id, name }: { id: string; name: string }) =>
+    apiPut<TagWithCount>(`/api/v1/tags/${encodeURIComponent(id)}`, { name }),
+  );
+
+/** Owner and Admin; removes the tag from every lead (the timeline keeps its name). */
+export const useDeleteTag = () =>
+  useLeadMutation((id: string) => apiDelete(`/api/v1/tags/${encodeURIComponent(id)}`));
+
+/** Rename and delete tags: Owner and Admin (docs/standards/permissions.md). */
+export const canManageTags = (role: string | undefined) => role === 'owner' || role === 'admin';
 
 /** The newest conversation of a lead, to open it in the inbox; null when there is none. */
 export async function latestConversationId(contactId: string): Promise<string | null> {

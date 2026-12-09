@@ -12,17 +12,9 @@ import {
 } from '@nihasdesk/ui';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { authErrorMessage, isErrorCode } from '../auth/errors';
+import { authErrorMessage } from '../auth/errors';
 import { useCreateTag, type TagWithCount } from './api';
-
-/** Names are unique in the workspace, ignoring case, up to 30 characters (ADR 0034 §4b). */
-export const tagNameMaxLength = 30;
-
-function tagError(error: unknown, t: (key: string) => string) {
-  if (isErrorCode(error, 'tag.exists')) return t('leads.tagErrors.exists');
-  if (isErrorCode(error, 'tag.limit')) return t('leads.tagErrors.limit');
-  return null;
-}
+import { tagError, tagNameMaxLength } from './tagErrors';
 
 /** Any member may create a tag (owner decision 1); `onCreated` gets it, e.g. to put it on the chosen leads. */
 export function NewTagDialog({

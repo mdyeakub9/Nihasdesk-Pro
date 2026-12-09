@@ -47,6 +47,7 @@ describe('Settings menu', () => {
       'AI agent',
       'Shop knowledge',
       'Saved replies',
+      'Tags',
     ]);
     expect(linkNames(within(nav).getByRole('group', { name: 'Channels' }))).toEqual(['Channels']);
   });
@@ -62,6 +63,7 @@ describe('Settings menu', () => {
     expect(linkNames(within(nav).getByRole('group', { name: 'Inbox & chat' }))).toEqual([
       'Shop knowledge',
       'Saved replies',
+      'Tags',
     ]);
     expect(within(nav).queryByRole('group', { name: 'Channels' })).not.toBeInTheDocument();
   });
