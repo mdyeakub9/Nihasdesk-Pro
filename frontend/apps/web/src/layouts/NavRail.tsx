@@ -1,6 +1,5 @@
 import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@nihasdesk/ui';
 import {
-  Bell,
   ChartColumn,
   Inbox,
   LayoutGrid,
@@ -13,14 +12,17 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useMatch, useResolvedPath } from 'react-router';
 import { Logo } from '../components/Logo';
 import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
 import { ApiStatus } from '../features/health/ApiStatus';
-import { isOpen, useNotifications } from '../features/notifications/api';
+import { NotificationBell } from '../features/notifications/NotificationBell';
 import { useUiStore } from '../stores/ui-store';
+import { SidebarItemContent } from './sidebarItem';
+import { sidebarItemClass } from './sidebarItemClass';
 import { UserMenu } from './UserMenu';
 import { WorkspaceMenu } from './WorkspaceMenu';
 
@@ -32,7 +34,7 @@ type NavItem = { to: string; label: string; icon: LucideIcon; count?: number };
  * The class is a plain string: the tooltip's Slot joins class names as strings and would turn
  * NavLink's class function into text.
  */
-function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { collapsed: boolean }) {
+function SidebarLink({ to, label, icon, count, collapsed }: NavItem & { collapsed: boolean }) {
   const { t } = useTranslation();
   const closeSidebar = useUiStore((state) => state.closeSidebar);
   const { pathname } = useResolvedPath(to);
@@ -42,25 +44,9 @@ function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { co
       to={to}
       end={to === '/'}
       onClick={closeSidebar}
-      className={cn(
-        'relative flex h-8.5 shrink-0 items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-secondary-foreground hover:bg-surface/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        collapsed && 'md:justify-center md:px-0',
-        isActive &&
-          'bg-surface font-semibold text-foreground shadow-sm ring-1 ring-foreground/5 hover:bg-surface hover:text-foreground',
-      )}
+      className={sidebarItemClass(collapsed, isActive)}
     >
-      <Icon className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      <span className={cn('flex-1 truncate', collapsed && 'md:sr-only')}>{t(label)}</span>
-      {count !== undefined && count > 0 && (
-        <span
-          className={cn(
-            'min-w-5 rounded-full bg-primary px-1.5 text-center text-2xs leading-4 font-semibold text-primary-foreground',
-            collapsed && 'md:absolute md:-top-1 md:-right-1 md:min-w-4 md:px-1',
-          )}
-        >
-          {count > 99 ? '99+' : count}
-        </span>
-      )}
+      <SidebarItemContent icon={icon} label={t(label)} count={count} collapsed={collapsed} />
     </NavLink>
   );
   if (!collapsed) return link;
@@ -80,7 +66,6 @@ function SidebarLink({ to, label, icon: Icon, count, collapsed }: NavItem & { co
 export function NavRail() {
   const { t } = useTranslation();
   const { data: conversations = [] } = useConversations();
-  const { data: notifications = [] } = useNotifications();
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleCollapsed = useUiStore((state) => state.toggleSidebarCollapsed);
   const closeSidebar = useUiStore((state) => state.closeSidebar);
@@ -88,12 +73,6 @@ export function NavRail() {
   const main: NavItem[] = [
     { to: '/', label: 'nav.overview', icon: LayoutGrid },
     { to: '/inbox', label: 'nav.inbox', icon: Inbox, count: countByView(conversations).open },
-    {
-      to: '/notifications',
-      label: 'nav.notifications',
-      icon: Bell,
-      count: notifications.filter(isOpen).length,
-    },
     { to: '/orders', label: 'nav.orders', icon: ShoppingBag },
     { to: '/leads', label: 'nav.leads', icon: Target },
     { to: '/customers', label: 'nav.customers', icon: Users },
@@ -146,7 +125,11 @@ export function NavRail() {
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1"
         >
           {main.map((item) => (
-            <SidebarLink key={item.to} {...item} collapsed={collapsed} />
+            <Fragment key={item.to}>
+              <SidebarLink {...item} collapsed={collapsed} />
+              {/* The bell opens its panel next to the sidebar; "See all" leads to the page. */}
+              {item.to === '/inbox' && <NotificationBell collapsed={collapsed} />}
+            </Fragment>
           ))}
           <div className="flex-1" />
           <SidebarLink to="/settings" label="nav.settings" icon={Settings} collapsed={collapsed} />

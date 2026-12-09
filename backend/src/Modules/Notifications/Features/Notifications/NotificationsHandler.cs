@@ -4,6 +4,7 @@ using Nihasdesk.Modules.Identity.Contracts;
 using Nihasdesk.Modules.Notifications.Contracts;
 using Nihasdesk.Modules.Notifications.Domain;
 using Nihasdesk.Modules.Notifications.Infrastructure;
+using Nihasdesk.Modules.Notifications.Infrastructure.Alerts;
 using Nihasdesk.SharedKernel;
 
 namespace Nihasdesk.Modules.Notifications.Features.Notifications;
@@ -33,6 +34,7 @@ internal sealed class NotificationsHandler(
         {
             "open" => rows.Where(r => r.Notification.RequiresAction && r.Notification.ResolvedAt == null
                 && (r.SnoozedUntil == null || r.SnoozedUntil <= now)),
+            "snoozed" => rows.Where(r => r.Notification.ResolvedAt == null && r.SnoozedUntil > now),
             "resolved" => rows.Where(r => r.Notification.ResolvedAt != null),
             _ => rows,
         };
@@ -40,6 +42,11 @@ internal sealed class NotificationsHandler(
         if (query.Type is { } type)
         {
             rows = rows.Where(r => r.Notification.Type == type);
+        }
+
+        if (query.ForMe == true)
+        {
+            rows = rows.Where(r => r.Notification.RecipientUserId == me);
         }
 
         if (query.Unread is { } unread)
@@ -68,13 +75,20 @@ internal sealed class NotificationsHandler(
     {
         var me = await MeAsync(ct);
         var now = time.GetUtcNow();
-        var awake = (await RowsAsync(me, ct)).Where(r => r.SnoozedUntil == null || r.SnoozedUntil <= now);
+        var rows = await RowsAsync(me, ct);
+        var awake = rows.Where(r => r.SnoozedUntil == null || r.SnoozedUntil <= now);
         var unread = await awake.CountAsync(r => r.ReadAt == null, ct);
         var open = awake.Where(r => r.Notification.RequiresAction && r.Notification.ResolvedAt == null);
+        var zone = AlertWindow.Zone((await db.Members.AsNoTracking().SingleOrDefaultAsync(m => m.UserId == me, ct))?.TimeZone);
+        var local = TimeZoneInfo.ConvertTime(now, zone);
+        // Npgsql writes timestamptz in UTC only.
+        var midnight = new DateTimeOffset(local.Date, zone.GetUtcOffset(local.Date)).ToUniversalTime();
         return new NotificationSummaryResponse(
             unread,
             await open.CountAsync(ct),
-            await open.CountAsync(r => r.Notification.RecipientUserId == me, ct));
+            await open.CountAsync(r => r.Notification.RecipientUserId == me, ct),
+            await rows.CountAsync(r => r.Notification.ResolvedAt == null && r.SnoozedUntil > now, ct),
+            await rows.CountAsync(r => r.Notification.ResolvedAt >= midnight, ct));
     }
 
     public async Task MarkReadAsync(MarkReadRequest request, CancellationToken ct)

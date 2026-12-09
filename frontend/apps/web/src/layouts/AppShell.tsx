@@ -7,6 +7,7 @@ import { MfaReminder } from '../features/account/MfaReminder';
 import { OfflineBanner } from '../features/health/ApiStatus';
 import { ReauthDialog } from '../features/account/ReauthDialog';
 import { MentionAlert } from '../features/inbox/MentionAlert';
+import { NotificationToast } from '../features/notifications/NotificationToast';
 import { useInboxRealtime } from '../features/inbox/realtime';
 import { OrderRequestAlert } from '../features/orders/OrderRequestAlert';
 import { useUiStore } from '../stores/ui-store';
@@ -70,6 +71,7 @@ export function AppShell() {
       <ReauthDialog />
       <MentionAlert />
       <OrderRequestAlert />
+      <NotificationToast />
     </div>
   );
 }

@@ -6,7 +6,6 @@ import { useSuggestionStore } from '../features/inbox/suggestions';
 import { useTypingStore } from '../features/inbox/typing';
 import { useOrderRequestStore } from '../features/orders/requests';
 import { resetCsrfToken } from '../lib/api';
-import { resetMockNotifications } from '../mocks/notifications';
 import { hub } from './signalr-mock';
 
 // findBy*/waitFor wait up to 3 s: whole-app renders can take over the 1 s default on a busy machine or CI.
@@ -30,7 +29,6 @@ Element.prototype.scrollIntoView ??= () => {};
 beforeEach(() => {
   resetCsrfToken();
   hub.reset();
-  resetMockNotifications();
   // Client-only inbox state lives in module stores: start each test empty.
   useDraftStore.setState({ drafts: {} });
   useTypingStore.setState({ typing: {} });

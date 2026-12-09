@@ -572,60 +572,151 @@
   },
   "notifications": {
     "title": "Notifiche",
-    "subtitle": "Sappi quando il team deve intervenire. L’IA gestisce le conversazioni di routine.",
-    "openInbox": "Apri inbox",
-    "summary": {
-      "title": "Riepilogo",
-      "actionNeeded": "Da gestire",
-      "assignedToYou": "Assegnate a te",
-      "aiReview": "Da rivedere per l'IA"
-    },
-    "view": "Stato delle notifiche",
-    "views": {
-      "open": "Da gestire",
-      "resolved": "Risolte",
-      "all": "Tutte"
-    },
-    "search": "Cerca clienti…",
+    "subtitle": "Ciò che richiede una persona. La maggior parte si chiude da sola quando il lavoro è fatto.",
+    "aCustomer": "Un cliente",
+    "someone": "Qualcuno",
+    "forYou": "Per te",
+    "unread": "Non letta",
+    "resolved": "Risolta",
+    "resolvedBy": "Risolta da {{name}}",
+    "ownerAlerted": "Titolare avvisato",
+    "reviewOrder": "Vedi ordine",
+    "openChat": "Apri chat",
+    "later": "Più tardi",
+    "close": "Chiudi",
+    "empty": "Sei in pari",
+    "emptyText": "L’IA sta rispondendo. Ti avvisiamo quando un cliente ha bisogno di una persona.",
+    "markAllRead": "Segna tutte come lette",
+    "seeAll": "Vedi tutte le notifiche",
+    "markRead": "Segna come lette",
+    "resolve": "Risolvi",
+    "resolveAll": "Risolvi tutte",
+    "resolveSelected": "Risolvi selezionate",
+    "selectAll": "Seleziona tutte",
+    "selected_one": "{{count}} selezionata",
+    "selected_other": "{{count}} selezionate",
+    "select": "Seleziona: {{title}}",
     "typeFilter": "Tipo di notifica",
     "allTypes": "Tutti i tipi",
-    "list": "Notifiche",
-    "selectAll": "Seleziona tutto",
-    "select": "Seleziona: {{title}}",
-    "resolveSelected": "Risolvi selezionate",
-    "resolve": "Risolvi",
-    "resolved": "Risolta",
-    "empty": "Sei in pari",
-    "showing": "{{shown}} di {{total}}",
-    "openingHint": "Aprire una conversazione non risolve la sua notifica.",
-    "assignedToYou": "Assegnata a te",
+    "view": "Viste delle notifiche",
+    "views": {
+      "action": "Serve una persona",
+      "mine": "Per te",
+      "mentions": "Menzioni",
+      "all": "Tutte",
+      "resolved": "Risolte"
+    },
+    "summary": {
+      "title": "Riepilogo",
+      "action": "Serve una persona",
+      "mine": "Per te",
+      "unread": "Non lette",
+      "closedToday": "Chiuse oggi"
+    },
+    "updates_one": "{{name}} · {{count}} aggiornamento",
+    "updates_other": "{{name}} · {{count}} aggiornamenti",
+    "show_one": "Mostra {{count}}",
+    "show_other": "Mostra {{count}}",
+    "hide_one": "Nascondi {{count}}",
+    "hide_other": "Nascondi {{count}}",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "loadMore": "Carica altre",
+    "openingHint": "Aprire una chat segna la notifica come letta, mai come risolta. Le notifiche risolte restano 90 giorni.",
+    "resolvedCount_one": "{{count}} notifica risolta",
+    "resolvedCount_other": "{{count}} notifiche risolte",
+    "snooze": "Posticipa",
+    "snoozeItem": "Posticipa: {{title}}",
+    "snoozeUntil": "Posticipa fino a",
+    "snoozeChoices": {
+      "hour": "Tra 1 ora",
+      "evening": "Stasera",
+      "tomorrow": "Domani"
+    },
+    "aside": "Posticipate e i tuoi avvisi",
+    "snoozed": "Posticipate",
+    "noneSnoozed": "Niente di posticipato.",
+    "backAt": "Torna alle {{time}} · l’hai posticipata tu",
+    "bringBack": "Riporta ora",
+    "alerts": {
+      "title": "Come vieni avvisato",
+      "on": "Attivo",
+      "off": "Spento",
+      "dnd": "Non disturbare",
+      "dndUntil": "Fino alle {{time}}: niente push né suoni",
+      "dndOff": "Spento: avvisi come sempre",
+      "quiet": "Ore di silenzio",
+      "quietOff": "Non impostate",
+      "quietDays": {
+        "every": "{{from}} – {{to}}, ogni giorno",
+        "weekdays": "{{from}} – {{to}}, giorni feriali",
+        "weekends": "{{from}} – {{to}}, fine settimana"
+      },
+      "missed": "Email per urgenze perse",
+      "missedDetail": "Dopo 10 minuti non letta",
+      "summary": "Riepilogo giornaliero",
+      "summaryDetail": "Email alle {{time}}"
+    },
+    "escalation": {
+      "title": "Nessuno l’ha presa?",
+      "text": "Un passaggio o una richiesta d’ordine non letti dopo 10 minuti vengono inviati al titolare via push ed email."
+    },
+    "dnd": {
+      "turnOn": "Non disturbare",
+      "onUntil": "Silenzio fino alle {{time}}",
+      "banner": "Non disturbare fino alle {{time}}. Niente push né suoni; le notifiche restano qui."
+    },
+    "bell": {
+      "show": "Mostra",
+      "unread": "Non lette",
+      "action": "Serve una persona",
+      "all": "Tutte",
+      "latest": "Ultime"
+    },
     "types": {
       "handoff": {
-        "title": "{{name}} vuole parlare con il team",
-        "description": "L'IA ha sospeso le risposte dopo che il cliente ha chiesto una persona.",
-        "label": "Passaggio al team",
-        "filter": "Passaggi al team"
-      },
-      "aiReview": {
-        "title": "L'IA ha bisogno di una risposta su: {{detail}}",
-        "description": "La knowledge base non copre questa domanda. Controlla prima di rispondere.",
-        "label": "Revisione IA",
-        "filter": "Revisione IA"
+        "label": "Passaggio",
+        "title": "{{name}} chiede una persona",
+        "detail": "L’IA ha passato la chat al team"
       },
       "orderRequest": {
-        "title": "Nuova richiesta d'ordine da {{name}}",
-        "description": "{{detail}} · pagamento alla consegna. Approvala prima che diventi un ordine.",
-        "label": "Richiesta d'ordine",
-        "filter": "Richieste d'ordine"
+        "label": "Richiesta d’ordine",
+        "title": "{{name}} · richiesta d’ordine",
+        "detail": "In attesa di approvazione"
+      },
+      "waitingTooLong": {
+        "label": "Attesa troppo lunga",
+        "title_one": "{{name}} aspetta da {{count}} minuto",
+        "title_other": "{{name}} aspetta da {{count}} minuti",
+        "titleNoTime": "{{name}} aspetta una risposta",
+        "detail": "Nessuno ha ancora risposto"
       },
       "hotLead": {
-        "title": "{{name}} è un lead caldo",
-        "description": "L'IA ha segnato questa conversazione come probabile acquisto.",
         "label": "Lead caldo",
-        "filter": "Lead caldi"
+        "title": "{{name}} è un lead caldo",
+        "detail": "Probabile acquisto"
+      },
+      "followUpDue": {
+        "label": "Follow-up",
+        "title": "Ricontatta {{name}}",
+        "detail": "Il follow-up che hai impostato è in scadenza"
+      },
+      "aiReview": {
+        "label": "IA non sicura",
+        "title": "L’IA non è sicura di come rispondere a {{name}}",
+        "detail": "Controlla la risposta prima che parta"
+      },
+      "mention": {
+        "label": "Menzione",
+        "title": "{{actor}} ti ha menzionato",
+        "detail": "In una nota su {{name}}"
+      },
+      "assigned": {
+        "label": "Assegnata a te",
+        "title": "{{actor}} ti ha assegnato {{name}}",
+        "detail": ""
       }
-    },
-    "emptyText": "Qui compaiono passaggi al team, richieste d’ordine, lead caldi e domande per te."
+    }
   },
   "auth": {
     "logout": "Esci",
