@@ -81,6 +81,9 @@ public sealed class NotificationTests(AuthFixture fixture)
         Assert.False(assigned.GetProperty("requiresAction").GetBoolean());
         Assert.Equal("Test Owner", assigned.GetProperty("actorName").GetString());
         Assert.Equal(1, (await SummaryAsync(member)).GetProperty("openForMe").GetInt32());
+        // "For you": the member's own, not the team's.
+        Assert.All(Items(await ListAsync(member, "?forMe=true")), n => Assert.True(n.GetProperty("forMe").GetBoolean()));
+        Assert.Equal(2, Items(await ListAsync(member, "?forMe=true")).Count);
 
         // The owner neither sees the member's handoff nor their assignment.
         Assert.Empty(Items(await ListAsync(owner)));
@@ -198,15 +201,22 @@ public sealed class NotificationTests(AuthFixture fixture)
         Assert.Equal(oldest, Assert.Single(Items(await ListAsync(owner, "?view=open"))).GetProperty("id").GetString());
         Assert.Equal(1, (await SummaryAsync(owner)).GetProperty("open").GetInt32());
         Assert.Equal(2, (await SummaryAsync(member)).GetProperty("open").GetInt32());
+        // The snoozed list and count are this member's alone.
+        Assert.Equal(newest, Assert.Single(Items(await ListAsync(owner, "?view=snoozed"))).GetProperty("id").GetString());
+        Assert.Equal(1, (await SummaryAsync(owner)).GetProperty("snoozed").GetInt32());
+        Assert.Empty(Items(await ListAsync(member, "?view=snoozed")));
         // Short, so the session stays alive.
         Api.Clock.Advance(TimeSpan.FromMinutes(11));
         Assert.Equal(2, Items(await ListAsync(owner, "?view=open")).Count);
+        Assert.Empty(Items(await ListAsync(owner, "?view=snoozed")));
+        Assert.Equal(0, (await SummaryAsync(owner)).GetProperty("resolvedToday").GetInt32());
 
         // Resolving is the team's: everyone sees it resolved, by whom.
         var resolve = await member.PostAsync($"{Path}/resolve", new { ids = new[] { newest, oldest, newest } });
         Assert.Equal(2, (await resolve.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("resolved").GetInt32());
         Assert.Empty(Items(await ListAsync(owner, "?view=open")));
         Assert.All(Items(await ListAsync(owner, "?view=resolved")), n => Assert.Equal("Luca", n.GetProperty("resolvedByName").GetString()));
+        Assert.Equal(2, (await SummaryAsync(owner)).GetProperty("resolvedToday").GetInt32());
     }
 
     [Fact]

@@ -564,60 +564,151 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "Know when your team needs to step in. The AI handles the routine conversations.",
-    "openInbox": "Open inbox",
-    "summary": {
-      "title": "Summary",
-      "actionNeeded": "Action needed",
-      "assignedToYou": "Assigned to you",
-      "aiReview": "AI needs review"
-    },
-    "view": "Notification status",
-    "views": {
-      "open": "Action needed",
-      "resolved": "Resolved",
-      "all": "All"
-    },
-    "search": "Search customers…",
+    "subtitle": "What needs a person. Most close themselves when the work is done.",
+    "aCustomer": "A customer",
+    "someone": "Someone",
+    "forYou": "For you",
+    "unread": "Unread",
+    "resolved": "Resolved",
+    "resolvedBy": "Resolved by {{name}}",
+    "ownerAlerted": "Owner alerted",
+    "reviewOrder": "Review order",
+    "openChat": "Open chat",
+    "later": "Later",
+    "close": "Close",
+    "empty": "You’re all caught up",
+    "emptyText": "The AI is answering. We’ll tell you when a customer needs a person.",
+    "markAllRead": "Mark all as read",
+    "seeAll": "See all notifications",
+    "markRead": "Mark read",
+    "resolve": "Resolve",
+    "resolveAll": "Resolve all",
+    "resolveSelected": "Resolve selected",
+    "selectAll": "Select all",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "select": "Select: {{title}}",
     "typeFilter": "Notification type",
     "allTypes": "All types",
-    "list": "Notifications",
-    "selectAll": "Select all",
-    "select": "Select: {{title}}",
-    "resolveSelected": "Resolve selected",
-    "resolve": "Resolve",
-    "resolved": "Resolved",
-    "empty": "You’re all caught up",
-    "showing": "Showing {{shown}} of {{total}}",
-    "openingHint": "Opening a conversation does not resolve its notification.",
-    "assignedToYou": "Assigned to you",
+    "view": "Notification views",
+    "views": {
+      "action": "Needs a person",
+      "mine": "For you",
+      "mentions": "Mentions",
+      "all": "All",
+      "resolved": "Resolved"
+    },
+    "summary": {
+      "title": "Summary",
+      "action": "Needs a person",
+      "mine": "For you",
+      "unread": "Unread",
+      "closedToday": "Closed today"
+    },
+    "updates_one": "{{name}} · {{count}} update",
+    "updates_other": "{{name}} · {{count}} updates",
+    "show_one": "Show {{count}}",
+    "show_other": "Show {{count}}",
+    "hide_one": "Hide {{count}}",
+    "hide_other": "Hide {{count}}",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "loadMore": "Load more",
+    "openingHint": "Opening a chat marks its notification read, never resolved. Resolved notifications are kept for 90 days.",
+    "resolvedCount_one": "{{count}} notification resolved",
+    "resolvedCount_other": "{{count}} notifications resolved",
+    "snooze": "Snooze",
+    "snoozeItem": "Snooze: {{title}}",
+    "snoozeUntil": "Snooze until",
+    "snoozeChoices": {
+      "hour": "In 1 hour",
+      "evening": "This evening",
+      "tomorrow": "Tomorrow"
+    },
+    "aside": "Snoozed and your alerts",
+    "snoozed": "Snoozed",
+    "noneSnoozed": "Nothing snoozed.",
+    "backAt": "Back at {{time}} · you snoozed it",
+    "bringBack": "Bring back now",
+    "alerts": {
+      "title": "How you are alerted",
+      "on": "On",
+      "off": "Off",
+      "dnd": "Do not disturb",
+      "dndUntil": "Until {{time}}: no push or sound",
+      "dndOff": "Off: alerts as usual",
+      "quiet": "Quiet hours",
+      "quietOff": "Not set",
+      "quietDays": {
+        "every": "{{from}} – {{to}}, every day",
+        "weekdays": "{{from}} – {{to}}, weekdays",
+        "weekends": "{{from}} – {{to}}, weekends"
+      },
+      "missed": "Missed urgent email",
+      "missedDetail": "After 10 minutes unread",
+      "summary": "Daily summary",
+      "summaryDetail": "Email at {{time}}"
+    },
+    "escalation": {
+      "title": "Nobody picked it up?",
+      "text": "A handoff or order request still unread after 10 minutes is sent to the owner by push and email."
+    },
+    "dnd": {
+      "turnOn": "Do not disturb",
+      "onUntil": "Quiet until {{time}}",
+      "banner": "Do not disturb until {{time}}. No push or sound; items still collect here."
+    },
+    "bell": {
+      "show": "Show",
+      "unread": "Unread",
+      "action": "Needs a person",
+      "all": "All",
+      "latest": "Latest"
+    },
     "types": {
       "handoff": {
-        "title": "{{name}} wants to speak with your team",
-        "description": "The AI paused its replies after the customer asked for a person.",
-        "label": "Human handoff",
-        "filter": "Human handoffs"
-      },
-      "aiReview": {
-        "title": "AI needs an answer about your {{detail}}",
-        "description": "The knowledge base does not cover this question. Review before replying.",
-        "label": "AI review",
-        "filter": "AI review"
+        "label": "Handoff",
+        "title": "{{name}} needs a person",
+        "detail": "The AI handed the chat to the team"
       },
       "orderRequest": {
-        "title": "New order request from {{name}}",
-        "description": "{{detail}} · cash on delivery. Approve it before it becomes an order.",
         "label": "Order request",
-        "filter": "Order requests"
+        "title": "{{name}} · order request",
+        "detail": "Waiting for approval"
+      },
+      "waitingTooLong": {
+        "label": "Waiting too long",
+        "title_one": "{{name}} has waited {{count}} minute",
+        "title_other": "{{name}} has waited {{count}} minutes",
+        "titleNoTime": "{{name}} is waiting for a reply",
+        "detail": "Nobody has replied yet"
       },
       "hotLead": {
-        "title": "{{name}} is a hot lead",
-        "description": "The AI marked this conversation as a likely buyer.",
         "label": "Hot lead",
-        "filter": "Hot leads"
+        "title": "{{name}} is a hot lead",
+        "detail": "Likely to buy"
+      },
+      "followUpDue": {
+        "label": "Follow-up due",
+        "title": "Follow up with {{name}}",
+        "detail": "The follow-up you set is due"
+      },
+      "aiReview": {
+        "label": "AI not sure",
+        "title": "The AI isn’t sure how to answer {{name}}",
+        "detail": "Check the answer before it goes out"
+      },
+      "mention": {
+        "label": "Mention",
+        "title": "{{actor}} mentioned you",
+        "detail": "In a note on {{name}}"
+      },
+      "assigned": {
+        "label": "Assigned to you",
+        "title": "{{actor}} assigned {{name}} to you",
+        "detail": ""
       }
-    },
-    "emptyText": "Handovers, order requests, hot leads and questions for you show up here."
+    }
   },
   "auth": {
     "logout": "Sign out",

@@ -31,7 +31,7 @@ IDs, the type, the channel and short facts written by code. Never message text, 
 The module defines `INotificationRealtime`; Inbox implements it on `InboxHub`, so the dashboard keeps one connection. Events carry IDs and the type only: `notificationCreated` `{ notificationId, type }` to the member or the workspace, and `notificationsChanged` `{}` to the workspace after a resolve.
 
 ### 6. API
-`/api/v1/notifications` for every member: list (views open / resolved / all, type, unread, keyset pages), summary (unread, open, open for me), mark read or unread (up to 100, or all), resolve (up to 100), snooze up to 7 days. Since PR 2 also `GET`/`PUT /preferences` (own settings), `PUT /do-not-disturb`, `GET /workspace-settings` (every member) and `PUT /workspace-settings` (owner and admin). Since PR 3 under `/push`: `GET /public-key`, `GET`/`POST /subscriptions`, `POST /subscriptions/remove` (by endpoint, from the browser), `DELETE /subscriptions/{id}`, `POST /test`; `/preferences` gains `showNamesOutside`. Each notification carries `escalatedAt`.
+`/api/v1/notifications` for every member: list (views open / snoozed / resolved / all, type, unread, `forMe`, keyset pages), summary (unread, open, open for me, snoozed, resolved since midnight in the member's time zone), mark read or unread (up to 100, or all), resolve (up to 100), snooze up to 7 days. Since PR 2 also `GET`/`PUT /preferences` (own settings), `PUT /do-not-disturb`, `GET /workspace-settings` (every member) and `PUT /workspace-settings` (owner and admin). Since PR 3 under `/push`: `GET /public-key`, `GET`/`POST /subscriptions`, `POST /subscriptions/remove` (by endpoint, from the browser), `DELETE /subscriptions/{id}`, `POST /test`; `/preferences` gains `showNamesOutside`. Each notification carries `escalatedAt`.
 
 ### 7. Timed work (PR 2)
 One background job in the API (so its realtime pushes reach dashboards), once a minute, each workspace in its own scope with its tenant set:
@@ -51,8 +51,11 @@ Each member chooses, per type, in app / push / email / sound (`notifications.eve
 - **Email** goes through the module's own outbox (`notifications.email_outbox`, ADR 0013), delivered by the Workers host; Italian or English by the member's language; links to the dashboard only.
 - `POST /push/test` queues a test push to the member's own browsers.
 
-### 10. Later PRs of the same plan
-The screens in PR 5 and 6 (design canvas: Notifications, Notifications bell, Settings · Notifications, approved 2026-12-08). Not built yet, because nothing raises them today: channel disconnected (no token-expiry detection yet), AI usage 80/100% (no metering yet), "AI not sure" (the AI gives no such signal yet). Hot lead and follow-up due are raised by the Leads work (Issue #157 PR 5a) through `INotificationCenter`.
+### 10. The screens (PR 5)
+The bell is the sidebar's Notifications entry with the unread count; it opens a panel (Radix popover) with the latest 20 (unread / needs a person / all), do not disturb for an hour, "Mark all as read" and the way to the page. The page has four counts (needs a person, for you, unread, closed today), five views (needs a person, for you, mentions, all, resolved), a type filter, days, select / mark read / resolve, snooze (in an hour, this evening, tomorrow 09:00), a customer's open work as one row ("Marco · 3 updates", resolve all), the snoozed list and a read-only view of the member's alert settings. Opening a notification marks it read, never resolved. Handoff, waiting too long, hot lead and follow-up due also show a toast with "Open chat" and "Later" (snooze an hour), not in do not disturb; mentions and order requests keep their own alerts. The dashboard reads everything again after `notificationCreated` / `notificationsChanged`.
+
+### 11. Later PRs of the same plan
+The Settings screen, sound and browser push sign-up in PR 6 (design canvas: Notifications, Notifications bell, Settings · Notifications, approved 2026-12-08). Not built yet, because nothing raises them today: channel disconnected (no token-expiry detection yet), AI usage 80/100% (no metering yet), "AI not sure" (the AI gives no such signal yet). Hot lead and follow-up due are raised by the Leads work (Issue #157 PR 5a) through `INotificationCenter`.
 
 ## Alternatives considered
 - **A recipient row per member for team notifications.** Needs the member list at creation time and misses members who join later; the read timestamp plus state rows do the same with fewer rows.

@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import { apiUrl, getCsrfToken } from '../../lib/api';
 import { useSession } from '../session/useSession';
 import { inboxKeys } from './api';
+import { notificationKeys } from '../notifications/api';
+import { useNotificationToastStore } from '../notifications/toast';
 import { useOrderRequestStore } from '../orders/requests';
 import { useMentionStore } from './mentions';
 import { useTypingStore } from './typing';
@@ -60,8 +62,19 @@ export function useInboxRealtime() {
           useTypingStore.getState().received(event.conversationId, event.userId);
         }
       });
+      // The notification center (ADR 0036): ID and type only; counts and lists are read again.
+      connection.on('notificationCreated', (event: { notificationId?: unknown; type?: unknown }) => {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        useNotificationToastStore.getState().received(event);
+      });
+      connection.on('notificationsChanged', () => {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+      });
       // Missed events while offline: reload everything once the connection is back.
-      connection.onreconnected(() => void queryClient.invalidateQueries({ queryKey: inboxKeys.all }));
+      connection.onreconnected(() => {
+        void queryClient.invalidateQueries({ queryKey: inboxKeys.all });
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+      });
 
       try {
         await connection.start();
