@@ -10,8 +10,9 @@ import type { TeamNotification } from './types';
 let state: { items: TeamNotification[] };
 let fetchMock: ReturnType<typeof fakeApi>;
 
-function today() {
-  return screen.findByRole('list', { name: 'Today' });
+/** The page has loaded. Items are grouped by day, so near midnight they may sit under Today or Yesterday. */
+function loaded() {
+  return screen.findByRole('link', { name: 'Sofia Conti needs a person' });
 }
 
 function rowOf(text: string) {
@@ -28,7 +29,8 @@ describe('Notifications page', () => {
 
   it('lists what needs a person by day, with links to the chat or the order', async () => {
     await renderApp('/notifications');
-    const list = await today();
+    await loaded();
+    const list = screen.getByRole('main');
 
     expect(within(list).getByRole('link', { name: 'Sofia Conti needs a person' })).toHaveAttribute(
       'href',
@@ -48,7 +50,7 @@ describe('Notifications page', () => {
 
   it('shows one customer’s open work as one row with its updates', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     const row = rowOf('Marco Romano · 2 updates');
     expect(within(row).getByText('Marco Romano is a hot lead')).toBeInTheDocument();
@@ -64,7 +66,7 @@ describe('Notifications page', () => {
 
   it('counts the work in the cards and the tabs', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     const summary = screen.getByRole('region', { name: 'Summary' });
     const card = (label: string) => within(summary).getByText(label).nextElementSibling;
@@ -77,7 +79,7 @@ describe('Notifications page', () => {
 
   it('resolving moves it to Resolved, with who resolved it', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     await userEvent.click(
       within(rowOf('Sofia Conti needs a person')).getByRole('button', { name: 'Resolve' }),
@@ -94,7 +96,7 @@ describe('Notifications page', () => {
 
   it('marks selected read and resolves selected in one go', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     await userEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
     expect(screen.getByText('5 selected')).toBeInTheDocument();
@@ -109,7 +111,7 @@ describe('Notifications page', () => {
 
   it('snoozes until later and brings it back from the Snoozed list', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     await userEvent.click(
       within(rowOf('Sofia Conti needs a person')).getByRole('button', {
@@ -128,7 +130,7 @@ describe('Notifications page', () => {
 
   it('filters by tab and type, and shows how the member is alerted', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     await userEvent.click(screen.getByRole('tab', { name: /Mentions/ }));
     expect(await screen.findByRole('link', { name: 'Luca Neri mentioned you' })).toBeInTheDocument();
@@ -146,7 +148,7 @@ describe('Notifications page', () => {
 
   it('marks all as read', async () => {
     await renderApp('/notifications');
-    await today();
+    await loaded();
 
     await userEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
 
