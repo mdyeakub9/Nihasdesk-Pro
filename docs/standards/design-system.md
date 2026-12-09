@@ -56,10 +56,16 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - The open conversation is **one panel**: the header across the top (Take over / Return to AI, Done, ··· menu), then the chat and its details.
   - From 1536px wide, the details are always beside the chat. Narrower, the header's Details button opens them over the chat, so the chat keeps its width.
   - **Three voices** in the chat, told apart by avatar, label, badge and bubble, never by colour alone:
-    - the customer on the left: illustrated avatar, grey bubble, time only;
+    - the customer on the left: illustrated avatar, white bubble with a border, time only;
     - the AI agent on the right: sparkle avatar, "Nihas AI" with an "AI agent" badge, white bubble with a brand border, "answered automatically";
     - a team member on the right: initials, name with a "Team" badge, brand-tinted bubble, delivery status.
-  - Bubbles are at most three quarters of the chat's width. Days are a small centred pill.
+  - Bubbles are at most three quarters of the chat's width. Days are a small centred white pill with a border.
+  - **Doodles behind the messages** (Issue 186; the owner chose them over dots, waves and sparkles):
+    - only the message area has a pattern. It is thin lucide shop icons (chat, bag, heart, sparkles, truck, gift, tag, star, package), spaced out and slightly turned, on the area's flat `bg-subtle/40`;
+    - no gradient and no glow. The colour is the `--chat-doodle` token: 9% brand in light, 11% in dark;
+    - the `chat-doodles` utility (`apps/web/src/styles.css`) uses the tile `assets/chat-doodles.svg` as a mask, so the colour stays a token. It sits on the non-scrolling wrapper, so the doodles stay still while messages scroll;
+    - everything on the pattern is opaque and white (bubbles, media, day pills), so text never sits on the icons;
+    - don't add patterns elsewhere: the rest of the dashboard stays plain.
   - **Voice notes** use our own player (`VoiceNote`), never the browser's `<audio controls>`, which looks different in every browser:
     - a round brand Play / Pause button (named "Play voice note" / "Pause voice note");
     - 28 bars that fill with the brand colour as it plays. The bars are a slider: click or drag to seek, arrow keys move 5 seconds, Home / End jump. Screen readers hear "0:12 of 0:34". The bars are decoration, the same pattern for the same file, not the real sound shape;

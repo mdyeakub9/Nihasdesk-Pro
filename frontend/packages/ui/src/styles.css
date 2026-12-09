@@ -30,6 +30,8 @@
   /* The only gradient: a soft glow in the canvas background. */
   --glow: rgba(167, 139, 250, 0.22);
   --glow-2: rgba(232, 121, 249, 0.14);
+  /* The inbox doodles behind the messages: a faint brand line, no gradient. */
+  --chat-doodle: color-mix(in oklab, var(--primary) 9%, transparent);
   /* Dimmed page behind dialogs and the phone drawer; strong for the photo viewer. */
   --overlay: rgba(17, 14, 26, 0.38);
   --overlay-strong: rgba(17, 14, 26, 0.82);
@@ -99,6 +101,7 @@
   --brand-softer: #1e1830;
   --glow: rgba(124, 58, 237, 0.22);
   --glow-2: rgba(192, 38, 211, 0.12);
+  --chat-doodle: color-mix(in oklab, var(--primary) 11%, transparent);
   --overlay: rgba(0, 0, 0, 0.6);
   --overlay-strong: rgba(0, 0, 0, 0.85);
 
