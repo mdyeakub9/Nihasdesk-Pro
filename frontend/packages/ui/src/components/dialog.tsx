@@ -14,6 +14,8 @@ import { cn } from '../lib/cn';
  */
 export const Dialog = DialogPrimitive.Root;
 export const DialogTitle = DialogPrimitive.Title;
+/** Opens the dialog; Radix returns focus to it on close (Escape, the close button). */
+export const DialogTrigger = DialogPrimitive.Trigger;
 
 export function DialogDescription({
   className,

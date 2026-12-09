@@ -844,8 +844,11 @@
     "preferences": "Preferenze",
     "current": "Sezione delle impostazioni: {{section}}",
     "groups": {
-      "workspace": "Workspace",
-      "profile": "Il tuo profilo"
+      "general": "Generale",
+      "inbox": "Inbox e chat",
+      "channels": "Canali",
+      "account": "Account",
+      "dashboard": "Questa dashboard"
     },
     "intros": {
       "team": "Invita le persone e scegli cosa possono fare.",
@@ -855,7 +858,27 @@
       "savedReplies": "Risposte pronte che il team inserisce scrivendo / nella casella di risposta. Non vengono mai inviate da sole.",
       "security": "Password, accesso in due passaggi e dispositivi connessi.",
       "preferences": "Come vedi la dashboard."
-    }
+    },
+    "areas": {
+      "workspace": {
+        "title": "Impostazioni del workspace",
+        "text": "Team, inbox e chat, l’AI e i canali di {{workspace}}."
+      },
+      "profile": {
+        "title": "Impostazioni del profilo",
+        "text": "La tua password, l’accesso in due passaggi e l’aspetto della dashboard."
+      },
+      "organization": {
+        "title": "Impostazioni dell’organizzazione",
+        "text": "Piano, fatturazione e i tuoi negozi. Solo il titolare le vede."
+      }
+    },
+    "chooser": {
+      "title": "Impostazioni",
+      "text": "Quali impostazioni vuoi aprire?"
+    },
+    "switch": "Cambia",
+    "switchLabel": "Cambia impostazioni"
   },
   "policies": {
     "title": "Regole del negozio",

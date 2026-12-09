@@ -844,8 +844,11 @@
     "preferences": "Preferences",
     "current": "Settings section: {{section}}",
     "groups": {
-      "workspace": "Workspace",
-      "profile": "Your profile"
+      "general": "General",
+      "inbox": "Inbox & chat",
+      "channels": "Channels",
+      "account": "Account",
+      "dashboard": "This dashboard"
     },
     "intros": {
       "team": "Invite people and choose what they can do.",
@@ -855,7 +858,27 @@
       "savedReplies": "Ready-made answers your team inserts by typing / in the reply box. Never sent by themselves.",
       "security": "Password, two-step sign-in and signed-in devices.",
       "preferences": "How the dashboard looks for you."
-    }
+    },
+    "areas": {
+      "workspace": {
+        "title": "Workspace settings",
+        "text": "Team, inbox and chat, the AI and channels for {{workspace}}."
+      },
+      "profile": {
+        "title": "Profile settings",
+        "text": "Your password, two-step sign-in and how the dashboard looks."
+      },
+      "organization": {
+        "title": "Organization settings",
+        "text": "Plan, billing and your shops. Only the owner sees this."
+      }
+    },
+    "chooser": {
+      "title": "Settings",
+      "text": "Which settings do you want to open?"
+    },
+    "switch": "Switch",
+    "switchLabel": "Switch settings"
   },
   "policies": {
     "title": "Shop policies",

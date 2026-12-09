@@ -123,11 +123,19 @@ _Status: draft. Owner: Yeakub (UI/UX). Visual direction: ADR 0033._
   - Each notification is its own card (`rounded-lg border`): checkbox, type pill (one width from `sm`, so titles line up), then the title and detail as one link, the age ("12m") and a solid Resolve. Resolved cards sit on `bg-subtle/60` with a green "Resolved".
   - Type pills: handoff amber, AI review and order request brand tint, hot lead `bg-destructive/10 text-destructive`.
   - There is no Notifications API yet, so the page shows its empty state outside tests.
-- **Settings** (design canvas "Settings"):
-  - A menu column (`md:w-60`, `bg-subtle/50`, border on its right) inside the page panel: the "Settings" title, then groups with a small uppercase heading. **Workspace:** Team, Channels, AI agent, Shop knowledge, Saved replies. **Your profile:** Security, Preferences. Channels and AI agent are hidden from Members (the API still decides).
+- **Settings** (design canvas "Settings", "Settings · chooser", "Settings · Workspace settings in groups"; Issue 183):
+  - Settings in the sidebar opens a **chooser** dialog first, not a page. It offers Workspace settings and Profile settings, as cards with a brand icon tile, a title and one line. A card is a link to the area's first page.
+    - Organization settings shows to the owner only, greyed with "Coming soon" and no link, until it has a backend.
+    - Links that already say where they go keep going straight to the page: the workspace menu's "Workspace settings" and the account menu's "Preferences".
+  - A menu column (`md:w-60`, `bg-subtle/50`, border on its right) inside the page panel shows **one area**. On top are a small "Settings" label, the area's name as the `h1`, and a **Switch** button that opens the chooser again, with the open area marked.
+  - The area's groups each have a small uppercase heading:
+    - **Workspace settings:** General (Team), Inbox & chat (AI agent, Shop knowledge, Saved replies), Channels (Channels).
+    - **Profile settings:** Account (Security), This dashboard (Preferences).
+    - Channels and AI agent are hidden from Members (the API still decides); a group left empty is dropped.
+    - The groups live in `features/settings/areas.ts`.
   - Items are 32px rows with an icon. The current one is a white card, like the sidebar.
-  - The canvas's Organization group (Organization, Plan and usage, Workspaces), General and Profile join the menu once they have a backend. There are no empty links.
-  - Each section's page starts with a header: the group name, the title (`text-xl font-bold`) and one line on what it is for. Pages don't repeat their own title. Sub-pages (a source review) keep their own header.
+  - The canvas's Organization pages (Organization, Plan and usage, Workspaces), the workspace's General page and Profile join once they have a backend. There are no empty links.
+  - Each section's page starts with a header: "area · group", the title (`text-xl font-bold`) and one line on what it is for. Pages don't repeat their own title. Sub-pages (a source review) keep their own header.
   - The content is at most 820px wide (`max-w-205`) and scrolls on its own.
   - On phones the menu is one button with the current section that opens the same groups as a menu of links. It isn't a select, because moving through a select with the arrow keys would change the page.
   - Inside a page, parts are bordered white cards (`rounded-lg border bg-surface`) or lists with 12px rows. Their headings are `h3` (`text-sm font-semibold`), under the header's `h2`.
