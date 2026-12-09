@@ -306,6 +306,14 @@ export function fakeInboxApi({
       Object.assign(c, patch);
       return json({ conversation: summary(c), contact: null });
     });
+    // Assignment (ADR 0016); members outside the team are refused like the server does.
+    routes[`PUT ${base}/assignee`] = withConversation((c, body: { userId: string | null }) => {
+      if (body.userId && !teamMembers.some((m) => m.userId === body.userId)) {
+        return problem(400, 'conversation.assignee_not_member');
+      }
+      c.assigneeId = body.userId;
+      return json({ conversation: summary(c), contact: null });
+    });
     routes[`POST ${base}/typing`] = withConversation(() => new Response(null, { status: 204 }));
     routes[`POST ${base}/assist`] = withConversation((c, body: { style?: string; language?: string }) =>
       assist ? assist(c, body) : json(defaultSuggestion),

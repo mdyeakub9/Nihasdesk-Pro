@@ -154,6 +154,7 @@
     "newestFirst": "Più recenti prima",
     "views": {
       "mine": "Assegnate a me",
+      "unassigned": "Non assegnate",
       "open": "Tutte aperte",
       "unread": "Non lette",
       "waiting": "In attesa del team",
@@ -167,7 +168,8 @@
       "text": "Scegli una conversazione dall'elenco per leggerla, rispondere o subentrare all'IA."
     },
     "unknownCustomer": "Cliente sconosciuto",
-    "noMatchesText": "Prova un’altra ricerca o un altro filtro."
+    "noMatchesText": "Prova un’altra ricerca o un altro filtro.",
+    "assignedTo": "Assegnata a {{name}}"
   },
   "conversation": {
     "notFound": "Conversazione non trovata",
@@ -188,7 +190,12 @@
     "linkCopyFailed": "Impossibile copiare il link",
     "aiOff": "Disattiva l'IA in questa chat",
     "aiOn": "Attiva l'IA in questa chat",
-    "assignTo": "Assegna a…"
+    "assignTo": "Assegna a",
+    "assignMe": "{{name}} (tu)",
+    "unassign": "Rimuovi assegnazione",
+    "nobody": "Nessuno",
+    "changeAssignee": "Cambia assegnatario, ora: {{assignee}}",
+    "assignFailed": "Impossibile cambiare l'assegnatario. Riprova."
   },
   "message": {
     "history": "Messaggi",
@@ -306,7 +313,8 @@
     "email": "Email",
     "firstSeen": "Primo contatto",
     "lastActive": "Ultima attività",
-    "ago": "{{age}} fa"
+    "ago": "{{age}} fa",
+    "assignedTo": "Assegnata a"
   },
   "leadStatus": {
     "new": "Nuovo lead",

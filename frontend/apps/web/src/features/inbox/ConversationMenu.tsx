@@ -2,28 +2,30 @@ import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuHint,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@nihasdesk/ui';
-import { BotOff, Ellipsis, Link2, Sparkles, UserPlus } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { BotOff, Ellipsis, Link2, Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUpdateConversation } from './api';
+import { useAssign } from './assign';
+import { AssigneeMenuItems } from './Assignee';
 import type { Conversation } from './types';
 
 type CopyState = 'idle' | 'copied' | 'failed';
 
 /**
  * The conversation's ··· menu (design canvas "Dropdowns"): copy a link to it, turn the AI off or on
- * for this chat, and Assign to…, which waits for the backend. Turning the AI off hands the
- * conversation to the team, like the switch in the details.
+ * for this chat, and assign it to a team member (Issue 179). Turning the AI off hands the
+ * conversation to the team, like the switch in the details; assigning leaves the AI as it is.
  */
 export function ConversationMenu({ conversation }: { conversation: Conversation }) {
   const { t } = useTranslation();
   const update = useUpdateConversation(conversation.id);
-  const hintId = useId();
+  const assign = useAssign(conversation.id);
   const [copy, setCopy] = useState<CopyState>('idle');
 
   useEffect(() => {
@@ -48,6 +50,11 @@ export function ConversationMenu({ conversation }: { conversation: Conversation 
         {copy === 'copied' && t('conversation.linkCopied')}
         {copy === 'failed' && t('conversation.linkCopyFailed')}
       </span>
+      {assign.error && (
+        <span role="alert" className="text-xs text-destructive">
+          {assign.error}
+        </span>
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="icon" aria-label={t('conversation.more')}>
@@ -74,11 +81,12 @@ export function ConversationMenu({ conversation }: { conversation: Conversation 
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem disabled aria-describedby={hintId}>
-            <UserPlus aria-hidden="true" />
-            {t('conversation.assignTo')}
-          </DropdownMenuItem>
-          <DropdownMenuHint id={hintId}>{t('comingSoon.short')}</DropdownMenuHint>
+          <DropdownMenuLabel>{t('conversation.assignTo')}</DropdownMenuLabel>
+          <AssigneeMenuItems
+            current={conversation.assigneeId}
+            disabled={assign.pending}
+            onPick={assign.pick}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
     </>
