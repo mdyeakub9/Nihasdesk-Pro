@@ -26,6 +26,7 @@ export {
 } from './components/dropdown-menu';
 export { EmptyState } from './components/empty-state';
 export { Input, Textarea } from './components/input';
+export { Popover, PopoverAnchor, PopoverClose, PopoverContent, PopoverTrigger } from './components/popover';
 export { Select, type SelectOption } from './components/select';
 export { Switch } from './components/switch';
 export { Table, TableCell, TableHead, TableHeader, TableRow } from './components/table';

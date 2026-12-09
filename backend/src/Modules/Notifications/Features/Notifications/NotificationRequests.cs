@@ -8,13 +8,15 @@ using Nihasdesk.Modules.Notifications.Contracts;
 namespace Nihasdesk.Modules.Notifications.Features.Notifications;
 
 /// <summary>
-/// <paramref name="View"/>: <c>open</c> (needs a person, not resolved, not snoozed), <c>resolved</c> or
-/// <c>all</c> (default). <paramref name="Type"/>: one of <see cref="NotificationTypes.All"/>.
+/// <paramref name="View"/>: <c>open</c> (needs a person, not resolved, not snoozed), <c>snoozed</c> (snoozed by this
+/// member, not resolved), <c>resolved</c> or <c>all</c> (default). <paramref name="Type"/>: one of
+/// <see cref="NotificationTypes.All"/>. <paramref name="ForMe"/>: only the member's own, not the team's.
 /// </summary>
 internal sealed record ListNotificationsQuery(
     [FromQuery] string? View,
     [FromQuery] string? Type,
     [FromQuery] bool? Unread,
+    [FromQuery] bool? ForMe,
     [FromQuery] string? Cursor,
     [FromQuery] int? Limit);
 
@@ -43,8 +45,11 @@ internal sealed record NotificationResponse(
 
 internal sealed record NotificationPageResponse(IReadOnlyList<NotificationResponse> Items, string? NextCursor);
 
-/// <summary>The bell and the nav badge: unread for this member, open for the team, and open for this member.</summary>
-internal sealed record NotificationSummaryResponse(int Unread, int Open, int OpenForMe);
+/// <summary>
+/// The bell, the nav badge and the page's cards: unread for this member, open for the team, open for this member,
+/// snoozed by this member, and resolved since midnight in the member's time zone.
+/// </summary>
+internal sealed record NotificationSummaryResponse(int Unread, int Open, int OpenForMe, int Snoozed, int ResolvedToday);
 
 /// <summary>Mark <paramref name="Ids"/> read (or unread with <paramref name="Read"/> false), or everything read with <paramref name="All"/>.</summary>
 internal sealed record MarkReadRequest(List<Guid>? Ids, bool? All, bool? Read);
@@ -63,7 +68,7 @@ internal static class NotificationValues
     public const int MaxBatch = 100;
     public static readonly TimeSpan MaxSnooze = TimeSpan.FromDays(7);
 
-    public static readonly IReadOnlySet<string> Views = new HashSet<string>(StringComparer.Ordinal) { "open", "resolved", "all" };
+    public static readonly IReadOnlySet<string> Views = new HashSet<string>(StringComparer.Ordinal) { "open", "snoozed", "resolved", "all" };
 }
 
 internal sealed class ListNotificationsValidator : AbstractValidator<ListNotificationsQuery>
@@ -71,7 +76,7 @@ internal sealed class ListNotificationsValidator : AbstractValidator<ListNotific
     public ListNotificationsValidator()
     {
         RuleFor(q => q.View).Must(v => NotificationValues.Views.Contains(v!)).When(q => q.View is not null)
-            .WithMessage("View must be open, resolved or all.");
+            .WithMessage("View must be open, snoozed, resolved or all.");
         RuleFor(q => q.Type).Must(t => NotificationTypes.All.Contains(t!)).When(q => q.Type is not null)
             .WithMessage("Unknown notification type.");
         RuleFor(q => q.Limit).InclusiveBetween(1, NotificationValues.MaxPageSize);

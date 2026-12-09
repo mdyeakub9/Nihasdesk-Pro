@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { Session } from '../features/session/types';
+import { notificationRoutes } from './notifications-api';
 
 export const testSession: Session = {
   user: {
@@ -40,6 +41,7 @@ const parseBody = (body: BodyInit | null | undefined): unknown =>
 /** Replaces fetch with a small fake of the API; returns the mock to inspect calls. */
 export function fakeApi({ session = testSession, health, post = {}, routes = {} }: FakeApiOptions = {}) {
   let current = session;
+  const emptyNotifications = notificationRoutes();
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === 'string' ? input : input.toString();
     const method = (init?.method ?? 'GET').toUpperCase();
@@ -50,7 +52,8 @@ export function fakeApi({ session = testSession, health, post = {}, routes = {} 
 
     const parsed = new URL(url, 'http://localhost');
     const path = parsed.pathname;
-    const route = routes[`${method} ${path}`];
+    // Every page shows the bell: no notifications unless the test brings its own.
+    const route = routes[`${method} ${path}`] ?? emptyNotifications[`${method} ${path}`];
     if (route) return route(parseBody(init?.body), parsed);
 
     if (method === 'POST') {

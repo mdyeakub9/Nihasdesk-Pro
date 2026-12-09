@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeApi, testSession } from './test/fake-api';
 import { renderApp } from './test/render-app';
 import { fakeInboxApi } from './test/inbox-api';
+import { notificationRoutes, seedNotifications } from './test/notifications-api';
 import { useUiStore } from './stores/ui-store';
 import { chooseOption } from './test/select';
 
@@ -96,14 +97,16 @@ describe('App', () => {
     });
 
     it('shows open counts in the navigation', async () => {
-      fakeInboxApi();
+      fakeInboxApi({ routes: notificationRoutes({ items: seedNotifications() }) });
       await renderApp();
 
       const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
-      // Six open conversations in the fake inbox; notifications come from the test fixture.
-      expect(await within(nav).findByText('6')).toBeInTheDocument();
+      // Six open conversations in the fake inbox; the bell counts six unread notifications.
+      await within(nav).findAllByText('6');
       expect(within(nav).getByRole('link', { name: /Inbox/ })).toHaveTextContent('Inbox6');
-      expect(within(nav).getByRole('link', { name: /Notifications/ })).toHaveTextContent('Notifications4');
+      expect(await within(nav).findByRole('button', { name: /Notifications/ })).toHaveTextContent(
+        'Notifications6',
+      );
     });
 
     it('collapses the sidebar to icons and keeps every link named, with a tooltip on focus', async () => {
