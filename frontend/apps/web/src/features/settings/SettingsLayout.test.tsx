@@ -48,6 +48,7 @@ describe('Settings menu', () => {
       'Shop knowledge',
       'Saved replies',
       'Tags',
+      'Statuses',
     ]);
     expect(linkNames(within(nav).getByRole('group', { name: 'Channels' }))).toEqual(['Channels']);
   });
@@ -64,6 +65,7 @@ describe('Settings menu', () => {
       'Shop knowledge',
       'Saved replies',
       'Tags',
+      'Statuses',
     ]);
     expect(within(nav).queryByRole('group', { name: 'Channels' })).not.toBeInTheDocument();
   });

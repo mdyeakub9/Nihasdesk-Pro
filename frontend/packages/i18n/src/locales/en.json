@@ -565,7 +565,11 @@
       "followUp": "Follow-up set for {{when}}",
       "followUpCleared": "Follow-up cleared",
       "tagAdded": "Tag {{tag}} added",
-      "tagRemoved": "Tag {{tag}} removed"
+      "tagRemoved": "Tag {{tag}} removed",
+      "customStatus": "Status {{from}} → {{to}}",
+      "customStatusSet": "Status set to {{to}}",
+      "customStatusCleared": "{{from}} removed",
+      "merged": "Merged with {{name}}"
     },
     "noMatchText": "Try another search, channel or view."
   },
@@ -841,6 +845,7 @@
     "knowledge": "Shop knowledge",
     "savedReplies": "Saved replies",
     "tags": "Tags",
+    "statuses": "Statuses",
     "preferences": "Preferences",
     "current": "Settings section: {{section}}",
     "groups": {
@@ -857,6 +862,7 @@
       "knowledge": "What the AI tells customers about shipping, returns, payment and how to reach you.",
       "savedReplies": "Ready-made answers your team inserts by typing / in the reply box. Never sent by themselves.",
       "tags": "Labels your team puts on customers, in the inbox and on leads, to find them later. Owner and Admin rename and delete them.",
+      "statuses": "Your own steps under each lead status, like “Payment pending” under Hot. Owner and Admin change them.",
       "security": "Password, two-step sign-in and signed-in devices.",
       "preferences": "How the dashboard looks for you."
     },
@@ -1422,6 +1428,40 @@
     "deleteConfirmUsed_other": "Delete this tag? It is removed from {{count}} leads.",
     "save": "Save",
     "cancel": "Cancel"
+  },
+  "customStatuses": {
+    "loading": "Loading statuses…",
+    "name": "Name",
+    "color": "Colour",
+    "colors": {
+      "brand": "Purple",
+      "blue": "Blue",
+      "green": "Green",
+      "amber": "Amber",
+      "red": "Red",
+      "gray": "Grey"
+    },
+    "add": "Add status",
+    "addTo": "Add a status to {{group}}",
+    "listOf": "Statuses in {{group}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editStatus": "Edit {{status}}",
+    "delete": "Delete",
+    "deleteStatus": "Delete {{status}}",
+    "moveUp": "Move {{status}} up",
+    "moveDown": "Move {{status}} down",
+    "leadCount_one": "{{count}} lead",
+    "leadCount_other": "{{count}} leads",
+    "deleteConfirm_one": "Delete? {{count}} lead goes back to {{group}}.",
+    "deleteConfirm_other": "Delete? {{count}} leads go back to {{group}}.",
+    "errors": {
+      "exists": "A status with this name already exists.",
+      "limit": "This workspace already has 30 statuses.",
+      "groupMismatch": "That status belongs to another group.",
+      "notFound": "That status was deleted. Pick another one."
+    }
   },
   "savedReplies": {
     "title": "Saved replies",

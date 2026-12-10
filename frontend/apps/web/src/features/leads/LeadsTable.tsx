@@ -17,8 +17,8 @@ import { ContactAvatar } from '../../components/ContactAvatar';
 import { formatAge } from '../../lib/format';
 import type { Member } from '../team/api';
 import { useSetLeadOwner, useSetLeadStatus, type LeadSummary } from './api';
+import { statusLook, useCustomStatuses } from './customStatus';
 import { OwnerBadge, OwnerMenuItems, StatusMenuItems } from './LeadMenus';
-import { leadPill } from './status';
 import { followUpState, followUpText } from './when';
 
 /** The name to show; people a channel shared no name for are "Unknown customer", as in the inbox. */
@@ -55,10 +55,9 @@ function LeadRow({
       ? t('leads.you', { name: owner.name })
       : owner.name
     : null;
-  const statusLabel =
-    lead.status === 'lost' && lead.lostReason
-      ? t('leads.lostWith', { reason: t(`leads.lostReasons.${lead.lostReason}`) })
-      : t(`leads.statuses.${lead.status}`);
+  const { data: customs = [] } = useCustomStatuses();
+  const look = statusLook(lead, customs, t);
+  const statusLabel = look.label;
   const follow = lead.followUpAt ? followUpState(lead.followUpAt) : null;
   const channel = lead.sourceChannel ?? lead.channels[0];
 
@@ -93,10 +92,11 @@ function LeadRow({
       <TableCell>
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label={t('leads.changeStatus', { name, status: statusLabel })}
+            aria-label={t('leads.changeStatus', { name, status: look.spoken })}
+            {...(look.custom ? { title: look.group } : {})}
             className={cn(
               'inline-flex h-6 items-center gap-1 rounded-full pr-1.5 pl-2.5 text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              leadPill[lead.status],
+              look.pill,
             )}
           >
             {statusLabel}
@@ -105,6 +105,7 @@ function LeadRow({
           <DropdownMenuContent align="start" className="w-56">
             <StatusMenuItems
               current={lead.status}
+              currentCustom={lead.customStatusId}
               onPick={(change) => setStatus.mutate({ id: lead.id, ...change }, { onError })}
             />
           </DropdownMenuContent>

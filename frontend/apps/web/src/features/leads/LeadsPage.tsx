@@ -18,6 +18,7 @@ import {
   type LeadSort,
 } from './api';
 import { BulkBar } from './BulkBar';
+import { customOf, useCustomStatuses } from './customStatus';
 import { LeadDrawer } from './LeadDrawer';
 import { LeadsMenu } from './LeadsMenu';
 import { LeadsTable } from './LeadsTable';
@@ -28,19 +29,22 @@ import { leadViews } from './views';
 const sorts: LeadSort[] = ['recent', 'newest', 'follow_up'];
 const channelFilters = [...channels, 'website'] as const;
 
-/** The scope as one string, for the phone-width select (statuses and views; tags need the menu). */
+/** The scope as one string, for the phone-width select. */
 function scopeKey(scope: LeadScope) {
   return scope.kind === 'status'
     ? `status:${scope.status}`
     : scope.kind === 'tag'
       ? `tag:${scope.tagId}`
-      : scope.kind;
+      : scope.kind === 'customStatus'
+        ? `custom:${scope.id}`
+        : scope.kind;
 }
 
 function scopeFromKey(key: string): LeadScope {
   if (key.startsWith('status:'))
     return { kind: 'status', status: key.slice(7) as (typeof leadStatuses)[number] };
   if (key.startsWith('tag:')) return { kind: 'tag', tagId: key.slice(4) };
+  if (key.startsWith('custom:')) return { kind: 'customStatus', id: key.slice(7) };
   return { kind: key as (typeof leadViews)[number] };
 }
 
@@ -51,6 +55,7 @@ export function LeadsPage() {
   const myId = session?.user.id;
   const { data: members = [] } = useMembers();
   const { data: tags = [] } = useTags();
+  const { data: customs = [] } = useCustomStatuses();
   // The open lead lives in the address (`?lead=`), so Home and the inbox can link straight to it.
   const [params, setParams] = useSearchParams();
   // Home's "See all" opens the follow-ups due today (`?view=today`).
@@ -104,6 +109,8 @@ export function LeadsPage() {
       return t('leads.statusTitle', { status: t(`leads.statuses.${scope.status}`) });
     if (scope.kind === 'tag')
       return t('leads.tagTitle', { tag: tags.find((tag) => tag.id === scope.tagId)?.name ?? '' });
+    if (scope.kind === 'customStatus')
+      return t('leads.statusTitle', { status: customs.find((c) => c.id === scope.id)?.name ?? '' });
     return t(`leads.views.${scope.kind}`);
   })();
   const filtered = query !== '' || filters.channel !== 'all' || filters.scope.kind !== 'all';
@@ -123,7 +130,13 @@ export function LeadsPage() {
 
   const scopeOptions = [
     ...leadViews.map((view) => ({ value: view, label: t(`leads.views.${view}`) })),
-    ...leadStatuses.map((status) => ({ value: `status:${status}`, label: t(`leads.statuses.${status}`) })),
+    ...leadStatuses.flatMap((status) => [
+      { value: `status:${status}`, label: t(`leads.statuses.${status}`) },
+      ...customOf(customs, status).map((custom) => ({
+        value: `custom:${custom.id}`,
+        label: `${t(`leads.statuses.${status}`)} · ${custom.name}`,
+      })),
+    ]),
     ...tags.map((tag) => ({ value: `tag:${tag.id}`, label: tag.name })),
   ];
 

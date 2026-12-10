@@ -25,6 +25,7 @@ import { PoliciesPage } from './features/policies/PoliciesPage';
 import { SourceReviewPage } from './features/policies/SourceReviewPage';
 import { SavedRepliesPage } from './features/saved-replies/SavedRepliesPage';
 import { TagsPage } from './features/tags/TagsPage';
+import { StatusesPage } from './features/custom-statuses/StatusesPage';
 import { AcceptInvitationPage } from './features/team/AcceptInvitationPage';
 import { TeamPage } from './features/team/TeamPage';
 import { AppShell } from './layouts/AppShell';
@@ -97,6 +98,7 @@ export const routes: RouteObject[] = [
           { path: 'knowledge/sources/:sourceId', element: <SourceReviewPage /> },
           { path: 'saved-replies', element: <SavedRepliesPage /> },
           { path: 'tags', element: <TagsPage /> },
+          { path: 'statuses', element: <StatusesPage /> },
           { path: 'security', element: <SecurityPage /> },
           { path: 'preferences', element: <PreferencesPage /> },
         ],

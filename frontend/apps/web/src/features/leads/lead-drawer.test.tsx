@@ -16,6 +16,7 @@ const giulia: LeadSummary = {
   email: null,
   status: 'hot',
   lostReason: null,
+  customStatusId: null,
   ownerId: 'u-2',
   sourceChannel: 'messenger',
   channels: ['messenger'],

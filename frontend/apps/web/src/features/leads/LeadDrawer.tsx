@@ -23,10 +23,10 @@ import { latestConversationId, useLead, useSetLeadOwner, useSetLeadStatus, type 
 import { ContactFacts } from './ContactFacts';
 import { FollowUpEditor } from './FollowUpEditor';
 import { LeadConversations, LeadInterests, LeadOrders } from './LeadActivity';
+import { statusLook, useCustomStatuses } from './customStatus';
 import { OwnerBadge, OwnerMenuItems, StatusMenuItems } from './LeadMenus';
 import { LeadTags } from './LeadTags';
 import { LeadTimeline } from './LeadTimeline';
-import { leadPill } from './status';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
@@ -71,10 +71,9 @@ function DrawerBody({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
       ? t('leads.you', { name: owner.name })
       : owner.name
     : null;
-  const statusLabel =
-    lead.status === 'lost' && lead.lostReason
-      ? t('leads.lostWith', { reason: t(`leads.lostReasons.${lead.lostReason}`) })
-      : t(`leads.statuses.${lead.status}`);
+  const { data: customs = [] } = useCustomStatuses();
+  const look = statusLook(lead, customs, t);
+  const statusLabel = look.label;
   const channel = lead.sourceChannel ?? lead.channels[0];
 
   const openChat = async () => {
@@ -113,10 +112,11 @@ function DrawerBody({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger
-              aria-label={t('leads.changeStatus', { name, status: statusLabel })}
+              aria-label={t('leads.changeStatus', { name, status: look.spoken })}
+              {...(look.custom ? { title: look.group } : {})}
               className={cn(
                 'inline-flex h-7 items-center gap-1 rounded-full pr-2 pl-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                leadPill[lead.status],
+                look.pill,
               )}
             >
               {statusLabel}
@@ -125,6 +125,7 @@ function DrawerBody({ detail, onClose }: { detail: LeadDetail; onClose: () => vo
             <DropdownMenuContent align="start" className="w-56">
               <StatusMenuItems
                 current={lead.status}
+                currentCustom={lead.customStatusId}
                 onPick={(change) => setStatus.mutate({ id: lead.id, ...change }, { onError })}
               />
             </DropdownMenuContent>

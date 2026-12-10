@@ -45,6 +45,14 @@ function eventText(event: LeadEvent, members: Member[], language: string, t: TFu
       return t('leads.timeline.tagAdded', { tag: event.to ?? '' });
     case 'tag_removed':
       return t('leads.timeline.tagRemoved', { tag: event.from ?? '' });
+    case 'custom_status_changed':
+      return event.to
+        ? event.from
+          ? t('leads.timeline.customStatus', { from: event.from, to: event.to })
+          : t('leads.timeline.customStatusSet', { to: event.to })
+        : t('leads.timeline.customStatusCleared', { from: event.from ?? '' });
+    case 'merged':
+      return t('leads.timeline.merged', { name: event.from ?? '' });
   }
 }
 

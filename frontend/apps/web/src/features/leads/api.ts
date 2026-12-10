@@ -25,6 +25,8 @@ export type LeadSummary = {
   email: string | null;
   status: LeadStatus;
   lostReason: LostReason | null;
+  /** The workspace's own status within `status` (ADR 0037), or null. */
+  customStatusId: string | null;
   ownerId: string | null;
   sourceChannel: Channel | null;
   channels: Channel[];
@@ -41,14 +43,17 @@ export type LeadCounts = {
   unassigned: number;
   mine: number;
   followUpsDue: number;
+  /** Leads per custom status; statuses without leads are missing. */
+  byCustomStatus: Record<string, number>;
 };
 
 export type LeadSort = 'recent' | 'newest' | 'follow_up';
 
-/** What the menu picked: a view, one status or one tag. */
+/** What the menu picked: a view, one status, one custom status or one tag. */
 export type LeadScope =
   | { kind: 'all' | 'mine' | 'unassigned' | 'today' }
   | { kind: 'status'; status: LeadStatus }
+  | { kind: 'customStatus'; id: string }
   | { kind: 'tag'; tagId: string };
 
 export type LeadFilters = {
@@ -85,6 +90,7 @@ export function leadParams(filters: LeadFilters, now = new Date()): URLSearchPar
   if (scope.kind === 'today') params.set('followUpBefore', endOfToday(now));
   if (scope.kind === 'status') params.set('status', scope.status);
   if (scope.kind === 'tag') params.set('tag', scope.tagId);
+  if (scope.kind === 'customStatus') params.set('customStatus', scope.id);
   if (filters.channel !== 'all') params.set('channel', filters.channel);
   const query = filters.query.trim();
   if (query) params.set('q', query);
@@ -147,7 +153,12 @@ function useLeadMutation<TArgs, TResult>(mutationFn: (args: TArgs) => Promise<TR
   });
 }
 
-export type StatusChange = { status: LeadStatus; lostReason: LostReason | null };
+/** A group with an optional custom status of that group (ADR 0037); the group alone clears it. */
+export type StatusChange = {
+  status: LeadStatus;
+  lostReason: LostReason | null;
+  customStatusId?: string | null;
+};
 
 export const useSetLeadStatus = () =>
   useLeadMutation(({ id, ...change }: StatusChange & { id: string }) =>
@@ -210,7 +221,13 @@ export async function downloadLeadsCsv(filters: LeadFilters): Promise<{ truncate
 export type LeadReason = 'tapped_buy' | 'order_requested' | 'order_confirmed';
 
 export type LeadEventKind =
-  'status_changed' | 'owner_changed' | 'follow_up_changed' | 'tag_added' | 'tag_removed';
+  | 'status_changed'
+  | 'custom_status_changed'
+  | 'owner_changed'
+  | 'follow_up_changed'
+  | 'tag_added'
+  | 'tag_removed'
+  | 'merged';
 
 /**
  * One timeline entry. From and to: statuses, user IDs, ISO times or a tag name, by kind (empty or
