@@ -11,6 +11,7 @@ const lead = (patch: Partial<LeadSummary> & Pick<LeadSummary, 'id' | 'name'>): L
   email: null,
   status: 'new',
   lostReason: null,
+  customStatusId: null,
   ownerId: null,
   sourceChannel: 'messenger',
   channels: ['messenger'],

@@ -565,7 +565,11 @@
       "followUp": "Follow-up impostato per {{when}}",
       "followUpCleared": "Follow-up rimosso",
       "tagAdded": "Tag {{tag}} aggiunto",
-      "tagRemoved": "Tag {{tag}} rimosso"
+      "tagRemoved": "Tag {{tag}} rimosso",
+      "customStatus": "Stato {{from}} → {{to}}",
+      "customStatusSet": "Stato impostato su {{to}}",
+      "customStatusCleared": "{{from}} rimosso",
+      "merged": "Unito con {{name}}"
     },
     "noMatchText": "Prova un’altra ricerca, canale o vista."
   },
@@ -841,6 +845,7 @@
     "knowledge": "Info negozio",
     "savedReplies": "Risposte salvate",
     "tags": "Etichette",
+    "statuses": "Stati",
     "preferences": "Preferenze",
     "current": "Sezione delle impostazioni: {{section}}",
     "groups": {
@@ -857,6 +862,7 @@
       "knowledge": "Cosa dice l’IA ai clienti su spedizioni, resi, pagamento e come contattarti.",
       "savedReplies": "Risposte pronte che il team inserisce scrivendo / nella casella di risposta. Non vengono mai inviate da sole.",
       "tags": "Etichette che il team mette sui clienti, nella inbox e nei lead, per ritrovarli dopo. Owner e Admin le rinominano e le eliminano.",
+      "statuses": "I tuoi passaggi sotto ogni stato del lead, come “Pagamento in attesa” sotto Caldo. Owner e Admin li modificano.",
       "security": "Password, accesso in due passaggi e dispositivi connessi.",
       "preferences": "Come vedi la dashboard."
     },
@@ -1422,6 +1428,40 @@
     "deleteConfirmUsed_other": "Eliminare questa etichetta? Viene tolta da {{count}} lead.",
     "save": "Salva",
     "cancel": "Annulla"
+  },
+  "customStatuses": {
+    "loading": "Caricamento stati…",
+    "name": "Nome",
+    "color": "Colore",
+    "colors": {
+      "brand": "Viola",
+      "blue": "Blu",
+      "green": "Verde",
+      "amber": "Ambra",
+      "red": "Rosso",
+      "gray": "Grigio"
+    },
+    "add": "Aggiungi stato",
+    "addTo": "Aggiungi uno stato a {{group}}",
+    "listOf": "Stati in {{group}}",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "edit": "Modifica",
+    "editStatus": "Modifica {{status}}",
+    "delete": "Elimina",
+    "deleteStatus": "Elimina {{status}}",
+    "moveUp": "Sposta su {{status}}",
+    "moveDown": "Sposta giù {{status}}",
+    "leadCount_one": "{{count}} lead",
+    "leadCount_other": "{{count}} lead",
+    "deleteConfirm_one": "Eliminare? {{count}} lead torna a {{group}}.",
+    "deleteConfirm_other": "Eliminare? {{count}} lead tornano a {{group}}.",
+    "errors": {
+      "exists": "Esiste già uno stato con questo nome.",
+      "limit": "Questo spazio di lavoro ha già 30 stati.",
+      "groupMismatch": "Quello stato appartiene a un altro gruppo.",
+      "notFound": "Quello stato è stato eliminato. Scegline un altro."
+    }
   },
   "savedReplies": {
     "title": "Risposte salvate",

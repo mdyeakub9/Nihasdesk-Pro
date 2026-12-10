@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CircleDot,
   MessageSquare,
   Shield,
   SlidersHorizontal,
@@ -47,6 +48,7 @@ export const areas: Area[] = [
           { to: 'knowledge', key: 'knowledge', icon: BookOpen },
           { to: 'saved-replies', key: 'savedReplies', icon: Zap },
           { to: 'tags', key: 'tags', icon: Tag },
+          { to: 'statuses', key: 'statuses', icon: CircleDot },
         ],
       },
       {

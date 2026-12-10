@@ -105,7 +105,7 @@ describe('Inbox', () => {
     await renderApp('/inbox/c-giulia');
     const details = await screen.findByRole('complementary', { name: 'Customer details' });
     expect(within(details).getByText('giulia.rossi@example.com')).toBeInTheDocument();
-    expect(within(details).getByText('Hot lead')).toBeInTheDocument();
+    expect(within(details).getByText('Hot')).toBeInTheDocument();
     // Already read: no second call.
     expect(callsTo(fetchMock, '/api/v1/conversations/c-giulia/read')).toHaveLength(0);
   });

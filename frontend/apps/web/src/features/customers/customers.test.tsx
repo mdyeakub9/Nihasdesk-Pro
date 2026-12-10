@@ -58,6 +58,7 @@ const leadOf = (c: CustomerSummary): LeadDetail => ({
     email: c.email,
     status: c.leadStatus,
     lostReason: null,
+    customStatusId: null,
     ownerId: null,
     sourceChannel: c.channels[0] ?? null,
     channels: c.channels,

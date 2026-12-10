@@ -1,8 +1,10 @@
 import { cn } from '@nihasdesk/ui';
 import { AlarmClock, Plus, Tag, UserRound, UserRoundX, Users, type LucideIcon } from 'lucide-react';
+import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MenuItem } from '../inbox/InboxMenu';
 import { useLeadCounts, useTags, type LeadScope } from './api';
+import { customDot, customOf, useCustomStatuses } from './customStatus';
 import { leadDot, leadStatuses } from './status';
 import { leadViews, viewCount, type LeadView } from './views';
 
@@ -15,7 +17,8 @@ const viewIcons: Record<LeadView, LucideIcon> = {
 
 /**
  * The Leads page's own menu on the canvas (design canvas "Leads"), like the inbox's: views, then each
- * status, then the tags. One is picked at a time.
+ * status with the workspace's own statuses of it indented below (ADR 0037), then the tags. One is
+ * picked at a time.
  */
 export function LeadsMenu({
   scope,
@@ -29,6 +32,7 @@ export function LeadsMenu({
   const { t } = useTranslation();
   const { data: counts } = useLeadCounts();
   const { data: tags = [] } = useTags();
+  const { data: customs = [] } = useCustomStatuses();
   const icon = (Icon: LucideIcon) => (
     <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
   );
@@ -58,17 +62,38 @@ export function LeadsMenu({
       </h3>
       <div role="group" aria-labelledby="lead-statuses-heading" className="flex flex-col gap-0.5">
         {leadStatuses.map((status) => (
-          <MenuItem
-            key={status}
-            compact
-            pressed={scope.kind === 'status' && scope.status === status}
-            onClick={() => onScope({ kind: 'status', status })}
-            icon={
-              <span aria-hidden="true" className={cn('mx-1 size-2 shrink-0 rounded-full', leadDot[status])} />
-            }
-            label={t(`leads.statuses.${status}`)}
-            count={counts?.byStatus[status] ?? 0}
-          />
+          <Fragment key={status}>
+            <MenuItem
+              compact
+              pressed={scope.kind === 'status' && scope.status === status}
+              onClick={() => onScope({ kind: 'status', status })}
+              icon={
+                <span
+                  aria-hidden="true"
+                  className={cn('mx-1 size-2 shrink-0 rounded-full', leadDot[status])}
+                />
+              }
+              label={t(`leads.statuses.${status}`)}
+              count={counts?.byStatus[status] ?? 0}
+            />
+            {customOf(customs, status).map((custom) => (
+              <div key={custom.id} className="pl-4">
+                <MenuItem
+                  compact
+                  pressed={scope.kind === 'customStatus' && scope.id === custom.id}
+                  onClick={() => onScope({ kind: 'customStatus', id: custom.id })}
+                  icon={
+                    <span
+                      aria-hidden="true"
+                      className={cn('mx-1 size-2 shrink-0 rounded-full', customDot[custom.color])}
+                    />
+                  }
+                  label={custom.name}
+                  count={counts?.byCustomStatus[custom.id] ?? 0}
+                />
+              </div>
+            ))}
+          </Fragment>
         ))}
       </div>
 
