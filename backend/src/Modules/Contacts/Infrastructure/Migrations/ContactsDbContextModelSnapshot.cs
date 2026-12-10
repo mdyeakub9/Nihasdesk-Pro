@@ -18,7 +18,7 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("contacts")
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -33,6 +33,10 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CustomStatusId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("custom_status_id");
 
                     b.Property<string>("Email")
                         .HasMaxLength(254)
@@ -156,6 +160,10 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_contacts");
+
+                    b.HasIndex("CustomStatusId")
+                        .HasDatabaseName("ix_contacts_custom_status_id")
+                        .HasFilter("custom_status_id IS NOT NULL");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_contacts_tenant_id");
@@ -283,6 +291,63 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasDatabaseName("ix_contact_tags_tenant_id_contact_id_tag_id");
 
                     b.ToTable("contact_tags", "contacts");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.CustomLeadStatus", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("color");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status_group");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name_key");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_custom_lead_statuses");
+
+                    b.HasIndex("TenantId", "NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_custom_lead_statuses_tenant_id_name_key");
+
+                    b.ToTable("custom_lead_statuses", "contacts");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.DuplicateDismissal", b =>
@@ -502,6 +567,15 @@ namespace Nihasdesk.Modules.Contacts.Infrastructure.Migrations
                         .HasDatabaseName("ix_tags_tenant_id_name_key");
 
                     b.ToTable("tags", "contacts");
+                });
+
+            modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.Contact", b =>
+                {
+                    b.HasOne("Nihasdesk.Modules.Contacts.Domain.CustomLeadStatus", null)
+                        .WithMany()
+                        .HasForeignKey("CustomStatusId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_contacts_custom_statuses_custom_status_id");
                 });
 
             modelBuilder.Entity("Nihasdesk.Modules.Contacts.Domain.ContactIdentity", b =>
