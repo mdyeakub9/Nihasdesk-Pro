@@ -123,7 +123,6 @@ export type Conversation = ConversationSummary & {
   contact: ContactDetails;
   lead: LeadInfo;
   messages: Message[];
-  labels: string[];
   handoffCount: number;
   /** AI allowed for this conversation at all (PRD 4.8: AI on/off per conversation). */
   aiEnabled: boolean;

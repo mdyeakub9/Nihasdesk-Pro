@@ -1,15 +1,19 @@
 import { cn } from '@nihasdesk/ui';
 import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { authErrorMessage } from '../auth/errors';
 import { useSession } from '../session/useSession';
 import { useMembers } from '../team/api';
 import { useLead } from './api';
+import { LeadTags } from './LeadTags';
+import { tagError } from './tagErrors';
 import { followUpState, followUpText } from './when';
 
 /**
- * The lead in the inbox's customer panel (Issue #157 PR 4): owner, next follow-up and tags, with a
- * link to the lead drawer, where they are changed.
+ * The lead in the inbox's customer panel (Issue #157 PR 4): owner and next follow-up, with a link to
+ * the lead drawer, where they are changed. Tags are put on and taken off right here (Issue 185).
  */
 export function LeadSnapshot({ contactId }: { contactId: string }) {
   const { t, i18n } = useTranslation();
@@ -17,6 +21,7 @@ export function LeadSnapshot({ contactId }: { contactId: string }) {
   const { data: detail } = useLead(contactId);
   const { data: members = [] } = useMembers();
   const { data: session } = useSession();
+  const [tagFailure, setTagFailure] = useState<string | null>(null);
   if (!detail) return null;
 
   const { lead } = detail;
@@ -42,19 +47,19 @@ export function LeadSnapshot({ contactId }: { contactId: string }) {
             <span className="block truncate font-normal text-muted-foreground">{lead.followUpNote}</span>
           )}
         </dd>
-        {lead.tags.length > 0 && (
-          <>
-            <dt className="text-muted-foreground">{t('leads.columns.tags')}</dt>
-            <dd className="flex flex-wrap gap-1">
-              {lead.tags.map((tag) => (
-                <span key={tag.id} className="rounded-md border bg-subtle px-1.5 text-xs font-medium">
-                  {tag.name}
-                </span>
-              ))}
-            </dd>
-          </>
-        )}
+        <dt className="pt-1 text-muted-foreground">{t('leads.columns.tags')}</dt>
+        <dd>
+          <LeadTags
+            lead={lead}
+            onError={(error) => setTagFailure(tagError(error, t) ?? authErrorMessage(error, t))}
+          />
+        </dd>
       </dl>
+      {tagFailure && (
+        <p role="alert" className="text-xs text-destructive">
+          {tagFailure}
+        </p>
+      )}
       <Link
         to={`/leads?${new URLSearchParams({ lead: lead.id })}`}
         className="inline-flex items-center gap-1 self-start text-xs font-semibold text-primary hover:underline"

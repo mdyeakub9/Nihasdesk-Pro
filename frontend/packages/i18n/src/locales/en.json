@@ -287,7 +287,6 @@
   },
   "customer": {
     "title": "Customer details",
-    "labels": "Labels",
     "teamNote": "Team notes",
     "leadHint": "Classified by the AI; your team can change it.",
     "leadReason": {
@@ -841,6 +840,7 @@
     "ai": "AI agent",
     "knowledge": "Shop knowledge",
     "savedReplies": "Saved replies",
+    "tags": "Tags",
     "preferences": "Preferences",
     "current": "Settings section: {{section}}",
     "groups": {
@@ -856,6 +856,7 @@
       "ai": "The AI answers customers from your catalog and the answers your team taught it.",
       "knowledge": "What the AI tells customers about shipping, returns, payment and how to reach you.",
       "savedReplies": "Ready-made answers your team inserts by typing / in the reply box. Never sent by themselves.",
+      "tags": "Labels your team puts on customers, in the inbox and on leads, to find them later. Owner and Admin rename and delete them.",
       "security": "Password, two-step sign-in and signed-in devices.",
       "preferences": "How the dashboard looks for you."
     },
@@ -1405,6 +1406,22 @@
     "cancel": "Cancel",
     "count_one": "{{count}} note",
     "count_other": "{{count}} notes"
+  },
+  "tags": {
+    "loading": "Loading tags…",
+    "empty": "No tags yet",
+    "emptyText": "Create tags like “VIP” or “Wholesale” and put them on customers from the inbox or the leads.",
+    "leadCount_one": "{{count}} lead",
+    "leadCount_other": "{{count}} leads",
+    "rename": "Rename",
+    "renameTag": "Rename {{tag}}",
+    "delete": "Delete",
+    "deleteTag": "Delete {{tag}}",
+    "deleteConfirm": "Delete this tag?",
+    "deleteConfirmUsed_one": "Delete this tag? It is removed from {{count}} lead.",
+    "deleteConfirmUsed_other": "Delete this tag? It is removed from {{count}} leads.",
+    "save": "Save",
+    "cancel": "Cancel"
   },
   "savedReplies": {
     "title": "Saved replies",

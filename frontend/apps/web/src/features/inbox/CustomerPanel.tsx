@@ -149,15 +149,6 @@ export function CustomerPanel({ conversation }: { conversation: Conversation }) 
             <ChannelIcon channel={conversation.channel} size={14} />
             {t(`channels.${conversation.channel}`)}
           </Badge>
-          {conversation.labels.length > 0 && (
-            <ul aria-label={t('customer.labels')} className="flex flex-wrap gap-1.5">
-              {conversation.labels.map((label) => (
-                <li key={label}>
-                  <Badge>{label}</Badge>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
         <LeadReason lead={conversation.lead} language={language} />
         <LeadSnapshot contactId={contact.id} />

@@ -283,6 +283,29 @@ describe('Lead in the customer panel', () => {
     expect(panel).toHaveTextContent('Send the tan photos');
     expect(panel).toHaveTextContent('VIP');
   });
+
+  it('puts a tag on the customer right from the inbox (Issue 185)', async () => {
+    const { fetchMock } = fakeInboxApi({
+      routes: {
+        'GET /api/v1/leads/k-c-giulia': () => json(detail({ ...giulia, id: 'k-c-giulia' })),
+        'GET /api/v1/tags': () =>
+          json([
+            { id: 't-vip', name: 'VIP', leads: 1 },
+            { id: 't-wholesale', name: 'Wholesale', leads: 0 },
+          ]),
+        'PUT /api/v1/leads/k-c-giulia/tags': () => json({}),
+      },
+    });
+    await renderApp('/inbox/c-giulia');
+    const panel = await screen.findByRole('complementary', { name: 'Customer details' });
+    await userEvent.click(await within(panel).findByRole('button', { name: 'Add tag' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Wholesale' }));
+    await waitFor(() =>
+      expect(callsTo(fetchMock, '/api/v1/leads/k-c-giulia/tags')[0]?.body).toEqual({
+        tagIds: ['t-vip', 't-wholesale'],
+      }),
+    );
+  });
 });
 
 describe('follow-up times', () => {
