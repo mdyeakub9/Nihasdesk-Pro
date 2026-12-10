@@ -30,6 +30,8 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
 
     public DbSet<DuplicateDismissal> DuplicateDismissals => Set<DuplicateDismissal>();
 
+    public DbSet<CustomLeadStatus> CustomStatuses => Set<CustomLeadStatus>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);
@@ -66,6 +68,20 @@ internal sealed class ContactsDbContext(DbContextOptions<ContactsDbContext> opti
             contact.Property(c => c.PhoneKey).HasMaxLength(Contact.PhoneKeyLength);
             contact.HasIndex(c => new { c.TenantId, c.EmailKey }).HasFilter("email_key IS NOT NULL");
             contact.HasIndex(c => new { c.TenantId, c.PhoneKey }).HasFilter("phone_key IS NOT NULL");
+            // ADR 0037: deleting a custom status sends its leads back to their group.
+            contact.HasOne<CustomLeadStatus>().WithMany().HasForeignKey(c => c.CustomStatusId).OnDelete(DeleteBehavior.SetNull);
+            contact.HasIndex(c => c.CustomStatusId).HasFilter("custom_status_id IS NOT NULL");
+        });
+
+        modelBuilder.Entity<CustomLeadStatus>(status =>
+        {
+            status.ToTable("custom_lead_statuses");
+            status.Property(s => s.Name).HasMaxLength(CustomLeadStatus.NameMaxLength);
+            status.Property(s => s.NameKey).HasMaxLength(CustomLeadStatus.NameMaxLength);
+            status.Property(s => s.Group).HasColumnName("status_group").HasMaxLength(LeadStatuses.MaxLength);
+            status.Property(s => s.Color).HasMaxLength(CustomStatusColors.MaxLength);
+            // One status per name per workspace, ignoring case; also guards two creates at once.
+            status.HasIndex(s => new { s.TenantId, s.NameKey }).IsUnique();
         });
 
         modelBuilder.Entity<DuplicateDismissal>(dismissal =>

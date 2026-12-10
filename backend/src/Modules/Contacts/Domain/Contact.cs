@@ -45,6 +45,32 @@ internal sealed class Contact : TenantEntity
 
     public DateTimeOffset? LeadStatusChangedAt { get; private set; }
 
+    /// <summary>
+    /// The workspace's own status within <see cref="LeadStatus"/> (ADR 0037), or null. Cleared whenever the
+    /// group changes, because it belonged to the old group; the database clears it when the status is deleted.
+    /// </summary>
+    public Guid? CustomStatusId { get; private set; }
+
+    /// <summary>
+    /// A team member's custom status (ADR 0037 §3); it must be of the lead's current group. Null clears it.
+    /// False when nothing changed.
+    /// </summary>
+    public bool SetCustomStatus(CustomLeadStatus? status)
+    {
+        if (status is not null && status.Group != LeadStatus)
+        {
+            throw new ArgumentException("A custom status must be of the lead's group.", nameof(status));
+        }
+
+        if (status?.Id == CustomStatusId)
+        {
+            return false;
+        }
+
+        CustomStatusId = status?.Id;
+        return true;
+    }
+
     /// <summary>The channel of the first message (<see cref="ChannelKind"/>); null for contacts from before ADR 0034 without one.</summary>
     public string? SourceChannel { get; private set; }
 
@@ -141,6 +167,7 @@ internal sealed class Contact : TenantEntity
         if (from != status)
         {
             LeadStatusChangedAt = now;
+            CustomStatusId = null;
         }
 
         return new LeadChange(from, status, lost);
@@ -173,6 +200,7 @@ internal sealed class Contact : TenantEntity
         LeadReasonOrderId = orderId;
         LeadReasonAt = at;
         LeadStatusChangedAt = at;
+        CustomStatusId = null;
         return new LeadChange(from, target, reason);
     }
 
@@ -254,6 +282,7 @@ internal sealed class Contact : TenantEntity
         LeadReasonAt = other.LeadReasonAt;
         LostReason = other.LostReason;
         LeadStatusChangedAt = now;
+        CustomStatusId = other.CustomStatusId;
         return change;
     }
 

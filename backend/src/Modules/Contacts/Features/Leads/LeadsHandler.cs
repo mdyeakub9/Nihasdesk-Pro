@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Nihasdesk.Modules.Contacts.Contracts;
 using Nihasdesk.Modules.Contacts.Domain;
+using Nihasdesk.Modules.Contacts.Features.CustomStatuses;
 using Nihasdesk.Modules.Contacts.Infrastructure;
 using Nihasdesk.Modules.Identity.Contracts;
 using Nihasdesk.SharedKernel;
@@ -43,7 +44,11 @@ internal sealed class LeadsHandler(
         var due = query.FollowUpBefore is { } before
             ? await contacts.CountAsync(c => c.FollowUpAt != null && c.FollowUpAt < before, ct)
             : 0;
-        return new LeadCountsResponse(counts, unassigned, mine, due);
+        var byCustom = await contacts.Where(c => c.CustomStatusId != null)
+            .GroupBy(c => c.CustomStatusId!.Value)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(g => g.Key, g => g.Count, ct);
+        return new LeadCountsResponse(counts, unassigned, mine, due, byCustom);
     }
 
     public async Task<LeadDetailResponse?> GetAsync(Guid id, CancellationToken ct)
@@ -91,8 +96,19 @@ internal sealed class LeadsHandler(
                 e.ProductId is { } product ? titles.GetValueOrDefault(product) : null, e.OrderId, e.UserId, e.At))]);
     }
 
-    public Task<Result<LeadDetailResponse>> SetStatusAsync(Guid id, SetLeadStatusRequest request, CancellationToken ct) =>
-        ChangeAsync(id, (contact, me, now) => SetStatus(contact, request.Status!, request.LostReason, me, now), ct);
+    public async Task<Result<LeadDetailResponse>> SetStatusAsync(Guid id, SetLeadStatusRequest request, CancellationToken ct)
+    {
+        var statuses = await CustomStatusesAsync(ct);
+        if (CustomOf(statuses, request.Status!, request.CustomStatusId) is { } error)
+        {
+            return error;
+        }
+
+        return await ChangeAsync(
+            id,
+            (contact, me, now) => SetStatus(contact, request.Status!, request.LostReason, request.CustomStatusId, statuses, me, now),
+            ct);
+    }
 
     public async Task<Result<LeadDetailResponse>> SetOwnerAsync(Guid id, SetLeadOwnerRequest request, CancellationToken ct)
     {
@@ -159,6 +175,12 @@ internal sealed class LeadsHandler(
             return LeadErrors.TagNotFound;
         }
 
+        var statuses = await CustomStatusesAsync(ct);
+        if (request.Action == LeadValues.BulkStatus && CustomOf(statuses, request.Status!, request.CustomStatusId) is { } error)
+        {
+            return error;
+        }
+
         var ids = request.ContactIds!.Distinct().ToList();
         var contacts = await db.Contacts.Where(c => ids.Contains(c.Id)).ToListAsync(ct);
         var me = await MeAsync(ct);
@@ -173,7 +195,7 @@ internal sealed class LeadsHandler(
             foreach (var contact in contacts)
             {
                 var done = request.Action == LeadValues.BulkStatus
-                    ? SetStatus(contact, request.Status!, request.LostReason, me, now)
+                    ? SetStatus(contact, request.Status!, request.LostReason, request.CustomStatusId, statuses, me, now)
                     : SetOwner(contact, request.UserId, me, now);
                 changed += done ? 1 : 0;
             }
@@ -199,15 +221,18 @@ internal sealed class LeadsHandler(
             owners[ownerId] = (await team.FindAsync(ownerId, ct))?.DisplayName ?? string.Empty;
         }
 
+        var custom = await CustomStatusesAsync(ct);
         var csv = new StringBuilder();
         csv.AppendLine(CsvLine.Of([
-            "Name", "Phone", "Email", "Status", "Lost reason", "Owner", "Source", "Channels", "Tags",
+            "Name", "Phone", "Email", "Status", "Custom status", "Lost reason", "Owner", "Source", "Channels", "Tags",
             "Follow-up (UTC)", "Follow-up note", "Last activity (UTC)", "Created (UTC)",
         ]));
         foreach (var l in leads)
         {
             csv.AppendLine(CsvLine.Of([
-                l.Name, l.Phone, l.Email, l.Status, l.LostReason,
+                l.Name, l.Phone, l.Email, l.Status,
+                l.CustomStatusId is { } s ? custom.GetValueOrDefault(s)?.Name : null,
+                l.LostReason,
                 l.OwnerId is { } o ? owners.GetValueOrDefault(o) : null,
                 l.SourceChannel, string.Join(' ', l.Channels), string.Join("; ", l.Tags.Select(t => t.Name)),
                 Iso(l.FollowUpAt), l.FollowUpNote, Iso(l.LastActivityAt), Iso(l.CreatedAt),
@@ -244,15 +269,57 @@ internal sealed class LeadsHandler(
         return changed;
     }
 
-    private bool SetStatus(Contact contact, string status, string? lostReason, TeamMemberInfo me, DateTimeOffset now)
+    /// <summary>
+    /// The group first (it clears a custom status of another group), then the custom status, each with its
+    /// timeline entry (ADR 0037 §3). <paramref name="customStatusId"/> was checked by <see cref="CustomOf"/>.
+    /// </summary>
+    private bool SetStatus(
+        Contact contact,
+        string status,
+        string? lostReason,
+        Guid? customStatusId,
+        Dictionary<Guid, CustomLeadStatus> statuses,
+        TeamMemberInfo me,
+        DateTimeOffset now)
     {
-        if (contact.SetLeadByTeam(status, lostReason, now) is not { } change)
+        var oldCustom = contact.CustomStatusId;
+        var changed = false;
+        if (contact.SetLeadByTeam(status, lostReason, now) is { } change)
         {
-            return false;
+            db.LeadEvents.Add(LeadEvent.StatusChanged(tenant.TenantId, contact.Id, change, me.UserId, productId: null, orderId: null, now));
+            changed = true;
         }
 
-        db.LeadEvents.Add(LeadEvent.StatusChanged(tenant.TenantId, contact.Id, change, me.UserId, productId: null, orderId: null, now));
-        return true;
+        contact.SetCustomStatus(customStatusId is { } id ? statuses[id] : null);
+        if (contact.CustomStatusId != oldCustom)
+        {
+            var from = oldCustom is { } before ? statuses.GetValueOrDefault(before)?.Name : null;
+            var to = contact.CustomStatusId is { } after ? statuses[after].Name : null;
+            Record(contact, LeadEventKind.CustomStatusChanged, new LeadChange(from, to, null), me, now);
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    /// <summary>The workspace's custom statuses (at most 30), to check and name them without a query per lead.</summary>
+    private async Task<Dictionary<Guid, CustomLeadStatus>> CustomStatusesAsync(CancellationToken ct) =>
+        await db.CustomStatuses.AsNoTracking().ToDictionaryAsync(s => s.Id, ct);
+
+    /// <summary>Null when <paramref name="customStatusId"/> is empty, or a status of this workspace in <paramref name="group"/>.</summary>
+    private static Error? CustomOf(Dictionary<Guid, CustomLeadStatus> statuses, string group, Guid? customStatusId)
+    {
+        if (customStatusId is not { } id)
+        {
+            return null;
+        }
+
+        if (!statuses.TryGetValue(id, out var custom))
+        {
+            return LeadStatusErrors.NotFound;
+        }
+
+        return custom.Group == group ? null : LeadStatusErrors.GroupMismatch;
     }
 
     private bool SetOwner(Contact contact, Guid? ownerId, TeamMemberInfo me, DateTimeOffset now) =>
@@ -308,6 +375,11 @@ internal sealed class LeadsHandler(
         if (query.Tag is { } tag)
         {
             leads = leads.Where(c => db.ContactTags.Any(t => t.ContactId == c.Id && t.TagId == tag));
+        }
+
+        if (query.CustomStatus is { } custom)
+        {
+            leads = leads.Where(c => c.CustomStatusId == custom);
         }
 
         if (query.FollowUpBefore is { } before)
@@ -377,6 +449,7 @@ internal sealed class LeadsHandler(
             c.Email,
             c.LeadStatus,
             c.LostReason,
+            c.CustomStatusId,
             c.OwnerId,
             c.SourceChannel,
             [.. channels[c.Id].Select(i => i.Channel).Order(StringComparer.Ordinal)],

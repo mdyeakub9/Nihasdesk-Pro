@@ -17,6 +17,7 @@ namespace Nihasdesk.Modules.Contacts.Features.Leads;
 /// <param name="Q">Name, phone or email contains this.</param>
 /// <param name="FollowUpBefore">Only leads with a follow-up before this time (the dashboard sends the end of the user's today).</param>
 /// <param name="Sort"><c>recent</c> (last activity, default), <c>newest</c> (created) or <c>follow_up</c> (soonest first, only leads with one).</param>
+/// <param name="CustomStatus">Only leads with this custom status (ADR 0037).</param>
 internal sealed record ListLeadsQuery(
     [FromQuery] string? Status,
     [FromQuery] string? Owner,
@@ -26,11 +27,13 @@ internal sealed record ListLeadsQuery(
     [FromQuery] DateTimeOffset? FollowUpBefore,
     [FromQuery] string? Sort,
     [FromQuery] string? Cursor,
-    [FromQuery] int? Limit);
+    [FromQuery] int? Limit,
+    [FromQuery] Guid? CustomStatus = null);
 
 internal sealed record LeadCountsQuery([FromQuery] DateTimeOffset? FollowUpBefore);
 
-internal sealed record SetLeadStatusRequest(string? Status, string? LostReason);
+/// <param name="CustomStatusId">A custom status of the same group (ADR 0037), or null for the group alone.</param>
+internal sealed record SetLeadStatusRequest(string? Status, string? LostReason, Guid? CustomStatusId = null);
 
 /// <summary>A team member's user ID; null clears the owner.</summary>
 internal sealed record SetLeadOwnerRequest(Guid? UserId);
@@ -42,8 +45,8 @@ internal sealed record SetFollowUpRequest(DateTimeOffset? At, string? Note);
 internal sealed record SetLeadTagsRequest(IReadOnlyList<Guid>? TagIds);
 
 /// <summary>
-/// One change for up to 100 leads. <see cref="Action"/>: <c>status</c> (with Status, LostReason),
-/// <c>owner</c> (UserId, null clears), <c>add_tag</c> / <c>remove_tag</c> (TagId).
+/// One change for up to 100 leads. <see cref="Action"/>: <c>status</c> (with Status, LostReason, optional
+/// CustomStatusId), <c>owner</c> (UserId, null clears), <c>add_tag</c> / <c>remove_tag</c> (TagId).
 /// </summary>
 internal sealed record BulkLeadsRequest(
     IReadOnlyList<Guid>? ContactIds,
@@ -51,7 +54,8 @@ internal sealed record BulkLeadsRequest(
     string? Status = null,
     string? LostReason = null,
     Guid? UserId = null,
-    Guid? TagId = null);
+    Guid? TagId = null,
+    Guid? CustomStatusId = null);
 
 internal sealed record TagResponse(Guid Id, string Name);
 
@@ -62,6 +66,7 @@ internal sealed record LeadSummaryResponse(
     string? Email,
     string Status,
     string? LostReason,
+    Guid? CustomStatusId,
     Guid? OwnerId,
     string? SourceChannel,
     IReadOnlyList<string> Channels,
@@ -74,8 +79,16 @@ internal sealed record LeadSummaryResponse(
 
 internal sealed record LeadPageResponse(IReadOnlyList<LeadSummaryResponse> Items, string? NextCursor);
 
-/// <summary>Per status (every status, 0 included), leads without an owner among new/warm/hot, mine, and follow-ups due.</summary>
-internal sealed record LeadCountsResponse(IReadOnlyDictionary<string, int> ByStatus, int Unassigned, int Mine, int FollowUpsDue);
+/// <summary>
+/// Per status (every status, 0 included), per custom status (only those with leads), leads without an owner
+/// among new/warm/hot, mine, and follow-ups due.
+/// </summary>
+internal sealed record LeadCountsResponse(
+    IReadOnlyDictionary<string, int> ByStatus,
+    int Unassigned,
+    int Mine,
+    int FollowUpsDue,
+    IReadOnlyDictionary<Guid, int> ByCustomStatus);
 
 /// <param name="Wanted">Tapped "Lo voglio" on it at least once.</param>
 internal sealed record LeadInterestResponse(Guid ProductId, string Title, string LastAction, bool Wanted, int Taps, DateTimeOffset LastAt);
@@ -205,6 +218,7 @@ internal sealed class ListLeadsValidator : AbstractValidator<ListLeadsQuery>
             .WithMessage("Owner must be me, unassigned or a user ID.");
         RuleFor(q => q.Channel).Must(c => ChannelKind.All.Contains(c!)).When(q => q.Channel is not null).WithMessage("Unknown channel.");
         RuleFor(q => q.Tag).NotEqual(Guid.Empty).When(q => q.Tag is not null);
+        RuleFor(q => q.CustomStatus).NotEqual(Guid.Empty).When(q => q.CustomStatus is not null);
         RuleFor(q => q.Q).MaximumLength(LeadValues.SearchMaxLength);
         RuleFor(q => q.Sort).Must(s => LeadValues.Sorts.Contains(s!)).When(q => q.Sort is not null)
             .WithMessage("Sort must be recent, newest or follow_up.");
@@ -220,6 +234,7 @@ internal sealed class SetLeadStatusValidator : AbstractValidator<SetLeadStatusRe
         RuleFor(r => r.Status).NotNull().Must(s => LeadStatuses.All.Contains(s!))
             .WithMessage("Status must be new, warm, hot, customer, lost, support or spam.");
         LeadRules.LostReason(this, r => r.Status, r => r.LostReason);
+        RuleFor(r => r.CustomStatusId).NotEqual(Guid.Empty).When(r => r.CustomStatusId is not null);
     }
 }
 
@@ -273,6 +288,8 @@ internal sealed class BulkLeadsValidator : AbstractValidator<BulkLeadsRequest>
         RuleFor(r => r.UserId).Null().When(r => r.Action != LeadValues.BulkOwner);
         RuleFor(r => r.TagId).NotNull().NotEqual(Guid.Empty).When(r => r.Action is LeadValues.BulkAddTag or LeadValues.BulkRemoveTag);
         RuleFor(r => r.TagId).Null().When(r => r.Action is not (LeadValues.BulkAddTag or LeadValues.BulkRemoveTag));
+        RuleFor(r => r.CustomStatusId).NotEqual(Guid.Empty).When(r => r.CustomStatusId is not null);
+        RuleFor(r => r.CustomStatusId).Null().When(r => r.Action != LeadValues.BulkStatus);
     }
 }
 

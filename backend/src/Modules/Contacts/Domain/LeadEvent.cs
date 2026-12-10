@@ -25,6 +25,9 @@ internal static class LeadEventKind
     /// <summary>From: the tag's name.</summary>
     public const string TagRemoved = "tag_removed";
 
+    /// <summary>From and to: custom status names (ADR 0037; empty = none), kept if the status is renamed or deleted.</summary>
+    public const string CustomStatusChanged = "custom_status_changed";
+
     /// <summary>From: the merged contact's name (ADR 0035); its own timeline entries moved here too.</summary>
     public const string Merged = "merged";
 }

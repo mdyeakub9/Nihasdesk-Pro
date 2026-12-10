@@ -16,6 +16,8 @@ The API checks every permission on the server, reading the member's **current** 
 | Orders — see, create (confirmed), edit, approve and reject order requests (ADR 0025; audited) | ✅ | ✅ | ✅ |
 | Leads work — list and filter leads, set status, owner and follow-up, create tags and put them on leads, bulk changes (ADR 0034) | ✅ | ✅ | ✅ |
 | Rename and delete tags (deleting removes the tag from every lead) | ✅ | ✅ | ❌ |
+| See custom lead statuses and put them on leads (ADR 0037) | ✅ | ✅ | ✅ |
+| Create, rename, recolour, reorder and delete custom lead statuses (deleting sends their leads back to the group; ADR 0037) | ✅ | ✅ | ❌ |
 | `leads.export` — download leads as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |
 | Customers — list customers with their order totals, filter and search (Issue #168) | ✅ | ✅ | ✅ |
 | `customers.export` — download customers as CSV (the list's filters, at most 5000 rows; audited — it contains customers' contact details) | ✅ | ✅ | ❌ |

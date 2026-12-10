@@ -38,9 +38,9 @@ public sealed class LeadExportTests(AuthFixture fixture)
         Assert.Equal(Encoding.UTF8.GetPreamble(), bytes[..3]);
         var lines = Encoding.UTF8.GetString(bytes[3..]).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).ToList();
 
-        Assert.StartsWith("Name,Phone,Email,Status,Lost reason,Owner,Source,Channels,Tags,Follow-up (UTC)", lines[0]);
+        Assert.StartsWith("Name,Phone,Email,Status,Custom status,Lost reason,Owner,Source,Channels,Tags,Follow-up (UTC)", lines[0]);
         Assert.Equal(3, lines.Count);
-        Assert.Contains(lines, l => l.StartsWith("\"Giulia, \"\"la sarta\"\"\",,,hot,,admin,website,website,", StringComparison.Ordinal));
+        Assert.Contains(lines, l => l.StartsWith("\"Giulia, \"\"la sarta\"\"\",,,hot,,,admin,website,website,", StringComparison.Ordinal));
         Assert.Contains(lines, l => l.StartsWith("\"'=HYPERLINK(\"\"http://x\"\")\"", StringComparison.Ordinal));
         Assert.DoesNotContain(lines, l => l.Contains("Straniero", StringComparison.Ordinal));
 
