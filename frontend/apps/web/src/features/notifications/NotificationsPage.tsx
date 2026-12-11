@@ -13,7 +13,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '@nihasdesk/ui';
-import { AlarmClock, Bell, CheckCheck } from 'lucide-react';
+import { AlarmClock, Bell, CheckCheck, Moon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -22,6 +22,7 @@ import {
   doNotDisturbUntil,
   isOpen,
   isUnread,
+  useDoNotDisturb,
   useMarkAllRead,
   useMarkRead,
   useNotificationPages,
@@ -50,6 +51,9 @@ const viewFilters: Record<View, NotificationFilter> = {
 };
 
 /** Snooze choices (design canvas): in an hour, this evening at 18:00, tomorrow at 09:00. */
+/** "Do not disturb" from the header lasts an hour (ADR 0036). */
+const quietHour = 60 * 60_000;
+
 function snoozeChoices(now = new Date()) {
   const evening = new Date(now);
   evening.setHours(18, 0, 0, 0);
@@ -424,6 +428,9 @@ export function NotificationsPage() {
   const resolve = useResolveNotifications();
   const markRead = useMarkRead();
   const markAll = useMarkAllRead();
+  const { data: preferences } = usePreferences();
+  const doNotDisturb = useDoNotDisturb();
+  const quietUntil = doNotDisturbUntil(preferences);
 
   const items = pages.data?.pages.flatMap((page) => page.items) ?? [];
   const rows = rowsOf(items);
@@ -507,6 +514,20 @@ export function NotificationsPage() {
               </div>
               <Button
                 variant="outline"
+                aria-pressed={quietUntil !== null}
+                disabled={doNotDisturb.isPending}
+                className={cn(quietUntil && 'border-brand-soft-border bg-selected text-selected-foreground')}
+                onClick={() =>
+                  doNotDisturb.mutate(quietUntil ? null : new Date(Date.now() + quietHour).toISOString())
+                }
+              >
+                <Moon aria-hidden="true" />
+                {quietUntil
+                  ? t('notifications.dnd.onUntil', { time: formatTime(quietUntil, language) })
+                  : t('notifications.dnd.turnOn')}
+              </Button>
+              <Button
+                variant="outline"
                 disabled={markAll.isPending || !summary?.unread}
                 onClick={() => markAll.mutate()}
               >
@@ -514,6 +535,11 @@ export function NotificationsPage() {
                 {t('notifications.markAllRead')}
               </Button>
             </div>
+            {quietUntil && (
+              <p className="rounded-lg bg-subtle px-3 py-2 text-sm text-secondary-foreground">
+                {t('notifications.dnd.banner', { time: formatTime(quietUntil, language) })}
+              </p>
+            )}
 
             <section aria-labelledby="notifications-summary">
               <h2 id="notifications-summary" className="sr-only">

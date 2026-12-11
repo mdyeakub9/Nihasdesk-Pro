@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeApi, testSession } from './test/fake-api';
@@ -103,12 +103,17 @@ describe('App', () => {
       await renderApp();
 
       const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
-      // Six open conversations in the fake inbox; the bell counts six unread notifications.
+      // Six open conversations in the fake inbox; six unread notifications.
       await within(nav).findAllByText('6');
       expect(within(nav).getByRole('link', { name: /Inbox/ })).toHaveTextContent('Inbox6');
-      expect(await within(nav).findByRole('button', { name: /Notifications/ })).toHaveTextContent(
-        'Notifications6',
-      );
+      const notifications = await within(nav).findByRole('link', { name: /Notifications/ });
+      await waitFor(() => expect(notifications).toHaveTextContent('Notifications6'));
+
+      // The entry leads straight to the page, not to a panel.
+      await userEvent.click(notifications);
+      expect(await screen.findByRole('heading', { name: 'Notifications', level: 1 })).toBeInTheDocument();
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(notifications).toHaveAttribute('aria-current', 'page');
     });
 
     it('collapses the sidebar to icons and keeps every link named, with a tooltip on focus', async () => {

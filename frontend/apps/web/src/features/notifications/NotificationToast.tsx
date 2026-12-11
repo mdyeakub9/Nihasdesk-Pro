@@ -12,7 +12,7 @@ const laterMinutes = 60;
 /**
  * A customer needs a person right now (design canvas "Notifications bell"): a dark card at the bottom
  * right with the way in and "Later" (snooze for an hour). Not shown in do not disturb: the work still
- * collects in the bell.
+ * collects on the Notifications page.
  */
 export function NotificationToast() {
   const { t } = useTranslation();

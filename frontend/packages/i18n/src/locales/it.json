@@ -669,13 +669,6 @@
       "onUntil": "Silenzio fino alle {{time}}",
       "banner": "Non disturbare fino alle {{time}}. Niente push né suoni; le notifiche restano qui."
     },
-    "bell": {
-      "show": "Mostra",
-      "unread": "Non lette",
-      "action": "Serve una persona",
-      "all": "Tutte",
-      "latest": "Ultime"
-    },
     "types": {
       "handoff": {
         "label": "Passaggio",
