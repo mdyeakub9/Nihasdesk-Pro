@@ -669,13 +669,6 @@
       "onUntil": "Quiet until {{time}}",
       "banner": "Do not disturb until {{time}}. No push or sound; items still collect here."
     },
-    "bell": {
-      "show": "Show",
-      "unread": "Unread",
-      "action": "Needs a person",
-      "all": "All",
-      "latest": "Latest"
-    },
     "types": {
       "handoff": {
         "label": "Handoff",

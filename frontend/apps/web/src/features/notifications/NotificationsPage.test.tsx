@@ -5,9 +5,9 @@ import { callsTo, fakeApi } from '../../test/fake-api';
 import { notificationRoutes, seedNotifications } from '../../test/notifications-api';
 import { renderApp } from '../../test/render-app';
 import { chooseOption } from '../../test/select';
-import type { TeamNotification } from './types';
+import type { NotificationPreferences, TeamNotification } from './types';
 
-let state: { items: TeamNotification[] };
+let state: { items: TeamNotification[]; preferences?: NotificationPreferences };
 let fetchMock: ReturnType<typeof fakeApi>;
 
 /** The page has loaded. Items are grouped by day, so near midnight they may sit under Today or Yesterday. */
@@ -144,6 +144,26 @@ describe('Notifications page', () => {
     const alerts = screen.getByRole('region', { name: 'How you are alerted' });
     expect(alerts).toHaveTextContent('22:00 – 08:00, every day');
     expect(alerts).toHaveTextContent('Email at 08:30');
+  });
+
+  it('turns do not disturb on for an hour and off again', async () => {
+    await renderApp('/notifications');
+    await loaded();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Do not disturb' }));
+
+    expect(await screen.findByText(/No push or sound; items still collect here/)).toBeInTheDocument();
+    const until = Date.parse(state.preferences?.doNotDisturbUntil ?? '');
+    expect(until - Date.now()).toBeGreaterThan(55 * 60_000);
+    const quiet = screen.getByRole('button', { name: /Quiet until/ });
+    expect(quiet).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(quiet);
+    await waitFor(() => expect(state.preferences?.doNotDisturbUntil).toBeNull());
+    expect(await screen.findByRole('button', { name: 'Do not disturb' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 
   it('marks all as read', async () => {

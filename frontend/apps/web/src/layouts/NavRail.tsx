@@ -8,6 +8,7 @@ import {
   TooltipTrigger,
 } from '@nihasdesk/ui';
 import {
+  Bell,
   ChartColumn,
   Inbox,
   LayoutGrid,
@@ -20,14 +21,14 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useMatch, useResolvedPath } from 'react-router';
 import { Logo } from '../components/Logo';
 import { countByView } from '../features/inbox/filters';
 import { useConversations } from '../features/inbox/api';
 import { ApiStatus } from '../features/health/ApiStatus';
-import { NotificationBell } from '../features/notifications/NotificationBell';
+import { useNotificationSummary } from '../features/notifications/api';
 import { findSection } from '../features/settings/areas';
 import { SettingsChooserContent } from '../features/settings/SettingsChooser';
 import { useUiStore } from '../stores/ui-store';
@@ -36,7 +37,7 @@ import { sidebarItemClass } from './sidebarItemClass';
 import { UserMenu } from './UserMenu';
 import { WorkspaceMenu } from './WorkspaceMenu';
 
-type NavItem = { to: string; label: string; icon: LucideIcon; count?: number };
+type NavItem = { to: string; label: string; icon: LucideIcon; count?: number | undefined };
 
 /**
  * One entry: icon and label in a row. Collapsed (wide screens only), the label stays as
@@ -112,6 +113,7 @@ function SettingsEntry({ collapsed }: { collapsed: boolean }) {
 export function NavRail() {
   const { t } = useTranslation();
   const { data: conversations = [] } = useConversations();
+  const { data: notifications } = useNotificationSummary();
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleCollapsed = useUiStore((state) => state.toggleSidebarCollapsed);
   const closeSidebar = useUiStore((state) => state.closeSidebar);
@@ -119,6 +121,7 @@ export function NavRail() {
   const main: NavItem[] = [
     { to: '/', label: 'nav.overview', icon: LayoutGrid },
     { to: '/inbox', label: 'nav.inbox', icon: Inbox, count: countByView(conversations).open },
+    { to: '/notifications', label: 'nav.notifications', icon: Bell, count: notifications?.unread },
     { to: '/orders', label: 'nav.orders', icon: ShoppingBag },
     { to: '/leads', label: 'nav.leads', icon: Target },
     { to: '/customers', label: 'nav.customers', icon: Users },
@@ -171,11 +174,7 @@ export function NavRail() {
           className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-1"
         >
           {main.map((item) => (
-            <Fragment key={item.to}>
-              <SidebarLink {...item} collapsed={collapsed} />
-              {/* The bell opens its panel next to the sidebar; "See all" leads to the page. */}
-              {item.to === '/inbox' && <NotificationBell collapsed={collapsed} />}
-            </Fragment>
+            <SidebarLink key={item.to} {...item} collapsed={collapsed} />
           ))}
           <div className="flex-1" />
           <SettingsEntry collapsed={collapsed} />
